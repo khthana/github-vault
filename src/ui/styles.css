@@ -7,6 +7,9 @@
   --accent: #2f6feb;
   --chip-bg: #e8effd;
   --danger: #d1242f;
+  --success: #1a7f37;
+  --warning: #bf8700;
+  --warning-bg: #fff8c5;
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -22,6 +25,9 @@
     --accent: #6ea3ff;
     --chip-bg: #1d2a42;
     --danger: #ff7b72;
+    --success: #3fb950;
+    --warning: #d29922;
+    --warning-bg: #3b2e0a;
   }
 }
 
@@ -309,5 +315,32 @@ button.danger.confirm {
 
 .category-name {
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+button.unsynced {
+  background: var(--warning-bg);
+  color: var(--text);
+  border-color: var(--warning);
+}
+
+.success {
+  color: var(--success);
+  margin: 0;
+}
+
+.sync-error pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  margin: 6px 0 0;
+}
+
+.change-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   overflow-wrap: anywhere;
 }

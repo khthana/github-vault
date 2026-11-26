@@ -1,4 +1,4 @@
-import type { CategoryUsage, Entry, EntryChanges, NewEntry, VaultErrorCode } from "../vault/shared";
+import type { CategoryUsage, Entry, EntryChanges, NewEntry, SyncResult, UnsyncedChange, VaultErrorCode } from "../vault/shared";
 
 /** An error from the local server; `code` is set when a Vault rule was broken. */
 export class ApiError extends Error {
@@ -32,4 +32,6 @@ export const api = {
   editEntry: (repoSlug: string, changes: EntryChanges) =>
     request<Entry>("PUT", `/api/entries/${encodeURIComponent(repoSlug)}`, changes),
   deleteEntry: (repoSlug: string) => request<object>("DELETE", `/api/entries/${encodeURIComponent(repoSlug)}`),
+  unsyncedChanges: () => request<UnsyncedChange[]>("GET", "/api/unsynced"),
+  sync: () => request<SyncResult>("POST", "/api/sync"),
 };

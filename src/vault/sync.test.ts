@@ -1,0 +1,228 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { openVault } from "./vault";
+import { cloneOf, git, makeBareRemote, makeWorkingDir, writeFile } from "./testVault";
+
+const options = { today: () => "2026-11-26" };
+
+/**
+ * A Vault already published to a bare "GitHub" remote, holding Categories Tool and RAG and two
+ * Entries (facebook/react, vercel/next.js), plus a second clone standing in for another machine.
+ */
+async function publishedVault() {
+  const remote = makeBareRemote();
+  const dir = makeWorkingDir();
+  writeFile(dir, "categories.yml", '- "Tool"\n- "RAG"\n');
+  writeFile(dir, "README.md", "# My Vault\n");
+  const vault = openVault(dir, options);
+  await vault.addEntry({ url: "https://github.com/facebook/react", category: "Tool", summary: "UI" });
+  await vault.addEntry({ url: "https://github.com/vercel/next.js", category: "Tool", summary: "Web" });
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "Start the Vault");
+  git(dir, "remote", "add", "origin", remote);
+  git(dir, "push", "-q", "-u", "origin", "main");
+
+  const otherDir = cloneOf(remote);
+  return { dir, vault, remote, otherDir, other: openVault(otherDir, options) };
+}
+
+const remoteLog = (remote: string) => git(remote, "log", "--format=%s", "main").trim().split("\n");
+const workingTreeStatus = (dir: string) => git(dir, "status", "--porcelain").trim();
+
+describe("Unsynced Changes", () => {
+  it("are empty right after publishing", async () => {
+    const { vault } = await publishedVault();
+
+    expect(await vault.unsyncedChanges()).toEqual([]);
+  });
+
+  it("list added, edited and deleted Entries and Category changes, ignoring other files", async () => {
+    const { dir, vault } = await publishedVault();
+    await vault.addEntry({ url: "https://github.com/run-llama/llama_index", category: "Tool", summary: "RAG" });
+    await vault.editEntry("facebook/react", { summary: "A UI library" });
+    await vault.deleteEntry("vercel/next.js");
+    await vault.addCategory("Agents");
+    await vault.removeCategory("RAG");
+    writeFile(dir, "README.md", "# My Vault, edited\n");
+    writeFile(dir, "src/notes.ts", "export {};\n");
+
+    expect(await vault.unsyncedChanges()).toEqual(
+      expect.arrayContaining([
+        { kind: "entry", action: "add", repoSlug: "run-llama/llama_index" },
+        { kind: "entry", action: "edit", repoSlug: "facebook/react" },
+        { kind: "entry", action: "delete", repoSlug: "vercel/next.js" },
+        { kind: "category", action: "add", name: "Agents" },
+        { kind: "category", action: "remove", name: "RAG" },
+      ]),
+    );
+    expect(await vault.unsyncedChanges()).toHaveLength(5);
+  });
+
+  it("show a URL correction as the old Repo Slug deleted and the new one added", async () => {
+    const { vault } = await publishedVault();
+
+    await vault.editEntry("facebook/react", { url: "https://github.com/react-team/react" });
+
+    expect(await vault.unsyncedChanges()).toEqual(
+      expect.arrayContaining([
+        { kind: "entry", action: "delete", repoSlug: "facebook/react" },
+        { kind: "entry", action: "add", repoSlug: "react-team/react" },
+      ]),
+    );
+  });
+
+  it("list everything as added in a Vault that was never committed", async () => {
+    const dir = makeWorkingDir();
+    writeFile(dir, "categories.yml", '- "Tool"\n');
+    const vault = openVault(dir, options);
+    await vault.addEntry({ url: "https://github.com/facebook/react", category: "Tool", summary: "UI" });
+
+    expect(await vault.unsyncedChanges()).toEqual(
+      expect.arrayContaining([
+        { kind: "entry", action: "add", repoSlug: "facebook/react" },
+        { kind: "category", action: "add", name: "Tool" },
+      ]),
+    );
+  });
+});
+
+describe("Sync", () => {
+  it("commits only Vault data with a generated message, then pushes", async () => {
+    const { dir, vault, remote } = await publishedVault();
+    await vault.addEntry({ url: "https://github.com/run-llama/llama_index", category: "Tool", summary: "RAG" });
+    await vault.editEntry("facebook/react", { summary: "A UI library" });
+    writeFile(dir, "README.md", "# Work in progress\n");
+
+    const result = await vault.sync();
+
+    expect(result).toEqual({ status: "synced", published: 2, pulled: 0 });
+    expect(remoteLog(remote)[0]).toBe("Add run-llama/llama_index; Edit facebook/react");
+    expect(git(remote, "show", "--name-only", "--format=", "main").trim().split("\n").sort()).toEqual([
+      "entries/facebook__react.md",
+      "entries/run-llama__llama_index.md",
+    ]);
+    expect(workingTreeStatus(dir)).toBe("M README.md");
+    expect(await vault.unsyncedChanges()).toEqual([]);
+  });
+
+  it("summarises a long list of changes in the commit subject and lists them all in the body", async () => {
+    const { vault, remote } = await publishedVault();
+    for (const name of ["a", "b", "c", "d", "e", "f"]) {
+      await vault.addEntry({ url: `https://github.com/owner/${name}`, category: "Tool", summary: name });
+    }
+
+    await vault.sync();
+
+    expect(remoteLog(remote)[0]).toBe("Add owner/a; Add owner/b; Add owner/c; and 3 more");
+    const body = git(remote, "log", "-1", "--format=%b", "main");
+    for (const name of ["a", "b", "c", "d", "e", "f"]) expect(body).toContain(`Add owner/${name}`);
+  });
+
+  it("merges cleanly with edits to other Entries made elsewhere", async () => {
+    const { vault, other, remote } = await publishedVault();
+    await other.editEntry("vercel/next.js", { summary: "Edited on another machine" });
+    expect(await other.sync()).toMatchObject({ status: "synced", published: 1 });
+    await vault.editEntry("facebook/react", { summary: "Edited here" });
+
+    const result = await vault.sync();
+
+    expect(result).toEqual({ status: "synced", published: 1, pulled: 1 });
+    expect((await vault.getEntry("vercel/next.js"))?.summary).toBe("Edited on another machine");
+    expect(remoteLog(remote).slice(0, 2)).toEqual(["Edit facebook/react", "Edit vercel/next.js"]);
+  });
+
+  it("still pulls when there is nothing to publish", async () => {
+    const { dir, vault, other, remote } = await publishedVault();
+    await other.addEntry({ url: "https://github.com/run-llama/llama_index", category: "Tool", summary: "RAG" });
+    await other.sync();
+
+    const result = await vault.sync();
+
+    expect(result).toEqual({ status: "synced", published: 0, pulled: 1 });
+    expect(await vault.getEntry("run-llama/llama_index")).toBeDefined();
+    expect(git(dir, "rev-parse", "HEAD")).toBe(git(remote, "rev-parse", "main"));
+  });
+
+  it("stops on the same Entry changed in two places, naming it and keeping the local edit", async () => {
+    const { dir, vault, other, remote } = await publishedVault();
+    await other.editEntry("facebook/react", { summary: "Their edit" });
+    await other.editEntry("vercel/next.js", { summary: "Their other edit" });
+    await other.sync();
+    const remoteHead = git(remote, "rev-parse", "main");
+    await vault.editEntry("facebook/react", { summary: "My edit" });
+
+    const result = await vault.sync();
+
+    expect(result).toMatchObject({ status: "conflict", files: ["entries/facebook__react.md"] });
+    expect(workingTreeStatus(dir)).toBe("");
+    expect((await vault.getEntry("facebook/react"))?.summary).toBe("My edit");
+    expect(await vault.unsyncedChanges()).toEqual([{ kind: "entry", action: "edit", repoSlug: "facebook/react" }]);
+    expect(git(remote, "rev-parse", "main")).toBe(remoteHead);
+  });
+
+  it("keeps unrelated work in progress through a pull", async () => {
+    const { dir, vault, other } = await publishedVault();
+    await other.editEntry("vercel/next.js", { summary: "Edited elsewhere" });
+    await other.sync();
+    writeFile(dir, "README.md", "# Work in progress\n");
+
+    expect(await vault.sync()).toMatchObject({ status: "synced", pulled: 1 });
+    expect(workingTreeStatus(dir)).toBe("M README.md");
+  });
+
+  it("reports a missing remote clearly and keeps the changes unsynced", async () => {
+    const dir = makeWorkingDir();
+    writeFile(dir, "categories.yml", '- "Tool"\n');
+    const vault = openVault(dir, options);
+    await vault.addEntry({ url: "https://github.com/facebook/react", category: "Tool", summary: "UI" });
+
+    const result = await vault.sync();
+
+    expect(result).toMatchObject({ status: "no-remote" });
+    expect(await vault.unsyncedChanges()).toContainEqual({ kind: "entry", action: "add", repoSlug: "facebook/react" });
+  });
+
+  it("reports a folder that is not a git repository yet as having no remote", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "vault-plain-"));
+    writeFile(dir, "categories.yml", '- "Tool"\n');
+
+    expect(await openVault(dir, options).sync()).toMatchObject({ status: "no-remote" });
+  });
+
+  it("reports a detached HEAD as a failure to act on, without committing", async () => {
+    const { dir, vault } = await publishedVault();
+    git(dir, "checkout", "-q", "--detach");
+    await vault.editEntry("facebook/react", { summary: "Edited" });
+    const head = git(dir, "rev-parse", "HEAD");
+
+    expect(await vault.sync()).toMatchObject({ status: "failed", message: expect.stringMatching(/detached HEAD/) });
+    expect(git(dir, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("reports a remote that does not exist as missing", async () => {
+    const { dir, vault } = await publishedVault();
+    git(dir, "remote", "set-url", "origin", `${dir}-gone`);
+    await vault.editEntry("facebook/react", { summary: "Edited" });
+
+    expect(await vault.sync()).toMatchObject({ status: "no-remote" });
+  });
+
+  it("publishes the first Sync to an empty GitHub repository", async () => {
+    const remote = makeBareRemote();
+    const dir = makeWorkingDir();
+    git(dir, "remote", "add", "origin", remote);
+    writeFile(dir, "categories.yml", '- "Tool"\n');
+    const vault = openVault(dir, options);
+    await vault.addEntry({ url: "https://github.com/facebook/react", category: "Tool", summary: "UI" });
+
+    const result = await vault.sync();
+
+    expect(result).toEqual({ status: "synced", published: 2, pulled: 0 });
+    expect(git(remote, "ls-tree", "-r", "--name-only", "main").trim().split("\n").sort()).toEqual([
+      "categories.yml",
+      "entries/facebook__react.md",
+    ]);
+  });
+});

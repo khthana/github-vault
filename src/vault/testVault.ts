@@ -4,10 +4,42 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { openVault } from "./vault";
 
+/** Local git settings for test repos, so the machine's own config (e.g. autocrlf, signing) can't interfere. */
+const TEST_GIT_CONFIG = [
+  ["user.name", "Vault Test"],
+  ["user.email", "vault-test@example.invalid"],
+  ["core.autocrlf", "false"],
+  ["commit.gpgsign", "false"],
+] as const;
+
+export function git(dir: string, ...args: string[]): string {
+  return execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+}
+
+function configureForTests(dir: string): void {
+  for (const [key, value] of TEST_GIT_CONFIG) git(dir, "config", key, value);
+}
+
 /** A temp working directory initialised as a real git repo, for exercising the Vault module. */
 export function makeWorkingDir(): string {
   const dir = mkdtempSync(join(tmpdir(), "vault-test-"));
-  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
+  git(dir, "init", "-q", "-b", "main");
+  configureForTests(dir);
+  return dir;
+}
+
+/** A temp bare repository standing in for the Vault's GitHub repository. */
+export function makeBareRemote(): string {
+  const bare = mkdtempSync(join(tmpdir(), "vault-remote-"));
+  git(bare, "init", "-q", "--bare", "-b", "main");
+  return bare;
+}
+
+/** A second clone of the remote: another machine, or edits made on github.com. */
+export function cloneOf(bare: string): string {
+  const dir = mkdtempSync(join(tmpdir(), "vault-clone-"));
+  execFileSync("git", ["clone", "-q", "-c", "core.autocrlf=false", bare, dir], { stdio: "ignore" });
+  configureForTests(dir);
   return dir;
 }
 

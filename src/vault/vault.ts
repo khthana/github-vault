@@ -1,12 +1,13 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parse, stringify } from "yaml";
+import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, serializeCategories, serializeEntry } from "./dataFiles";
 import { SUMMARY_MAX, entryCountText, type CategoryUsage, type Entry, type EntryChanges, type NewEntry, type VaultErrorCode } from "./shared";
+import { openSync } from "./sync";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
 
-export type { CategoryUsage, Entry, EntryChanges, NewEntry, VaultErrorCode } from "./shared";
+export type { CategoryUsage, Entry, EntryChanges, NewEntry, SyncResult, UnsyncedChange, VaultErrorCode } from "./shared";
 export { SUMMARY_MAX, VAULT_ERROR_CODES } from "./shared";
 
 /** A domain rule was broken; `code` lets callers (e.g. the UI) react precisely. */
@@ -29,9 +30,6 @@ export interface VaultOptions {
   today?: () => string;
 }
 
-const ENTRIES_DIR = "entries";
-const CATEGORIES_FILE = "categories.yml";
-
 function localToday(): string {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -51,6 +49,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   const entriesDir = join(dir, ENTRIES_DIR);
   const today = options.today ?? localToday;
   const lookupAbout = options.lookupAbout ?? (async () => undefined);
+  const { unsyncedChanges, sync } = openSync(dir);
 
   async function listEntries(): Promise<Entry[]> {
     const fileNames = (await readIfExists(() => readdir(entriesDir), [])).filter((name) => name.endsWith(".md"));
@@ -61,19 +60,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
 
   /** The curated Category names, in the curator's order. */
   async function categoryNames(): Promise<string[]> {
-    const text = await readIfExists(() => readFile(join(dir, CATEGORIES_FILE), "utf8"), "");
-    const parsed: unknown = parse(text) ?? [];
-    if (!Array.isArray(parsed)) {
-      throw new Error(`${CATEGORIES_FILE}: must be a list of Category names, one "- " line each`);
-    }
-    return parsed.map((name) => {
-      if (typeof name !== "string") {
-        throw new Error(
-          `${CATEGORIES_FILE}: ${JSON.stringify(name)} is not a plain name — quote each Category, e.g. - "AI-Coding :: Tools"`,
-        );
-      }
-      return name;
-    });
+    return parseCategories(await readIfExists(() => readFile(join(dir, CATEGORIES_FILE), "utf8"), ""));
   }
 
   async function listCategories(): Promise<CategoryUsage[]> {
@@ -283,36 +270,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     addCategory,
     renameCategory,
     removeCategory,
-  };
-}
-
-const BOM = String.fromCharCode(0xfeff);
-const FRONTMATTER = new RegExp(`^${BOM}?---\\r?\\n([\\s\\S]*?)\\r?\\n---[ \\t]*(?:\\r?\\n|$)([\\s\\S]*)$`);
-
-function parseEntry(fileName: string, text: string): Entry {
-  const match = FRONTMATTER.exec(text);
-  if (!match) throw new Error(`${ENTRIES_DIR}/${fileName}: no frontmatter block (--- … ---) at the top`);
-  const frontmatter = (parse(match[1]!) ?? {}) as Record<string, unknown>;
-
-  const required = (field: string): string => {
-    const value = frontmatter[field];
-    if (value === undefined || value === null || value === "") {
-      throw new Error(`${ENTRIES_DIR}/${fileName}: missing required field "${field}"`);
-    }
-    return String(value);
-  };
-
-  const url = required("url");
-  const link = readGitHubLink(url);
-  if (!link) throw new Error(`${ENTRIES_DIR}/${fileName}: not a GitHub repository URL: ${url}`);
-  return {
-    repoSlug: link.repoSlug,
-    url,
-    displayName: required("displayName"),
-    category: required("category"),
-    summary: String(frontmatter.summary ?? ""),
-    addedDate: required("addedDate"),
-    description: match[2]!.replace(/^\r?\n/, ""),
+    unsyncedChanges,
+    sync,
   };
 }
 
@@ -345,22 +304,4 @@ function checkedCategoryName(wanted: unknown): string {
     throw new VaultError("invalid-category-name", "A Category name must be one line and not blank");
   }
   return name;
-}
-
-function serializeCategories(names: string[]): string {
-  return stringify(names, { defaultStringType: "QUOTE_DOUBLE", lineWidth: 0 });
-}
-
-function serializeEntry(entry: Entry): string {
-  const frontmatter = stringify(
-    {
-      url: entry.url,
-      displayName: entry.displayName,
-      category: entry.category,
-      summary: entry.summary,
-      addedDate: entry.addedDate,
-    },
-    { defaultStringType: "QUOTE_DOUBLE", defaultKeyType: "PLAIN", lineWidth: 0 },
-  );
-  return `---\n${frontmatter}---\n\n${entry.description}`;
 }

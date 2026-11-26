@@ -16,6 +16,9 @@ const routes: Record<string, Handler> = {
   "GET /api/categories": () => vault.listCategories(),
   "POST /api/entries": (body) => vault.addEntry(body as NewEntry),
   "POST /api/categories": (body) => vault.addCategory(nameIn(body)),
+  "GET /api/unsynced": () => vault.unsyncedChanges(),
+  // Every Sync outcome, conflict and failures included, is a normal result for the UI to show.
+  "POST /api/sync": () => vault.sync(),
 };
 
 type ItemHandler = (id: string, body: unknown) => Promise<unknown>;

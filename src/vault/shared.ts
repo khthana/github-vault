@@ -46,3 +46,39 @@ export const VAULT_ERROR_CODES = [
   "category-in-use",
 ] as const;
 export type VaultErrorCode = (typeof VAULT_ERROR_CODES)[number];
+
+/**
+ * One Unsynced Change, compared with the Vault as last pulled from GitHub. A URL correction shows
+ * as the old Repo Slug deleted and the new one added.
+ */
+export type UnsyncedChange =
+  | { kind: "entry"; action: "add" | "edit" | "delete"; repoSlug: string }
+  | { kind: "category"; action: "add" | "remove"; name: string }
+  /** The Category list changed in another way, e.g. reordered or hand-edited beyond reading. */
+  | { kind: "category-list" };
+
+/** How a Sync ended. Every outcome except "synced" leaves the Unsynced Changes in place. */
+export type SyncResult =
+  /**
+   * `published`: Unsynced Changes published. `pulled`: data files changed by the pull.
+   * `warning`: Sync succeeded but other local work needs attention.
+   */
+  | { status: "synced"; published: number; pulled: number; warning?: string }
+  | { status: "conflict"; files: string[]; message: string }
+  | { status: "no-remote" | "auth-failed" | "network-failed" | "failed"; message: string };
+
+/** One line per change, as used in commit messages: `Add facebook/react`, `Remove Category "RAG"`. */
+export function describeChange(change: UnsyncedChange): string {
+  switch (change.kind) {
+    case "entry":
+      return `${capitalised(change.action)} ${change.repoSlug}`;
+    case "category":
+      return `${capitalised(change.action)} Category "${change.name}"`;
+    case "category-list":
+      return "Edit the Category list";
+  }
+}
+
+function capitalised(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
