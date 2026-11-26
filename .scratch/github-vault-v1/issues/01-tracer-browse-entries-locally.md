@@ -15,11 +15,15 @@ See the spec (`.scratch/github-vault-v1/spec.md`), `CONTEXT.md`, ADR-0001 and AD
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] One command starts the local server (localhost only) and serves the UI in edit mode
-- [ ] Vault module `listEntries`/`getEntry` read Entry files and derive the Repo Slug from `url`. Each file has YAML frontmatter (`url`, `displayName`, `category`, `summary`, `addedDate`) and its Markdown body is the Description
-- [ ] Vault module `listCategories` reads the Category list file
-- [ ] The UI lists all Entries as cards showing Display Name, Repo Slug, Category and Summary
-- [ ] A few sample Entries and Categories exist, so the demo shows real cards
-- [ ] Tests run against a temp git working directory and cover reading Entries and Categories through the public interface
+- [x] One command starts the local server (localhost only) and serves the UI in edit mode
+- [x] Vault module `listEntries`/`getEntry` read Entry files and derive the Repo Slug from `url`. Each file has YAML frontmatter (`url`, `displayName`, `category`, `summary`, `addedDate`) and its Markdown body is the Description
+- [x] Vault module `listCategories` reads the Category list file
+- [x] The UI lists all Entries as cards showing Display Name, Repo Slug, Category and Summary
+- [x] A few sample Entries and Categories exist, so the demo shows real cards
+- [x] Tests run against a temp git working directory and cover reading Entries and Categories through the public interface
+
+## Comments
+
+- Implemented. Review follow-ups deferred to later tickets: Repo Slug path / `.git` / host normalisation (02); an explicit edit vs read-only data-source seam in the UI (06); whole-Vault validation (06).
