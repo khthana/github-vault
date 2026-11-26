@@ -88,3 +88,8 @@ export function isDataPath(path: string): boolean {
 export function repoSlugFromEntryPath(path: string): string {
   return path.slice(ENTRIES_DIR.length + 1).replace(/\.md$/, "").replaceAll("__", "/");
 }
+
+/** Category names are unique ignoring letter case. */
+export function sameCategory(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}

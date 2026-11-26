@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
+import { EntryCards } from "./EntryCards";
 import { EntryForm } from "./EntryForm";
 import { SyncPanel } from "./SyncPanel";
 
@@ -112,36 +113,17 @@ function VaultView({
               onCancel={onCancel}
             />
           )}
-          {load.entries.length === 0 ? (
-            <p className="status">The Vault is empty.</p>
-          ) : (
-            <ul className="cards">
-              {load.entries.map((entry) => (
-                <EntryCard key={entry.repoSlug.toLowerCase()} entry={entry} onEdit={() => onEdit(entry)} />
-              ))}
-            </ul>
-          )}
+          <EntryCards
+            entries={load.entries}
+            actions={(entry) => (
+              <button type="button" className="secondary" onClick={() => onEdit(entry)} aria-label={`Edit ${entry.displayName}`}>
+                Edit
+              </button>
+            )}
+          />
         </>
       );
   }
-}
-
-function EntryCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
-  return (
-    <li className="card">
-      <span className="category">{entry.category}</span>
-      <h2>{entry.displayName}</h2>
-      <a className="slug" href={entry.url} target="_blank" rel="noreferrer">
-        {entry.repoSlug}
-      </a>
-      {entry.summary && <p className="summary">{entry.summary}</p>}
-      <div className="card-actions">
-        <button type="button" className="secondary" onClick={onEdit} aria-label={`Edit ${entry.displayName}`}>
-          Edit
-        </button>
-      </div>
-    </li>
-  );
 }
 
 function UnsyncedIndicator({ unsynced, onOpen }: { unsynced: UnsyncedState; onOpen: () => void }) {

@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx src/server/main.ts",
+    "validate": "tsx src/build/validate.ts",
+    "build:site": "tsx src/build/buildSite.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

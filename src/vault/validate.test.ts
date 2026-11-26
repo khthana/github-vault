@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { openVault } from "./vault";
+import { makeWorkingDir, writeFile } from "./testVault";
+
+function entryFile(fields: Record<string, string>, description = "Notes\n"): string {
+  const lines = Object.entries(fields).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+  return `---\n${lines.join("\n")}\n---\n\n${description}`;
+}
+
+const react = {
+  url: "https://github.com/facebook/react",
+  displayName: "React",
+  category: "Tool",
+  summary: "UI library",
+  addedDate: "2026-11-01",
+};
+
+/** A Vault laid out by hand, as if edited on github.com. */
+function handEditedVault(files: Record<string, string>, categories = '- "Tool"\n- "RAG"\n') {
+  const dir = makeWorkingDir();
+  writeFile(dir, "categories.yml", categories);
+  for (const [path, content] of Object.entries(files)) writeFile(dir, path, content);
+  return openVault(dir);
+}
+
+describe("validating the Vault", () => {
+  it("finds nothing wrong with good data", async () => {
+    const vault = handEditedVault({ "entries/facebook__react.md": entryFile(react) });
+
+    expect(await vault.validate()).toEqual([]);
+  });
+
+  it("names a file with bad frontmatter, and still checks the others", async () => {
+    const vault = handEditedVault({
+      "entries/facebook__react.md": entryFile(react),
+      "entries/broken__one.md": "no frontmatter here\n",
+      "entries/broken__two.md": entryFile({ ...react, url: "https://github.com/broken/two", displayName: "" }),
+    });
+
+    const problems = await vault.validate();
+
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        { file: "entries/broken__one.md", message: expect.stringMatching(/frontmatter/) },
+        { file: "entries/broken__two.md", message: expect.stringMatching(/displayName/) },
+      ]),
+    );
+    expect(problems).toHaveLength(2);
+  });
+
+  it("names a file whose Category is not in the list", async () => {
+    const vault = handEditedVault({ "entries/facebook__react.md": entryFile({ ...react, category: "Library" }) });
+
+    expect(await vault.validate()).toEqual([
+      { file: "entries/facebook__react.md", message: expect.stringMatching(/"Library" is not a Category/) },
+    ]);
+  });
+
+  it("names both files when two Entries have the same Repo Slug", async () => {
+    const vault = handEditedVault({
+      "entries/facebook__react.md": entryFile(react),
+      "entries/react-copy.md": entryFile({ ...react, url: "https://github.com/Facebook/React/" }),
+    });
+
+    const problems = await vault.validate();
+
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        { file: "entries/facebook__react.md", message: expect.stringMatching(/same Repo Slug.*entries\/react-copy\.md/) },
+        { file: "entries/react-copy.md", message: expect.stringMatching(/same Repo Slug.*entries\/facebook__react\.md/) },
+      ]),
+    );
+  });
+
+  it("names a file not named after its Repo Slug, so edits find it", async () => {
+    const vault = handEditedVault({ "entries/react.md": entryFile(react) });
+
+    expect(await vault.validate()).toEqual([
+      { file: "entries/react.md", message: expect.stringMatching(/facebook__react\.md/) },
+    ]);
+  });
+
+  it("names a file whose Added Date is not a date", async () => {
+    const vault = handEditedVault({ "entries/facebook__react.md": entryFile({ ...react, addedDate: "last week" }) });
+
+    expect(await vault.validate()).toEqual([
+      { file: "entries/facebook__react.md", message: expect.stringMatching(/addedDate/) },
+    ]);
+  });
+
+  it("reports an unreadable or duplicated Category list", async () => {
+    expect(await handEditedVault({}, "RAG: yes\n").validate()).toEqual([
+      { file: "categories.yml", message: expect.stringMatching(/list/) },
+    ]);
+    expect(await handEditedVault({}, '- "Tool"\n- "tool"\n').validate()).toEqual([
+      { file: "categories.yml", message: expect.stringMatching(/"tool".*more than once/) },
+    ]);
+  });
+});
+
+describe("building the snapshot", () => {
+  it("holds every Entry and Category, Entries in Repo Slug order", async () => {
+    const vault = handEditedVault({
+      "entries/facebook__react.md": entryFile(react),
+      "entries/apache__arrow.md": entryFile({ ...react, url: "https://github.com/apache/arrow", displayName: "Arrow" }),
+    });
+
+    const snapshot = await vault.buildSnapshot();
+
+    expect(snapshot.categories).toEqual([
+      { name: "Tool", entryCount: 2 },
+      { name: "RAG", entryCount: 0 },
+    ]);
+    expect(snapshot.entries.map((entry) => entry.repoSlug)).toEqual(["apache/arrow", "facebook/react"]);
+    expect(snapshot.entries[1]).toEqual({ ...react, repoSlug: "facebook/react", description: "Notes\n" });
+    expect(JSON.parse(JSON.stringify(snapshot))).toEqual(snapshot);
+  });
+
+  it("refuses invalid data, listing every problem", async () => {
+    const vault = handEditedVault({
+      "entries/facebook__react.md": entryFile({ ...react, category: "Library" }),
+      "entries/broken.md": "nope\n",
+    });
+
+    const refusal = vault.buildSnapshot();
+
+    await expect(refusal).rejects.toMatchObject({ code: "invalid-vault" });
+    await expect(refusal).rejects.toThrow(/entries\/facebook__react\.md[\s\S]*entries\/broken\.md|entries\/broken\.md[\s\S]*entries\/facebook__react\.md/);
+  });
+});

@@ -40,6 +40,14 @@ _Avoid_: Draft, pending change, dirty
 The explicit, user-triggered act of publishing all Unsynced Changes to GitHub and pulling in changes made elsewhere. Stops on conflict rather than overwriting.
 _Avoid_: Save, upload, push, deploy
 
+**Snapshot**:
+The whole Vault frozen into one read-only file at deploy time; the public website reads only this. Built only from valid data.
+_Avoid_: Export, dump
+
+**Validation Problem**:
+One thing wrong with a data file (bad frontmatter, unknown Category, duplicate Repo Slug, …), naming the file, that stops a deploy.
+_Avoid_: Lint error, warning
+
 **Vault**:
 The whole collection of Entries, together with the GitHub repository that stores and publishes it.
 _Avoid_: Database, list

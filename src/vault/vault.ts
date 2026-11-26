@@ -1,13 +1,34 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, serializeCategories, serializeEntry } from "./dataFiles";
-import { SUMMARY_MAX, entryCountText, type CategoryUsage, type Entry, type EntryChanges, type NewEntry, type VaultErrorCode } from "./shared";
+import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, sameCategory, serializeCategories, serializeEntry } from "./dataFiles";
+import {
+  SUMMARY_MAX,
+  entryCountText,
+  type CategoryUsage,
+  type Entry,
+  type EntryChanges,
+  type NewEntry,
+  type ValidationProblem,
+  type VaultErrorCode,
+  type VaultSnapshot,
+} from "./shared";
+import { findProblems, type CategoryList, type EntryFile } from "./validation";
 import { openSync } from "./sync";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
 
-export type { CategoryUsage, Entry, EntryChanges, NewEntry, SyncResult, UnsyncedChange, VaultErrorCode } from "./shared";
+export type {
+  CategoryUsage,
+  Entry,
+  EntryChanges,
+  NewEntry,
+  SyncResult,
+  UnsyncedChange,
+  ValidationProblem,
+  VaultErrorCode,
+  VaultSnapshot,
+} from "./shared";
 export { SUMMARY_MAX, VAULT_ERROR_CODES } from "./shared";
 
 /** A domain rule was broken; `code` lets callers (e.g. the UI) react precisely. */
@@ -15,8 +36,8 @@ export class VaultError extends Error {
   constructor(
     readonly code: VaultErrorCode,
     message: string,
-    /** For "category-in-use": how many Entries still use the Category. */
-    readonly details: { entryCount?: number } = {},
+    /** "category-in-use": how many Entries still use the Category. "invalid-vault": what is wrong. */
+    readonly details: { entryCount?: number; problems?: ValidationProblem[] } = {},
   ) {
     super(message);
     this.name = "VaultError";
@@ -51,11 +72,25 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   const lookupAbout = options.lookupAbout ?? (async () => undefined);
   const { unsyncedChanges, sync } = openSync(dir);
 
-  async function listEntries(): Promise<Entry[]> {
+  /** Every Entry file, each read on its own so one bad file doesn't hide the others. */
+  async function readEntryFiles(): Promise<EntryFile[]> {
     const fileNames = (await readIfExists(() => readdir(entriesDir), [])).filter((name) => name.endsWith(".md"));
     return Promise.all(
-      fileNames.map(async (fileName) => parseEntry(fileName, await readFile(join(entriesDir, fileName), "utf8"))),
+      fileNames.map(async (fileName): Promise<EntryFile> => {
+        try {
+          return { fileName, entry: parseEntry(fileName, await readFile(join(entriesDir, fileName), "utf8")) };
+        } catch (e) {
+          return { fileName, error: (e as Error).message };
+        }
+      }),
     );
+  }
+
+  async function listEntries(): Promise<Entry[]> {
+    return (await readEntryFiles()).map((file) => {
+      if ("error" in file) throw new Error(file.error);
+      return file.entry;
+    });
   }
 
   /** The curated Category names, in the curator's order. */
@@ -260,6 +295,30 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     await writeCategories(names.filter((_, i) => i !== index));
   }
 
+  /** Every problem in the data files; empty when the Vault is valid. */
+  async function validate(): Promise<ValidationProblem[]> {
+    let categoryList: CategoryList;
+    try {
+      categoryList = { names: await categoryNames() };
+    } catch (e) {
+      categoryList = { error: (e as Error).message };
+    }
+    return findProblems(await readEntryFiles(), categoryList);
+  }
+
+  /** The whole Vault as one JSON-ready document for the public site; refused if any data is invalid. */
+  async function buildSnapshot(): Promise<VaultSnapshot> {
+    const problems = await validate();
+    if (problems.length > 0) {
+      const list = problems.map((problem) => `- ${problem.file}: ${problem.message}`).join("\n");
+      throw new VaultError("invalid-vault", `The Vault has ${problems.length} problem(s):\n${list}`, { problems });
+    }
+    const entries = (await listEntries()).sort((a, b) =>
+      a.repoSlug.toLowerCase().localeCompare(b.repoSlug.toLowerCase()),
+    );
+    return { categories: await listCategories(), entries };
+  }
+
   return {
     listEntries,
     getEntry,
@@ -272,6 +331,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     removeCategory,
     unsyncedChanges,
     sync,
+    validate,
+    buildSnapshot,
   };
 }
 
@@ -280,11 +341,6 @@ function onlyTextChanges(requested: unknown): EntryChanges {
   const given = (typeof requested === "object" && requested !== null ? requested : {}) as Record<string, unknown>;
   const fields = ["url", "displayName", "summary", "category", "description"] as const;
   return Object.fromEntries(fields.filter((field) => typeof given[field] === "string").map((field) => [field, given[field]]));
-}
-
-/** Category names are unique ignoring letter case. */
-function sameCategory(a: string, b: string): boolean {
-  return a.toLowerCase() === b.toLowerCase();
 }
 
 function oneLine(text: string): string {

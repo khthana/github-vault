@@ -44,6 +44,7 @@ export const VAULT_ERROR_CODES = [
   "invalid-category-name",
   "duplicate-category",
   "category-in-use",
+  "invalid-vault",
 ] as const;
 export type VaultErrorCode = (typeof VAULT_ERROR_CODES)[number];
 
@@ -82,3 +83,19 @@ export function describeChange(change: UnsyncedChange): string {
 function capitalised(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
+
+/** Something wrong in a data file (e.g. after a hand edit on github.com). */
+export interface ValidationProblem {
+  /** The data file, e.g. `entries/facebook__react.md` or `categories.yml`. */
+  file: string;
+  message: string;
+}
+
+/** Everything the public read-only site shows, as one JSON document built at deploy time. */
+export interface VaultSnapshot {
+  categories: CategoryUsage[];
+  entries: Entry[];
+}
+
+/** The snapshot's file name, next to index.html in the published site. */
+export const SNAPSHOT_FILE = "vault.json";

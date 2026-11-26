@@ -11,7 +11,8 @@
     "isolatedModules": true,
     "lib": ["ES2022", "DOM"],
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "paths": { "@app": ["./src/ui/App.tsx"] }
   },
   "include": ["src", "vite.config.ts", "vitest.config.ts"]
 }
