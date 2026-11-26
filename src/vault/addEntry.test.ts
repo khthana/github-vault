@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openVault, VaultError } from "./vault";
-import { makeWorkingDir, writeFile } from "./testVault";
-
-function vaultWith(options: { categories?: string[]; about?: (repo: string) => Promise<string | undefined> } = {}) {
-  const dir = makeWorkingDir();
-  const categories = options.categories ?? ["Tool", "RAG"];
-  writeFile(dir, "categories.yml", categories.map((c) => `- ${JSON.stringify(c)}\n`).join(""));
-  const vault = openVault(dir, {
-    lookupAbout: options.about ?? (async () => undefined),
-    today: () => "2026-11-26",
-  });
-  return { dir, vault };
-}
+import { vaultWith } from "./testVault";
 
 describe("adding an Entry", () => {
   it("creates an Entry that can be read back, with Added Date set to today", async () => {

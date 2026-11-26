@@ -1,12 +1,12 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
-import { SUMMARY_MAX, type Entry, type NewEntry, type VaultErrorCode } from "./shared";
+import { SUMMARY_MAX, type Entry, type EntryChanges, type NewEntry, type VaultErrorCode } from "./shared";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
 
-export type { Entry, NewEntry, VaultErrorCode } from "./shared";
+export type { Entry, EntryChanges, NewEntry, VaultErrorCode } from "./shared";
 export { SUMMARY_MAX, VAULT_ERROR_CODES } from "./shared";
 
 /** A domain rule was broken; `code` lets callers (e.g. the UI) react precisely. */
@@ -89,24 +89,58 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return new VaultError("duplicate-entry", `${existing.repoSlug} is already in the Vault as "${existing.displayName}"`);
   }
 
-  async function addEntry(input: NewEntry): Promise<Entry> {
-    const pasted = typeof input.url === "string" ? input.url : "";
-    const link = readGitHubLink(pasted);
-    if (!link) throw new VaultError("invalid-url", `Not a GitHub repository URL: ${pasted.trim() || "(empty)"}`);
+  function readLinkOrRefuse(pasted: unknown) {
+    const text = typeof pasted === "string" ? pasted : "";
+    const link = readGitHubLink(text);
+    if (!link) throw new VaultError("invalid-url", `Not a GitHub repository URL: ${text.trim() || "(empty)"}`);
+    return link;
+  }
 
+  /** The curated spelling of a Category, matched case-insensitively. */
+  async function knownCategory(wanted: unknown): Promise<string> {
+    const name = typeof wanted === "string" ? wanted.trim() : "";
+    const category = (await listCategories()).find((known) => known.toLowerCase() === name.toLowerCase());
+    if (!category) throw new VaultError("unknown-category", `"${name}" is not a Category in the Vault`);
+    return category;
+  }
+
+  function checkedSummary(text: string | undefined): string {
+    const summary = oneLine(text ?? "");
+    const length = [...summary].length;
+    if (length > SUMMARY_MAX) {
+      throw new VaultError("summary-too-long", `Summary is ${length} characters; the limit is ${SUMMARY_MAX}`);
+    }
+    return summary;
+  }
+
+  async function existingEntry(repoSlug: string): Promise<Entry> {
+    const entry = await getEntry(repoSlug);
+    if (!entry) throw new VaultError("entry-not-found", `${repoSlug} is not in the Vault`);
+    return entry;
+  }
+
+  function entryPath(repoSlug: string): string {
+    return join(entriesDir, entryFileNameOf(repoSlug));
+  }
+
+  /** Writes a file for a Repo Slug that must not exist yet; a race with another writer is a duplicate. */
+  async function writeNewEntryFile(entry: Entry): Promise<void> {
+    await mkdir(entriesDir, { recursive: true });
+    try {
+      await writeFile(entryPath(entry.repoSlug), serializeEntry(entry), { flag: "wx" });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw duplicateError((await getEntry(entry.repoSlug)) ?? entry);
+      throw e;
+    }
+  }
+
+  async function addEntry(input: NewEntry): Promise<Entry> {
+    const link = readLinkOrRefuse(input.url);
     const existing = await getEntry(link.repoSlug);
     if (existing) throw duplicateError(existing);
 
-    const wantedCategory = typeof input.category === "string" ? input.category.trim() : "";
-    const category = (await listCategories()).find((name) => name.toLowerCase() === wantedCategory.toLowerCase());
-    if (!category) throw new VaultError("unknown-category", `"${wantedCategory}" is not a Category in the Vault`);
-
-    let summary = oneLine(input.summary ?? "");
-    const summaryLength = [...summary].length;
-    if (summaryLength > SUMMARY_MAX) {
-      throw new VaultError("summary-too-long", `Summary is ${summaryLength} characters; the limit is ${SUMMARY_MAX}`);
-    }
-    if (!summary) summary = await seedSummary(repositoryOf(link.repoSlug));
+    const category = await knownCategory(input.category);
+    const summary = checkedSummary(input.summary) || (await seedSummary(repositoryOf(link.repoSlug)));
 
     const entry: Entry = {
       repoSlug: link.repoSlug,
@@ -117,18 +151,58 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       addedDate: today(),
       description: input.description ?? "",
     };
-    await mkdir(entriesDir, { recursive: true });
-    try {
-      // "wx" refuses to overwrite, so a concurrent add of the same repository fails here.
-      await writeFile(join(entriesDir, entryFileNameOf(entry.repoSlug)), serializeEntry(entry), { flag: "wx" });
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw duplicateError((await getEntry(entry.repoSlug)) ?? entry);
-      throw e;
-    }
+    await writeNewEntryFile(entry);
     return entry;
   }
 
-  return { listEntries, getEntry, addEntry, listCategories };
+  /**
+   * Changes an Entry's fields. A new URL may move it to a new Repo Slug (e.g. after an upstream
+   * rename); it stays the same Entry, so Added Date and Description are kept.
+   */
+  async function editEntry(repoSlug: string, requested: EntryChanges): Promise<Entry> {
+    const changes = onlyTextChanges(requested);
+    const current = await existingEntry(repoSlug);
+    const link = changes.url === undefined ? { repoSlug: current.repoSlug, url: current.url } : readLinkOrRefuse(changes.url);
+    const moving = !sameRepoSlug(link.repoSlug, current.repoSlug);
+    if (moving) {
+      const other = await getEntry(link.repoSlug);
+      if (other) throw duplicateError(other);
+    }
+
+    const edited: Entry = {
+      ...current,
+      repoSlug: link.repoSlug,
+      url: link.url,
+      displayName:
+        changes.displayName === undefined
+          ? current.displayName
+          : changes.displayName.trim() || repositoryNameOf(link.repoSlug),
+      category: changes.category === undefined ? current.category : await knownCategory(changes.category),
+      summary: changes.summary === undefined ? current.summary : checkedSummary(changes.summary),
+      description: changes.description ?? current.description,
+    };
+
+    if (moving) {
+      await writeNewEntryFile(edited);
+      try {
+        await unlink(entryPath(current.repoSlug));
+      } catch (e) {
+        // Never leave the same Entry in two files.
+        await unlink(entryPath(edited.repoSlug));
+        throw e;
+      }
+    } else {
+      await writeFile(entryPath(edited.repoSlug), serializeEntry(edited));
+    }
+    return edited;
+  }
+
+  async function deleteEntry(repoSlug: string): Promise<void> {
+    const entry = await existingEntry(repoSlug);
+    await unlink(entryPath(entry.repoSlug));
+  }
+
+  return { listEntries, getEntry, addEntry, editEntry, deleteEntry, listCategories };
 }
 
 const BOM = String.fromCharCode(0xfeff);
@@ -159,6 +233,13 @@ function parseEntry(fileName: string, text: string): Entry {
     addedDate: required("addedDate"),
     description: match[2]!.replace(/^\r?\n/, ""),
   };
+}
+
+/** Keeps only the changes given as text; anything else (e.g. a malformed request body) changes nothing. */
+function onlyTextChanges(requested: unknown): EntryChanges {
+  const given = (typeof requested === "object" && requested !== null ? requested : {}) as Record<string, unknown>;
+  const fields = ["url", "displayName", "summary", "category", "description"] as const;
+  return Object.fromEntries(fields.filter((field) => typeof given[field] === "string").map((field) => [field, given[field]]));
 }
 
 function oneLine(text: string): string {

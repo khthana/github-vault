@@ -6,6 +6,7 @@
   --line: #d9dee5;
   --accent: #2f6feb;
   --chip-bg: #e8effd;
+  --danger: #d1242f;
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -20,6 +21,7 @@
     --line: #2a313a;
     --accent: #6ea3ff;
     --chip-bg: #1d2a42;
+    --danger: #ff7b72;
   }
 }
 
@@ -53,7 +55,7 @@ body {
 }
 
 .error {
-  color: #d1242f;
+  color: var(--danger);
 }
 
 .cards {
@@ -230,4 +232,40 @@ button:disabled {
 
 .markdown img {
   max-width: 100%;
+}
+
+button.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+button.danger.confirm {
+  background: var(--danger);
+  color: #fff;
+}
+
+.confirm-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+}
+
+.confirm-delete p {
+  margin: 0;
+}
+
+.card .card-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.card .card-actions button {
+  padding: 2px 10px;
+  font-size: 0.82rem;
 }

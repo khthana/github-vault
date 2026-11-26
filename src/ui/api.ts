@@ -1,4 +1,4 @@
-import type { Entry, NewEntry, VaultErrorCode } from "../vault/shared";
+import type { Entry, EntryChanges, NewEntry, VaultErrorCode } from "../vault/shared";
 
 /** An error from the local server; `code` is set when a Vault rule was broken. */
 export class ApiError extends Error {
@@ -25,4 +25,7 @@ export const api = {
   listEntries: () => request<Entry[]>("GET", "/api/entries"),
   listCategories: () => request<string[]>("GET", "/api/categories"),
   addEntry: (entry: NewEntry) => request<Entry>("POST", "/api/entries", entry),
+  editEntry: (repoSlug: string, changes: EntryChanges) =>
+    request<Entry>("PUT", `/api/entries/${encodeURIComponent(repoSlug)}`, changes),
+  deleteEntry: (repoSlug: string) => request<object>("DELETE", `/api/entries/${encodeURIComponent(repoSlug)}`),
 };
