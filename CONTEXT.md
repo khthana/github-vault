@@ -1,0 +1,45 @@
+# GitHub Vault
+
+A personal catalogue of GitHub repositories worth remembering, published as a read-only site and curated locally.
+
+## Language
+
+**Entry**:
+One record in the vault describing a single GitHub repository (anyone's, not only the owner's).
+_Avoid_: Item, record, bookmark, repo (when meaning the record)
+
+**Repo Slug**:
+The identity of what an Entry describes: `owner/repo`, optionally followed by a path inside the repository (e.g. `owner/repo/plugins/playground`) when the Entry is about one plugin, skill or folder rather than the whole repository. Branch markers such as `tree/main` or `blob/main` are not part of it. Compared case-insensitively; no two Entries share a Repo Slug, so one repository may have several Entries only for different paths. Correcting an Entry's URL (e.g. after a rename upstream) changes its Repo Slug but keeps it the same Entry.
+_Avoid_: ID, key, URL (when meaning identity)
+
+**Display Name**:
+The human-friendly label shown for an Entry; defaults to the repository name but may be edited freely. Not an identity.
+_Avoid_: Title, repo name
+
+**Summary**:
+A one-line plain-text blurb about an Entry, shown in listings. Seeded from the repository's GitHub "About" text, then owned by the curator.
+_Avoid_: Short description, tagline
+
+**Description**:
+The curator's full Markdown notes about an Entry, shown on its detail view.
+_Avoid_: Full description, notes, README
+
+**Added Date**:
+The date the curator first recorded an Entry, set automatically and never edited. For Entries imported from earlier notes it is the original note's creation date (the earliest one when notes were merged).
+_Avoid_: Created at, timestamp
+
+**Category**:
+The single classification an Entry belongs to, chosen from a curated list maintained in the Vault. Every Entry always has exactly one Category; a Category in use cannot be removed. The list is flat; names may read hierarchically by convention (e.g. `AI-Coding :: Tools & Frameworks`), but the Vault does not treat the parts as separate levels.
+_Avoid_: Type, tag, group, subcategory
+
+**Unsynced Change**:
+A local edit to the Vault (add, edit or delete of an Entry or Category) not yet published to GitHub.
+_Avoid_: Draft, pending change, dirty
+
+**Sync**:
+The explicit, user-triggered act of publishing all Unsynced Changes to GitHub and pulling in changes made elsewhere. Stops on conflict rather than overwriting.
+_Avoid_: Save, upload, push, deploy
+
+**Vault**:
+The whole collection of Entries, together with the GitHub repository that stores and publishes it.
+_Avoid_: Database, list

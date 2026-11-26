@@ -1,0 +1,3 @@
+# Git is the backend; GitHub Pages is a read-only reader
+
+The Vault has no server or database. A local app (Vite + React UI plus a small Node server) edits data files in this repository and publishes them with an explicit Sync (commit data files → `pull --rebase` → push, stopping on conflict). GitHub Actions builds the same UI in read-only mode and deploys it to GitHub Pages. We chose this over a hosted backend because it costs nothing, needs no auth, and git history doubles as an audit log; the trade-off is that the Vault is fully public and edits only happen from a machine with the repo cloned (or directly on github.com).
