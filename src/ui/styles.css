@@ -113,3 +113,121 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+button {
+  font: inherit;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.push-right {
+  margin-left: auto;
+}
+
+.entry-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.entry-form h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.entry-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.entry-form input,
+.entry-form select,
+.entry-form textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+
+.entry-form textarea {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.description-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .description-editor {
+    grid-template-columns: 1fr;
+  }
+}
+
+.preview {
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.entry-form .error {
+  font-size: 0.82rem;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.markdown {
+  line-height: 1.55;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.markdown img {
+  max-width: 100%;
+}

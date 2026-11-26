@@ -1,39 +1,81 @@
-import { useEffect, useState } from "react";
-import type { Entry } from "../vault/vault";
+import { useCallback, useEffect, useState } from "react";
+import type { Entry } from "../vault/shared";
+import { AddEntryForm } from "./AddEntryForm";
+import { api } from "./api";
 
-type LoadState = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; entries: Entry[] };
+type LoadState =
+  | { state: "loading" }
+  | { state: "error"; message: string }
+  | { state: "ready"; entries: Entry[]; categories: string[] };
 
 export function App() {
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
+  const [adding, setAdding] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/entries")
-      .then(async (r) => {
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.error ?? r.statusText);
-        setLoad({ state: "ready", entries: body as Entry[] });
-      })
+  const reload = useCallback(() => {
+    Promise.all([api.listEntries(), api.listCategories()])
+      .then(([entries, categories]) => setLoad({ state: "ready", entries, categories }))
       .catch((e: Error) => setLoad({ state: "error", message: e.message }));
   }, []);
+
+  useEffect(reload, [reload]);
 
   return (
     <main className="page">
       <header className="masthead">
         <h1>GitHub Vault</h1>
         {load.state === "ready" && <p className="count">{load.entries.length} Entries</p>}
+        {load.state === "ready" && !adding && (
+          <button className="push-right" onClick={() => setAdding(true)}>
+            Add Entry
+          </button>
+        )}
       </header>
-      {load.state === "loading" && <p className="status">Loading…</p>}
-      {load.state === "error" && <p className="status error">Could not load the Vault: {load.message}</p>}
-      {load.state === "ready" && load.entries.length === 0 && <p className="status">The Vault is empty.</p>}
-      {load.state === "ready" && (
-        <ul className="cards">
-          {load.entries.map((e) => (
-            <EntryCard key={e.repoSlug} entry={e} />
-          ))}
-        </ul>
-      )}
+      <VaultView
+        load={load}
+        adding={adding}
+        onAdded={() => {
+          setAdding(false);
+          reload();
+        }}
+        onCancel={() => setAdding(false)}
+      />
     </main>
   );
+}
+
+function VaultView({
+  load,
+  adding,
+  onAdded,
+  onCancel,
+}: {
+  load: LoadState;
+  adding: boolean;
+  onAdded: () => void;
+  onCancel: () => void;
+}) {
+  switch (load.state) {
+    case "loading":
+      return <p className="status">Loading…</p>;
+    case "error":
+      return <p className="status error">Could not load the Vault: {load.message}</p>;
+    case "ready":
+      return (
+        <>
+          {adding && <AddEntryForm categories={load.categories} onAdded={onAdded} onCancel={onCancel} />}
+          {load.entries.length === 0 ? (
+            <p className="status">The Vault is empty.</p>
+          ) : (
+            <ul className="cards">
+              {load.entries.map((entry) => (
+                <EntryCard key={entry.repoSlug.toLowerCase()} entry={entry} />
+              ))}
+            </ul>
+          )}
+        </>
+      );
+  }
 }
 
 function EntryCard({ entry }: { entry: Entry }) {
