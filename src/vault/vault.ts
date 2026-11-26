@@ -1,12 +1,12 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
-import { SUMMARY_MAX, type Entry, type EntryChanges, type NewEntry, type VaultErrorCode } from "./shared";
+import { SUMMARY_MAX, entryCountText, type CategoryUsage, type Entry, type EntryChanges, type NewEntry, type VaultErrorCode } from "./shared";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
 
-export type { Entry, EntryChanges, NewEntry, VaultErrorCode } from "./shared";
+export type { CategoryUsage, Entry, EntryChanges, NewEntry, VaultErrorCode } from "./shared";
 export { SUMMARY_MAX, VAULT_ERROR_CODES } from "./shared";
 
 /** A domain rule was broken; `code` lets callers (e.g. the UI) react precisely. */
@@ -14,6 +14,8 @@ export class VaultError extends Error {
   constructor(
     readonly code: VaultErrorCode,
     message: string,
+    /** For "category-in-use": how many Entries still use the Category. */
+    readonly details: { entryCount?: number } = {},
   ) {
     super(message);
     this.name = "VaultError";
@@ -57,7 +59,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     );
   }
 
-  async function listCategories(): Promise<string[]> {
+  /** The curated Category names, in the curator's order. */
+  async function categoryNames(): Promise<string[]> {
     const text = await readIfExists(() => readFile(join(dir, CATEGORIES_FILE), "utf8"), "");
     const parsed: unknown = parse(text) ?? [];
     if (!Array.isArray(parsed)) {
@@ -71,6 +74,14 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       }
       return name;
     });
+  }
+
+  async function listCategories(): Promise<CategoryUsage[]> {
+    const [names, entries] = await Promise.all([categoryNames(), listEntries()]);
+    return names.map((name) => ({
+      name,
+      entryCount: entries.filter((entry) => sameCategory(entry.category, name)).length,
+    }));
   }
 
   async function getEntry(repoSlug: string): Promise<Entry | undefined> {
@@ -98,10 +109,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
 
   /** The curated spelling of a Category, matched case-insensitively. */
   async function knownCategory(wanted: unknown): Promise<string> {
-    const name = typeof wanted === "string" ? wanted.trim() : "";
-    const category = (await listCategories()).find((known) => known.toLowerCase() === name.toLowerCase());
-    if (!category) throw new VaultError("unknown-category", `"${name}" is not a Category in the Vault`);
-    return category;
+    const { names, index } = await findCategory(typeof wanted === "string" ? wanted.trim() : "");
+    return names[index]!;
   }
 
   function checkedSummary(text: string | undefined): string {
@@ -202,7 +211,79 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     await unlink(entryPath(entry.repoSlug));
   }
 
-  return { listEntries, getEntry, addEntry, editEntry, deleteEntry, listCategories };
+  async function writeCategories(names: string[]): Promise<void> {
+    await writeFile(join(dir, CATEGORIES_FILE), serializeCategories(names));
+  }
+
+  /** The curated spelling and position of a Category, matched case-insensitively. */
+  async function findCategory(wanted: string): Promise<{ name: string; names: string[]; index: number }> {
+    const names = await categoryNames();
+    const index = names.findIndex((known) => sameCategory(known, wanted));
+    if (index < 0) throw new VaultError("unknown-category", `"${wanted}" is not a Category in the Vault`);
+    return { name: names[index]!, names, index };
+  }
+
+  async function entriesIn(category: string): Promise<Entry[]> {
+    return (await listEntries()).filter((entry) => sameCategory(entry.category, category));
+  }
+
+  async function addCategory(wanted: string): Promise<CategoryUsage> {
+    const name = checkedCategoryName(wanted);
+    const names = await categoryNames();
+    const existing = names.find((known) => sameCategory(known, name));
+    if (existing) throw new VaultError("duplicate-category", `"${existing}" is already a Category`);
+    await writeCategories([...names, name]);
+    return { name, entryCount: 0 };
+  }
+
+  /**
+   * Renames a Category; every Entry in it follows. A change of letter case only is allowed.
+   * The new name is listed before any Entry moves and the old one dropped only after all have
+   * moved, so a failure part-way never leaves an Entry in a Category missing from the list.
+   */
+  async function renameCategory(from: string, to: string): Promise<CategoryUsage> {
+    const { name: oldName, names, index } = await findCategory(from);
+    const newName = checkedCategoryName(to);
+    const clash = names.find((known, i) => i !== index && sameCategory(known, newName));
+    if (clash) throw new VaultError("duplicate-category", `"${clash}" is already a Category`);
+
+    const moving = await entriesIn(oldName);
+    if (newName === oldName) return { name: newName, entryCount: moving.length };
+
+    const caseOnly = sameCategory(oldName, newName);
+    if (!caseOnly) await writeCategories(names.flatMap((name, i) => (i === index ? [name, newName] : [name])));
+    for (const entry of moving) {
+      await writeFile(entryPath(entry.repoSlug), serializeEntry({ ...entry, category: newName }));
+    }
+    await writeCategories(names.map((name, i) => (i === index ? newName : name)));
+    return { name: newName, entryCount: moving.length };
+  }
+
+  /** Removes a Category nobody uses; refused while any Entry is in it. */
+  async function removeCategory(wanted: string): Promise<void> {
+    const { name, names, index } = await findCategory(wanted);
+    const entryCount = (await entriesIn(name)).length;
+    if (entryCount > 0) {
+      throw new VaultError(
+        "category-in-use",
+        `"${name}" is used by ${entryCountText(entryCount)}; move ${entryCount === 1 ? "it" : "them"} to another Category first`,
+        { entryCount },
+      );
+    }
+    await writeCategories(names.filter((_, i) => i !== index));
+  }
+
+  return {
+    listEntries,
+    getEntry,
+    addEntry,
+    editEntry,
+    deleteEntry,
+    listCategories,
+    addCategory,
+    renameCategory,
+    removeCategory,
+  };
 }
 
 const BOM = String.fromCharCode(0xfeff);
@@ -242,6 +323,11 @@ function onlyTextChanges(requested: unknown): EntryChanges {
   return Object.fromEntries(fields.filter((field) => typeof given[field] === "string").map((field) => [field, given[field]]));
 }
 
+/** Category names are unique ignoring letter case. */
+function sameCategory(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
 function oneLine(text: string): string {
   return text.replace(/\s*[\r\n]+\s*/g, " ").trim();
 }
@@ -250,6 +336,19 @@ function oneLine(text: string): string {
 function shortenTo(max: number, text: string): string {
   const characters = [...text];
   return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : text;
+}
+
+/** A usable Category name: one line, not blank. */
+function checkedCategoryName(wanted: unknown): string {
+  const name = typeof wanted === "string" ? wanted.trim() : "";
+  if (!name || /[\r\n]/.test(name)) {
+    throw new VaultError("invalid-category-name", "A Category name must be one line and not blank");
+  }
+  return name;
+}
+
+function serializeCategories(names: string[]): string {
+  return stringify(names, { defaultStringType: "QUOTE_DOUBLE", lineWidth: 0 });
 }
 
 function serializeEntry(entry: Entry): string {

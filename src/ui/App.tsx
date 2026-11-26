@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Entry } from "../vault/shared";
+import type { CategoryUsage, Entry } from "../vault/shared";
 import { api } from "./api";
+import { CategoryManager } from "./CategoryManager";
 import { EntryForm } from "./EntryForm";
 
 type LoadState =
   | { state: "loading" }
   | { state: "error"; message: string }
-  | { state: "ready"; entries: Entry[]; categories: string[] };
+  | { state: "ready"; entries: Entry[]; categories: CategoryUsage[] };
 
-/** Which form is open: none, the add form, or the edit form for one Entry. */
-type OpenForm = { kind: "none" } | { kind: "add" } | { kind: "edit"; entry: Entry };
+/** The panel open above the cards: none, the add form, the edit form for one Entry, or Categories. */
+type Panel = { kind: "none" } | { kind: "add" } | { kind: "edit"; entry: Entry } | { kind: "categories" };
 
 export function App() {
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
-  const [form, setForm] = useState<OpenForm>({ kind: "none" });
+  const [panel, setPanel] = useState<Panel>({ kind: "none" });
 
   const reload = useCallback(() => {
     Promise.all([api.listEntries(), api.listCategories()])
@@ -24,7 +25,7 @@ export function App() {
   useEffect(reload, [reload]);
 
   const closeAndReload = () => {
-    setForm({ kind: "none" });
+    setPanel({ kind: "none" });
     reload();
   };
 
@@ -33,18 +34,22 @@ export function App() {
       <header className="masthead">
         <h1>GitHub Vault</h1>
         {load.state === "ready" && <p className="count">{load.entries.length} Entries</p>}
-        {load.state === "ready" && form.kind === "none" && (
-          <button className="push-right" onClick={() => setForm({ kind: "add" })}>
-            Add Entry
-          </button>
+        {load.state === "ready" && panel.kind === "none" && (
+          <span className="push-right row-actions">
+            <button className="secondary" onClick={() => setPanel({ kind: "categories" })}>
+              Categories
+            </button>
+            <button onClick={() => setPanel({ kind: "add" })}>Add Entry</button>
+          </span>
         )}
       </header>
       <VaultView
         load={load}
-        form={form}
-        onEdit={(entry) => setForm({ kind: "edit", entry })}
+        panel={panel}
+        onEdit={(entry) => setPanel({ kind: "edit", entry })}
         onDone={closeAndReload}
-        onCancel={() => setForm({ kind: "none" })}
+        onCancel={() => setPanel({ kind: "none" })}
+        onChanged={reload}
       />
     </main>
   );
@@ -52,16 +57,18 @@ export function App() {
 
 function VaultView({
   load,
-  form,
+  panel,
   onEdit,
   onDone,
   onCancel,
+  onChanged,
 }: {
   load: LoadState;
-  form: OpenForm;
+  panel: Panel;
   onEdit: (entry: Entry) => void;
   onDone: () => void;
   onCancel: () => void;
+  onChanged: () => void;
 }) {
   switch (load.state) {
     case "loading":
@@ -71,12 +78,15 @@ function VaultView({
     case "ready":
       return (
         <>
-          {form.kind !== "none" && (
+          {panel.kind === "categories" && (
+            <CategoryManager categories={load.categories} onChanged={onChanged} onClose={onCancel} />
+          )}
+          {(panel.kind === "add" || panel.kind === "edit") && (
             <EntryForm
               // A fresh form per Entry, so switching Entries resets the fields.
-              key={form.kind === "edit" ? form.entry.repoSlug.toLowerCase() : "add"}
-              categories={load.categories}
-              entry={form.kind === "edit" ? form.entry : undefined}
+              key={panel.kind === "edit" ? panel.entry.repoSlug.toLowerCase() : "add"}
+              categories={load.categories.map((category) => category.name)}
+              entry={panel.kind === "edit" ? panel.entry : undefined}
               onSaved={onDone}
               onDeleted={onDone}
               onCancel={onCancel}

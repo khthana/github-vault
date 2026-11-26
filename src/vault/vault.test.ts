@@ -71,7 +71,7 @@ describe("reading Categories", () => {
     const dir = makeWorkingDir();
     writeFile(dir, "categories.yml", '- "RAG"\n- "AI-Coding :: Tools & Frameworks"\n- "Claude :: Research"\n');
 
-    expect(await openVault(dir).listCategories()).toEqual([
+    expect((await openVault(dir).listCategories()).map((c) => c.name)).toEqual([
       "RAG",
       "AI-Coding :: Tools & Frameworks",
       "Claude :: Research",

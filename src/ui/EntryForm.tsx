@@ -61,7 +61,7 @@ export function EntryForm({ categories, entry, onSaved, onDeleted, onCancel }: P
   const summaryLength = [...summary].length;
 
   return (
-    <form className="entry-form" onSubmit={submit}>
+    <form className="panel" onSubmit={submit}>
       <h2>{editing ? `Edit ${entry.displayName}` : "Add Entry"}</h2>
 
       <label>
@@ -85,7 +85,7 @@ export function EntryForm({ categories, entry, onSaved, onDeleted, onCancel }: P
       <label>
         Category
         {categories.length === 0 ? (
-          <p className="hint">No Categories yet — add one to categories.yml first.</p>
+          <p className="hint">No Categories yet — add one under Categories first.</p>
         ) : (
           <select value={category} onChange={(e) => setCategory(e.target.value)} required>
             <option value="" disabled>

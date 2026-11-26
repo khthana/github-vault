@@ -15,27 +15,41 @@ const routes: Record<string, Handler> = {
   "GET /api/entries": () => vault.listEntries(),
   "GET /api/categories": () => vault.listCategories(),
   "POST /api/entries": (body) => vault.addEntry(body as NewEntry),
+  "POST /api/categories": (body) => vault.addCategory(nameIn(body)),
 };
 
-/** Routes on one Entry, at `/api/entries/<Repo Slug>`; the slug contains "/", so it arrives URL-encoded. */
-const entryRoutes: Record<string, (repoSlug: string, body: unknown) => Promise<unknown>> = {
-  PUT: (repoSlug, body) => vault.editEntry(repoSlug, body as EntryChanges),
-  DELETE: (repoSlug) => vault.deleteEntry(repoSlug).then(() => ({})),
+type ItemHandler = (id: string, body: unknown) => Promise<unknown>;
+
+/**
+ * Routes on one item, at `/api/<collection>/<id>`. The id (a Repo Slug or Category name) may
+ * contain "/", so it arrives URL-encoded as a single path segment.
+ */
+const itemRoutes: Record<string, ItemHandler> = {
+  "PUT entries": (repoSlug, body) => vault.editEntry(repoSlug, body as EntryChanges),
+  "DELETE entries": (repoSlug) => vault.deleteEntry(repoSlug).then(() => ({})),
+  "PUT categories": (name, body) => vault.renameCategory(name, nameIn(body)),
+  "DELETE categories": (name) => vault.removeCategory(name).then(() => ({})),
 };
+
+/** The `name` field of a Category request body. */
+function nameIn(body: unknown): string {
+  const name = (body as { name?: unknown } | null)?.name;
+  return typeof name === "string" ? name : "";
+}
 
 function routeFor(method: string, path: string): Handler | undefined {
   const fixed = routes[`${method} ${path}`];
   if (fixed) return fixed;
-  const encodedSlug = /^\/api\/entries\/([^/]+)$/.exec(path)?.[1];
-  const onEntry = entryRoutes[method];
-  if (encodedSlug === undefined || !onEntry) return undefined;
-  let repoSlug: string;
+  const [, collection, encodedId] = /^\/api\/(entries|categories)\/([^/]+)$/.exec(path) ?? [];
+  const onItem = itemRoutes[`${method} ${collection}`];
+  if (encodedId === undefined || !onItem) return undefined;
+  let id: string;
   try {
-    repoSlug = decodeURIComponent(encodedSlug);
+    id = decodeURIComponent(encodedId);
   } catch {
     return undefined;
   }
-  return (body) => onEntry(repoSlug, body);
+  return (body) => onItem(id, body);
 }
 
 async function handleApi(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
@@ -45,7 +59,7 @@ async function handleApi(req: IncomingMessage, res: ServerResponse): Promise<boo
     const body = req.method === "POST" || req.method === "PUT" ? await readJson(req) : undefined;
     sendJson(res, 200, await handle(body));
   } catch (e) {
-    if (e instanceof VaultError) sendJson(res, 400, { error: e.message, code: e.code });
+    if (e instanceof VaultError) sendJson(res, 400, { error: e.message, code: e.code, ...e.details });
     else sendJson(res, 500, { error: (e as Error).message });
   }
   return true;
