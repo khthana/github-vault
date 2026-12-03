@@ -9,8 +9,6 @@ export type EntryFile = { fileName: string } & ({ entry: Entry } | { error: stri
 /** The Category list as read from disk, or why it could not be read. */
 export type CategoryList = { names: string[] } | { error: string };
 
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
 export function findProblems(entryFiles: EntryFile[], categoryList: CategoryList): ValidationProblem[] {
   const problems: ValidationProblem[] = [];
   const names = "names" in categoryList ? categoryList.names : undefined;
@@ -55,16 +53,16 @@ export function findProblems(entryFiles: EntryFile[], categoryList: CategoryList
   return problems;
 }
 
+/** Read errors already start with "<file>: "; the problem names the file separately. */
+function withoutFilePrefix(message: string): string {
+  return message.replace(/^[^\s:]+\.(md|yml): /, "");
+}
+
 /** A real calendar date written as YYYY-MM-DD. */
-function isIsoDate(text: string): boolean {
-  const match = ISO_DATE.exec(text);
+export function isIsoDate(text: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (!match) return false;
   const [year, month, day] = match.slice(1).map(Number) as [number, number, number];
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
-
-/** Read errors already start with "<file>: "; the problem names the file separately. */
-function withoutFilePrefix(message: string): string {
-  return message.replace(/^[^\s:]+\.(md|yml): /, "");
 }

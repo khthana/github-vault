@@ -4,7 +4,9 @@ import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, serializeCat
 import {
   SUMMARY_MAX,
   entryCountText,
+  oneLine,
   sameCategory,
+  shortenTo,
   type CategoryUsage,
   type Entry,
   type EntryChanges,
@@ -13,7 +15,7 @@ import {
   type VaultErrorCode,
   type VaultSnapshot,
 } from "./shared";
-import { findProblems, type CategoryList, type EntryFile } from "./validation";
+import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
 import { openSync } from "./sync";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
@@ -33,6 +35,26 @@ export type {
 export { SUMMARY_MAX, VAULT_ERROR_CODES } from "./shared";
 
 /** A domain rule was broken; `code` lets callers (e.g. the UI) react precisely. */
+/** One Entry brought in by an import: unlike `addEntry`, it carries its own Added Date. */
+export interface EntryToImport {
+  url: string;
+  displayName: string;
+  category: string;
+  summary: string;
+  /** YYYY-MM-DD */
+  addedDate: string;
+  description: string;
+}
+
+/** What became of one Entry to import: written, or left alone because its Repo Slug is already in the Vault. */
+export type ImportOutcome = { imported: Entry } | { conflict: Entry };
+
+export interface ImportResult {
+  /** One per Entry to import, in the same order. */
+  outcomes: ImportOutcome[];
+  categoriesCreated: string[];
+}
+
 export class VaultError extends Error {
   constructor(
     readonly code: VaultErrorCode,
@@ -296,6 +318,56 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     await writeCategories(names.filter((_, i) => i !== index));
   }
 
+  /**
+   * Adds Entries brought in from elsewhere (the Notion import), each with its own Added Date: the only
+   * way to set one. Missing Categories are created. An Entry already in the Vault is never
+   * overwritten; it comes back as a conflict, so running the same import again changes nothing.
+   * Everything is checked before anything is written. Outcomes are in the order given.
+   */
+  async function importEntries(toImport: EntryToImport[]): Promise<ImportResult> {
+    const inVault = await listEntries();
+    const names = await categoryNames();
+    const result: ImportResult = { outcomes: [], categoriesCreated: [] };
+    const toWrite: Entry[] = [];
+    for (const given of toImport) {
+      const link = readLinkOrRefuse(given.url);
+      const existing = inVault.find((entry) => sameRepoSlug(entry.repoSlug, link.repoSlug));
+      if (existing) {
+        result.outcomes.push({ conflict: existing });
+        continue;
+      }
+      if (toWrite.some((entry) => sameRepoSlug(entry.repoSlug, link.repoSlug))) {
+        throw new VaultError("duplicate-entry", `${link.repoSlug} is given more than once in one import`);
+      }
+      if (!isIsoDate(given.addedDate)) {
+        throw new VaultError("invalid-date", `Added Date "${given.addedDate}" for ${link.repoSlug} is not a date (YYYY-MM-DD)`);
+      }
+      const wanted = checkedCategoryName(given.category);
+      let category = names.find((known) => sameCategory(known, wanted));
+      if (category === undefined) {
+        category = wanted;
+        names.push(category);
+        result.categoriesCreated.push(category);
+      }
+      const entry: Entry = {
+        repoSlug: link.repoSlug,
+        url: link.url,
+        displayName: given.displayName.trim() || repositoryNameOf(link.repoSlug),
+        category,
+        summary: checkedSummary(given.summary),
+        addedDate: given.addedDate,
+        description: given.description,
+      };
+      toWrite.push(entry);
+      result.outcomes.push({ imported: entry });
+    }
+    // Categories first, so every written Entry's Category already exists. If a write fails part-way,
+    // the Vault is still valid, and running the import again picks up where it stopped.
+    if (result.categoriesCreated.length > 0) await writeCategories(names);
+    for (const entry of toWrite) await writeNewEntryFile(entry);
+    return result;
+  }
+
   /** Every problem in the data files; empty when the Vault is valid. */
   async function validate(): Promise<ValidationProblem[]> {
     let categoryList: CategoryList;
@@ -330,6 +402,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     addCategory,
     renameCategory,
     removeCategory,
+    importEntries,
     unsyncedChanges,
     sync,
     validate,
@@ -342,16 +415,6 @@ function onlyTextChanges(requested: unknown): EntryChanges {
   const given = (typeof requested === "object" && requested !== null ? requested : {}) as Record<string, unknown>;
   const fields = ["url", "displayName", "summary", "category", "description"] as const;
   return Object.fromEntries(fields.filter((field) => typeof given[field] === "string").map((field) => [field, given[field]]));
-}
-
-function oneLine(text: string): string {
-  return text.replace(/\s*[\r\n]+\s*/g, " ").trim();
-}
-
-/** Shortens to at most `max` characters (not UTF-16 units), ending with "…" when cut. */
-function shortenTo(max: number, text: string): string {
-  const characters = [...text];
-  return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : text;
 }
 
 /** A usable Category name: one line, not blank. */

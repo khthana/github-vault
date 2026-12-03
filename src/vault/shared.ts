@@ -45,6 +45,7 @@ export const VAULT_ERROR_CODES = [
   "duplicate-category",
   "category-in-use",
   "invalid-vault",
+  "invalid-date",
 ] as const;
 export type VaultErrorCode = (typeof VAULT_ERROR_CODES)[number];
 
@@ -103,4 +104,15 @@ export const SNAPSHOT_FILE = "vault.json";
 /** Category names are unique ignoring letter case. */
 export function sameCategory(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
+}
+
+/** Shortens to at most `max` characters (not UTF-16 units), ending with "…" when cut. */
+export function shortenTo(max: number, text: string): string {
+  const characters = [...text];
+  return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : text;
+}
+
+/** Line breaks (and the spaces around them) become single spaces. */
+export function oneLine(text: string): string {
+  return text.replace(/\s*[\r\n]+\s*/g, " ").trim();
 }
