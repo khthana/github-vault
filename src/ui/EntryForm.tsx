@@ -10,7 +10,7 @@ interface Props {
   categories: string[];
   /** The Entry being edited; absent when adding a new one. */
   entry?: Entry;
-  onSaved: () => void;
+  onSaved: (saved: Entry) => void;
   onDeleted: () => void;
   onCancel: () => void;
 }
@@ -43,8 +43,7 @@ export function EntryForm({ categories, entry, onSaved, onDeleted, onCancel }: P
     event.preventDefault();
     const fields = { url, displayName, category, summary, description };
     void callApi(async () => {
-      await (editing ? api.editEntry(entry.repoSlug, fields) : api.addEntry(fields));
-      onSaved();
+      onSaved(await (editing ? api.editEntry(entry.repoSlug, fields) : api.addEntry(fields)));
     });
   }
 

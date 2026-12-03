@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
-import { EntryCards } from "./EntryCards";
 import { EntryForm } from "./EntryForm";
 import { SyncPanel } from "./SyncPanel";
+import { followEntry } from "./useRoute";
+import { VaultBrowser } from "./VaultBrowser";
 
 type LoadState =
   | { state: "loading" }
@@ -108,13 +109,20 @@ function VaultView({
               key={panel.kind === "edit" ? panel.entry.repoSlug.toLowerCase() : "add"}
               categories={load.categories.map((category) => category.name)}
               entry={panel.kind === "edit" ? panel.entry : undefined}
-              onSaved={onDone}
-              onDeleted={onDone}
+              onSaved={(saved) => {
+                if (panel.kind === "edit") followEntry(panel.entry.repoSlug, saved.repoSlug);
+                onDone();
+              }}
+              onDeleted={() => {
+                if (panel.kind === "edit") followEntry(panel.entry.repoSlug, undefined);
+                onDone();
+              }}
               onCancel={onCancel}
             />
           )}
-          <EntryCards
+          <VaultBrowser
             entries={load.entries}
+            categories={load.categories}
             actions={(entry) => (
               <button type="button" className="secondary" onClick={() => onEdit(entry)} aria-label={`Edit ${entry.displayName}`}>
                 Edit

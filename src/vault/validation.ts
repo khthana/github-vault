@@ -1,7 +1,7 @@
 /** Whole-Vault checks for data that may have been hand-edited (e.g. on github.com). */
-import { CATEGORIES_FILE, ENTRIES_DIR, sameCategory } from "./dataFiles";
+import { CATEGORIES_FILE, ENTRIES_DIR } from "./dataFiles";
 import { entryFileNameOf, sameRepoSlug } from "./repoSlug";
-import type { Entry, ValidationProblem } from "./shared";
+import { sameCategory, type Entry, type ValidationProblem } from "./shared";
 
 /** One Entry file as read from disk: the Entry, or why it could not be read. */
 export type EntryFile = { fileName: string } & ({ entry: Entry } | { error: string });

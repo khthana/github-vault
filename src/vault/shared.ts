@@ -99,3 +99,8 @@ export interface VaultSnapshot {
 
 /** The snapshot's file name, next to index.html in the published site. */
 export const SNAPSHOT_FILE = "vault.json";
+
+/** Category names are unique ignoring letter case. */
+export function sameCategory(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}

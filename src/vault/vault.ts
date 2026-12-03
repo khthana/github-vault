@@ -1,9 +1,10 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, sameCategory, serializeCategories, serializeEntry } from "./dataFiles";
+import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, serializeCategories, serializeEntry } from "./dataFiles";
 import {
   SUMMARY_MAX,
   entryCountText,
+  sameCategory,
   type CategoryUsage,
   type Entry,
   type EntryChanges,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { SNAPSHOT_FILE, type VaultSnapshot } from "../vault/shared";
-import { EntryCards } from "./EntryCards";
+import { VaultBrowser } from "./VaultBrowser";
 
 type LoadState = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; snapshot: VaultSnapshot };
 
@@ -26,7 +26,7 @@ export function SiteApp() {
       </header>
       {load.state === "loading" && <p className="status">Loading…</p>}
       {load.state === "error" && <p className="status error">Could not load the Vault: {load.message}</p>}
-      {load.state === "ready" && <EntryCards entries={load.snapshot.entries} />}
+      {load.state === "ready" && <VaultBrowser entries={load.snapshot.entries} categories={load.snapshot.categories} />}
     </main>
   );
 }
