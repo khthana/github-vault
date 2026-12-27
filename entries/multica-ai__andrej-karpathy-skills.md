@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/forrestchang/andrej-karpathy-skills"
+url: "https://github.com/multica-ai/andrej-karpathy-skills"
 displayName: "andrej-karpathy-skills"
 category: "AI-Coding :: Skills & Plugins"
 tags:

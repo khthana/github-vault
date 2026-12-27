@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/sickn33/antigravity-awesome-skills"
+url: "https://github.com/sickn33/agentic-awesome-skills"
 displayName: "Antigravity Awesome Skills"
 category: "AI-Coding :: Skills & Plugins"
 tags:

@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/wesammustafa/Claude-Code-Everything-You-Need-to-Know"
+url: "https://github.com/wesammustafa/Claude-Code-Quest"
 displayName: "Claude-Code-Everything-You-Need-to-Know"
 category: "AI-Coding :: Learning & Resources"
 tags:

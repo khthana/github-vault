@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/VoltAgent/awesome-agent-skills"
+url: "https://github.com/VoltAgent/claude-code-skills"
 displayName: "awesome-agent-skills"
 category: "AI-Coding :: Skills & Plugins"
 tags:

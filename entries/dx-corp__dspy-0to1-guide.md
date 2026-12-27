@@ -1,6 +1,6 @@
 ---
-url: "https://github.com/evalops/dspy-0to1-guide"
-displayName: "dspy-0to1-guide dspy-0to1-guide"
+url: "https://github.com/dx-corp/dspy-0to1-guide"
+displayName: "dspy-0to1-guide"
 category: "RAG"
 tags:
   - "guide"

@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/vectorize-io/hindsight"
+url: "https://github.com/hindsightai/hindsight"
 displayName: "Hindsight"
 category: "RAG"
 tags:

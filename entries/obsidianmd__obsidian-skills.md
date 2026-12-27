@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/kepano/obsidian-skills"
+url: "https://github.com/obsidianmd/obsidian-skills"
 displayName: "obsidian-skills"
 category: "Claude :: Knowledge & Memory"
 tags:

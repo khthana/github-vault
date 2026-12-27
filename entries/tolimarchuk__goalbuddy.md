@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/tolibear/goalbuddy"
+url: "https://github.com/tolimarchuk/goalbuddy"
 displayName: "GoalBuddy"
 category: "Claude :: Productivity"
 tags:

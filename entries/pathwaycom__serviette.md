@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/pathwaycom/llm-app"
+url: "https://github.com/pathwaycom/serviette"
 displayName: "Pathway AI Pipelines"
 category: "RAG"
 tags:

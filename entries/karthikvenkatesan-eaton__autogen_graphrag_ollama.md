@@ -1,5 +1,5 @@
 ---
-url: "https://github.com/karthik-codex/Autogen_GraphRAG_Ollama"
+url: "https://github.com/karthikvenkatesan-eaton/Autogen_GraphRAG_Ollama"
 displayName: "Autogen_GraphRAG_Ollama"
 category: "RAG"
 tags:
