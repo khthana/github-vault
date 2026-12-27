@@ -1,0 +1,98 @@
+# GitHub Vault
+
+A personal catalogue of GitHub repositories worth remembering, each with the curator's own notes.
+
+**Browse it: <https://khthana.github.io/github-vault/>**
+
+This repository holds both the app and the data:
+
+- **The public site** is read-only. Anyone can search, filter and read the Entries.
+- **The local editor** is the same UI with editing turned on. It runs on the curator's machine.
+- **Sync** publishes the curator's changes to GitHub, which then rebuilds the site.
+
+There is no server or database: git stores everything. An **Entry** is the record of one repository, or of one folder inside it. Every Entry has exactly one **Category**. [CONTEXT.md](CONTEXT.md) defines these terms and the rest of the project's vocabulary.
+
+## Set up a machine
+
+You need:
+
+- [Node.js](https://nodejs.org/) 22.12 or newer in the 22 line, or any 24 or 26 release
+- [git](https://git-scm.com/), with your name and email configured
+- permission to push to the repository, for Sync only. `gh auth login` with the [GitHub CLI](https://cli.github.com/) is one way to sign in.
+
+Then:
+
+```sh
+git clone https://github.com/khthana/github-vault.git
+cd github-vault
+npm ci
+npm run dev
+```
+
+Open the address it prints, normally <http://127.0.0.1:5173>. Press Ctrl+C in the terminal to stop the editor.
+
+To use another port, set `PORT` first: `$env:PORT = 5180; npm run dev` in PowerShell, or `PORT=5180 npm run dev` in other shells.
+
+The editor answers only your own machine, and refuses requests from other websites open in your browser.
+
+## Edit and Sync
+
+Saving in the editor writes files on your machine and publishes nothing. The button at the top right counts your **Unsynced Changes**. Click it to see them, then press **Sync**.
+
+Sync commits the changed data files, brings in changes made elsewhere, and sends everything to GitHub. Three things to know:
+
+- **Other work is left alone, but commits are not held back.** Uncommitted changes to code are never included. Commits you already made on the branch are sent along with your Entries.
+- **It never overwrites.** If the same Entry changed in two places, Sync stops and names the file. Your version is kept in a local commit. Run `git pull --rebase`, combine the two versions, finish the rebase, then Sync again.
+- **Publishing takes a minute or two.** The site changes once the checks on GitHub have passed.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the local editor |
+| `npm run validate` | Checks every data file and lists what is wrong |
+| `npm test` | Runs the tests |
+| `npm run typecheck` | Checks the TypeScript types |
+| `npm run build:site` | Builds the public site into `dist/site` |
+| `npm run import:notion` | Imports Entries from the curator's Notion. This was a one-time step and is already done. |
+
+## How the data is stored
+
+Each Entry is one Markdown file in [`entries/`](entries). The Categories are listed in [`categories.yml`](categories.yml).
+
+```markdown
+---
+url: "https://github.com/facebook/react"
+displayName: "React"
+category: "AI-Coding"
+summary: "One line shown in the list"
+addedDate: "2026-12-27"
+---
+
+The Description, in Markdown.
+```
+
+### Edit by hand on github.com
+
+You can change these files directly on GitHub when you are away from your machine. Follow these rules:
+
+- **File name:** the repository's `owner/repo` in lowercase, with `/` written as `__`. For `facebook/react` it is `facebook__react.md`. For a folder inside a repository, add the folder's path: `owner__repo__plugins__playground.md`.
+- **`category`** must be one of the names in `categories.yml`.
+- **`addedDate`** is a real date, written `YYYY-MM-DD`.
+- **All fields are required** except `summary`, which may be empty.
+- **One Entry per repository or folder.**
+
+If a file breaks a rule, nothing is published and the site stays as it was. The failed run under the repository's **Actions** tab names the file and the problem. Fix it and the next run publishes. On your machine, `npm run validate` reports the same problems.
+
+Sync brings your changes from github.com back to your machine.
+
+## How the site is published
+
+Every push and pull request is checked: the data, the types and the tests. On the `main` branch, when all of them pass, the site is built and published to GitHub Pages.
+
+A new copy of this repository needs one setting, once: **Settings → Pages → Source: GitHub Actions**.
+
+## Why it works this way
+
+- [ADR-0001](docs/adr/0001-git-as-backend-static-pages-reader.md): git is the backend, and GitHub Pages is a read-only reader
+- [ADR-0002](docs/adr/0002-one-markdown-file-per-entry.md): one Markdown file per Entry
