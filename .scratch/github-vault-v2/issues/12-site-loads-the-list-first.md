@@ -8,14 +8,23 @@ Spec: stories 65–67, 70; "Public site".
 
 **Blocked by:** 05 — Search everything, best match first
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The list, filters and sorts work before the Descriptions have loaded
-- [ ] Results update by themselves when the Descriptions arrive, and the page says when search doesn't cover them yet
-- [ ] A detail link opened directly shows the Entry at once and a loading state for the Description only
-- [ ] If the Descriptions fail to load, the list still works, a message says so, and the curator can retry
-- [ ] A browser holding an older cached file never shows one Entry's Description under another
-- [ ] Invalid data still stops the build before anything is produced
-- [ ] The editor behaves as before
-- [ ] The glossary's "Snapshot" is updated
-- [ ] The listing's compressed size is noted in the Comments
+- [x] The list, filters and sorts work before the Descriptions have loaded
+- [x] Results update by themselves when the Descriptions arrive, and the page says when search doesn't cover them yet
+- [x] A detail link opened directly shows the Entry at once and a loading state for the Description only
+- [x] If the Descriptions fail to load, the list still works, a message says so, and the curator can retry
+- [x] A browser holding an older cached file never shows one Entry's Description under another
+- [x] Invalid data still stops the build before anything is produced
+- [x] The editor behaves as before
+- [x] The glossary's "Snapshot" is updated
+- [x] The listing's compressed size is noted in the Comments
+
+## Comments
+
+- Compressed with gzip on 2026-12-27, 158 Entries: the listing is 11 KB (56 KB uncompressed), the Descriptions 454 KB (1.9 MB).
+- The files are `listing.json` and `descriptions-<version>.json`, and replace `vault.json`. The version comes from the Descriptions themselves and the listing names the file, so an older copy is never used with a newer listing. The Descriptions are also stored by Repo Slug, not by position.
+- The browser always asks whether the listing changed. The Descriptions can come from its cache.
+- "Try again" starts from the listing, because after a deploy it names another Descriptions file. The list stays on the page meanwhile.
+- Someone whose browser still has the page from just before this deploy may see "Could not load the Vault" for up to ten minutes, since `vault.json` is gone. Reloading fixes it.
+- Checked in headless Chrome with the real data, at desktop width: Descriptions held back, failing, and the connection lost, a retry that fails and one that works, a deploy with a warm cache, and a deploy between the two files. The failure message was also checked at 375 px. The editor's search, detail view and edit form work as before.

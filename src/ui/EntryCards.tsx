@@ -1,23 +1,23 @@
 import type { ReactNode } from "react";
 import type { FoundEntry } from "../vault/browse";
-import type { Entry } from "../vault/shared";
+import type { ListedEntry } from "../vault/shared";
 import { TagList } from "./TagList";
 
-interface Props {
-  found: FoundEntry[];
+interface Props<E extends ListedEntry> {
+  found: FoundEntry<E>[];
   emptyText: string;
   /** The link that opens an Entry's detail view. */
-  detailHref: (entry: Entry) => string;
+  detailHref: (entry: E) => string;
   /** The list with a Tag added to its filter, or taken out if it is there. */
   tagHref: (tag: string) => string;
   /** Tags the list is filtered by. */
   chosenTags: string[];
   /** Extra controls on each card (the editor's Edit button). */
-  actions?: (entry: Entry) => ReactNode;
+  actions?: (entry: E) => ReactNode;
 }
 
 /** The card list both the editor and the public site show. */
-export function EntryCards({ found, emptyText, detailHref, tagHref, chosenTags, actions }: Props) {
+export function EntryCards<E extends ListedEntry>({ found, emptyText, detailHref, tagHref, chosenTags, actions }: Props<E>) {
   if (found.length === 0) return <p className="status">{emptyText}</p>;
   return (
     <ul className="cards">

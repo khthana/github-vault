@@ -107,14 +107,32 @@ export interface ValidationProblem {
   message: string;
 }
 
-/** Everything the public read-only site shows, as one JSON document built at deploy time. */
-export interface VaultSnapshot {
+/** An Entry on the public site, which shows the list before the Descriptions have loaded. */
+export type ListedEntry = Omit<Entry, "description"> & { description?: string };
+
+/** What the site loads first: everything but the Descriptions, and the name of the file that holds them. */
+export interface SnapshotListing {
   categories: CategoryUsage[];
-  entries: Entry[];
+  entries: Omit<Entry, "description">[];
+  descriptionsFile: string;
 }
 
-/** The snapshot's file name, next to index.html in the published site. */
-export const SNAPSHOT_FILE = "vault.json";
+/** Descriptions by Repo Slug, spelled as in the listing. */
+export type SnapshotDescriptions = Record<string, string>;
+
+/** Everything the public read-only site shows, as two JSON documents built together at deploy time. */
+export interface VaultSnapshot {
+  listing: SnapshotListing;
+  descriptions: SnapshotDescriptions;
+}
+
+/** The listing's file name, next to index.html in the published site. */
+export const LISTING_FILE = "listing.json";
+
+/** Whole Entries again, once the Descriptions are there. */
+export function withDescriptions(entries: ListedEntry[], descriptions: SnapshotDescriptions): Entry[] {
+  return entries.map((entry) => ({ ...entry, description: descriptions[entry.repoSlug] ?? "" }));
+}
 
 /** Category names are unique ignoring letter case. */
 export function sameCategory(a: string, b: string): boolean {

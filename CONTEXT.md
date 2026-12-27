@@ -49,7 +49,7 @@ The explicit, user-triggered act of publishing all Unsynced Changes to GitHub an
 _Avoid_: Save, upload, push, deploy
 
 **Snapshot**:
-The whole Vault frozen into one read-only file at deploy time; the public website reads only this. Built only from valid data.
+The whole Vault frozen into a small set of read-only files at deploy time, always built together: a listing, with everything but the Descriptions, and the Descriptions, which the public website loads after it. The website reads only these. Built only from valid data.
 _Avoid_: Export, dump
 
 **Validation Problem**:

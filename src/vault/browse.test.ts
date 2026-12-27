@@ -11,7 +11,7 @@ import {
   type FoundEntry,
   type Route,
 } from "./browse";
-import type { Entry } from "./shared";
+import { withDescriptions, type Entry, type ListedEntry } from "./shared";
 
 function entry(repoSlug: string, fields: Partial<Entry> = {}): Entry {
   return {
@@ -43,7 +43,7 @@ const cocoindex = entry("cocoindex-io/cocoindex", {
 });
 const vault = [react, llama, arrow, cocoindex];
 
-const slugs = (found: FoundEntry[]) => found.map(({ entry }) => entry.repoSlug);
+const slugs = (found: FoundEntry<ListedEntry>[]) => found.map(({ entry }) => entry.repoSlug);
 
 describe("browsing Entries", () => {
   it("shows every Entry by name by default, ignoring letter case", () => {
@@ -170,6 +170,24 @@ describe("searching everything written about an Entry", () => {
     expect(search("rust memory")).toEqual(["acme/engram"]);
     expect(search("memory  rust")).toEqual(["acme/engram"]);
     expect(search("memory cobol")).toEqual([]);
+  });
+});
+
+describe("browsing before the Descriptions have loaded", () => {
+  const { description: _, ...listed } = entry("acme/tool", { displayName: "Tool", category: "RAG", tags: ["mcp"], summary: "Small" });
+  const search = (entries: ListedEntry[], query: string) => browseEntries(entries, { ...DEFAULT_BROWSE, query });
+
+  it("searches, filters and sorts by everything else", () => {
+    expect(slugs(search([listed], "tool mcp small"))).toEqual(["acme/tool"]);
+    expect(slugs(browseEntries([react, listed], { query: "", category: "rag", tags: ["mcp"], sort: "newest" }))).toEqual(["acme/tool"]);
+  });
+
+  it("finds a word in a Description only once it is there", () => {
+    expect(search([listed], "hidden")).toEqual([]);
+
+    const [found] = search(withDescriptions([listed], { "acme/tool": "A hidden word" }), "hidden");
+
+    expect(found?.passage?.map(({ text }) => text).join("")).toBe("A hidden word");
   });
 });
 

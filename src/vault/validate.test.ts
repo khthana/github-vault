@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { openVault } from "./vault";
+import { withDescriptions } from "./shared";
 import { makeWorkingDir, writeFile } from "./testVault";
+import { openVault, type VaultSnapshot } from "./vault";
 
 function entryFile(fields: Record<string, string>, description = "Notes\n"): string {
   const lines = Object.entries(fields).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
@@ -98,22 +99,40 @@ describe("validating the Vault", () => {
   });
 });
 
-describe("building the snapshot", () => {
-  it("holds every Entry and Category, Entries in Repo Slug order", async () => {
-    const vault = handEditedVault({
-      "entries/facebook__react.md": entryFile(react),
-      "entries/apache__arrow.md": entryFile({ ...react, url: "https://github.com/apache/arrow", displayName: "Arrow" }),
-    });
+describe("building the Snapshot", () => {
+  const arrow = { ...react, url: "https://github.com/apache/arrow", displayName: "Arrow" };
+  const files = { "entries/facebook__react.md": entryFile(react), "entries/apache__arrow.md": entryFile(arrow, "Columns\n") };
 
-    const snapshot = await vault.buildSnapshot();
+  it("lists every Entry and Category, Entries in Repo Slug order, and keeps the Descriptions apart", async () => {
+    const { listing, descriptions } = await handEditedVault(files).buildSnapshot();
 
-    expect(snapshot.categories).toEqual([
+    expect(listing.categories).toEqual([
       { name: "Tool", entryCount: 2 },
       { name: "RAG", entryCount: 0 },
     ]);
-    expect(snapshot.entries.map((entry) => entry.repoSlug)).toEqual(["apache/arrow", "facebook/react"]);
-    expect(snapshot.entries[1]).toEqual({ ...react, repoSlug: "facebook/react", tags: [], description: "Notes\n" });
-    expect(JSON.parse(JSON.stringify(snapshot))).toEqual(snapshot);
+    expect(listing.entries).toEqual([
+      { ...arrow, repoSlug: "apache/arrow", tags: [] },
+      { ...react, repoSlug: "facebook/react", tags: [] },
+    ]);
+    expect(descriptions).toEqual({ "apache/arrow": "Columns\n", "facebook/react": "Notes\n" });
+  });
+
+  it("gives back whole Entries once both files are read", async () => {
+    const vault = handEditedVault(files);
+    const { listing, descriptions } = JSON.parse(JSON.stringify(await vault.buildSnapshot())) as VaultSnapshot;
+
+    expect(withDescriptions(listing.entries, descriptions)).toEqual(await vault.listEntries());
+  });
+
+  it("names the Descriptions file after what is in it, so that an older copy is never taken for it", async () => {
+    const nameWith = async (description: string, summary = "UI library") => {
+      const vault = handEditedVault({ "entries/facebook__react.md": entryFile({ ...react, summary }, description) });
+      return (await vault.buildSnapshot()).listing.descriptionsFile;
+    };
+
+    expect(await nameWith("Notes\n")).toMatch(/^descriptions-[0-9a-f]+\.json$/);
+    expect(await nameWith("Notes\n")).toBe(await nameWith("Notes\n", "Changed"));
+    expect(await nameWith("Notes\n")).not.toBe(await nameWith("Other notes\n"));
   });
 
   it("refuses invalid data, listing every problem", async () => {

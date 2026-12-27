@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CATEGORIES_FILE, ENTRIES_DIR, parseCategories, parseEntry, serializeCategories, serializeEntry } from "./dataFiles";
@@ -513,7 +514,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return findProblems(await readEntryFiles(), categoryList);
   }
 
-  /** The whole Vault as one JSON-ready document for the public site; refused if any data is invalid. */
+  /** The whole Vault, JSON-ready, for the public site; refused if any data is invalid. */
   async function buildSnapshot(): Promise<VaultSnapshot> {
     const problems = await validate();
     if (problems.length > 0) {
@@ -523,7 +524,15 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     const entries = (await listEntries()).sort((a, b) =>
       a.repoSlug.toLowerCase().localeCompare(b.repoSlug.toLowerCase()),
     );
-    return { categories: await listCategories(), entries };
+    const descriptions = Object.fromEntries(entries.map(({ repoSlug, description }) => [repoSlug, description]));
+    // Named after its content, so that a copy a browser kept is only ever used with the listing it was built for.
+    const version = createHash("sha256").update(JSON.stringify(descriptions)).digest("hex").slice(0, 16);
+    const listing = {
+      categories: await listCategories(),
+      entries: entries.map(({ description: _, ...listed }) => listed),
+      descriptionsFile: `descriptions-${version}.json`,
+    };
+    return { listing, descriptions };
   }
 
   return {

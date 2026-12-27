@@ -1,19 +1,22 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import type { Entry } from "../vault/shared";
+import type { ListedEntry } from "../vault/shared";
+import { DescriptionsStatus } from "./DescriptionsStatus";
 import { Markdown } from "./Markdown";
 import { TagList } from "./TagList";
+import type { DescriptionsState } from "./useSnapshot";
 
-interface Props {
-  entry: Entry;
+interface Props<E extends ListedEntry> {
+  entry: E;
+  descriptions: DescriptionsState;
   /** The list as it was (search, filter, sort) before this Entry was opened. */
   backHref: string;
   /** The list of every Entry that has the Tag. */
   tagHref: (tag: string) => string;
-  actions?: (entry: Entry) => ReactNode;
+  actions?: (entry: E) => ReactNode;
 }
 
 /** One Entry in full: its Description rendered as sanitised Markdown, and a way to the repository. */
-export function EntryDetail({ entry, backHref, tagHref, actions }: Props) {
+export function EntryDetail<E extends ListedEntry>({ entry, descriptions, backHref, tagHref, actions }: Props<E>) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   // A new view: start at its top, and tell keyboard and screen-reader users where they are.
@@ -41,7 +44,13 @@ export function EntryDetail({ entry, backHref, tagHref, actions }: Props) {
         {actions?.(entry)}
         <span className="hint push-right">Added {entry.addedDate}</span>
       </div>
-      {entry.description.trim() ? <Markdown source={entry.description} /> : <p className="hint">No Description yet.</p>}
+      {entry.description === undefined ? (
+        <DescriptionsStatus descriptions={descriptions} loadingText="Loading the Description…" failedText="Could not load the Description." />
+      ) : entry.description.trim() ? (
+        <Markdown source={entry.description} />
+      ) : (
+        <p className="hint">No Description yet.</p>
+      )}
     </article>
   );
 }

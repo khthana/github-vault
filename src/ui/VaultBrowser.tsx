@@ -1,24 +1,28 @@
 import { useMemo, useRef, type ReactNode } from "react";
 import { browseEntries, routeHash, sortInEffect, sortsOffered, toggleTag, toSort, type BrowseState, type Sort } from "../vault/browse";
 import { sameRepoSlug } from "../vault/repoSlug";
-import { sameCategory, type CategoryUsage, type Entry } from "../vault/shared";
+import { sameCategory, type CategoryUsage, type ListedEntry } from "../vault/shared";
+import { DescriptionsStatus } from "./DescriptionsStatus";
 import { EntryCards } from "./EntryCards";
 import { EntryDetail } from "./EntryDetail";
 import { RemovableTag } from "./TagList";
 import { useRoute, type NavigateOptions } from "./useRoute";
+import type { DescriptionsState } from "./useSnapshot";
 
 /** Changes the list's search, filters or sort. */
 type UpdateBrowse = (changes: Partial<BrowseState>, options?: NavigateOptions) => void;
 
-interface Props {
-  entries: Entry[];
+interface Props<E extends ListedEntry> {
+  entries: E[];
   categories: CategoryUsage[];
+  /** Given when the Descriptions load after the list; otherwise the Entries already have them. */
+  descriptions?: DescriptionsState;
   /** Extra controls for one Entry, on its card and its detail view (the editor's Edit button). */
-  actions?: (entry: Entry) => ReactNode;
+  actions?: (entry: E) => ReactNode;
 }
 
 /** Search, filters, sort and Entry detail, the same in the editor and on the public site. */
-export function VaultBrowser({ entries, categories, actions }: Props) {
+export function VaultBrowser<E extends ListedEntry>({ entries, categories, descriptions = { state: "ready" }, actions }: Props<E>) {
   const [route, navigate] = useRoute();
   const { browse } = route;
   const shown = useMemo(() => browseEntries(entries, browse), [entries, browse]);
@@ -35,7 +39,7 @@ export function VaultBrowser({ entries, categories, actions }: Props) {
     }
     // From one Entry a Tag leads to all that share it, whatever the list was narrowed to before.
     const tagHref = (tag: string) => routeHash({ view: "list", browse: { query: "", tags: [tag], sort: browse.sort } });
-    return <EntryDetail entry={entry} backHref={backHref} tagHref={tagHref} actions={actions} />;
+    return <EntryDetail entry={entry} descriptions={descriptions} backHref={backHref} tagHref={tagHref} actions={actions} />;
   }
 
   const update: UpdateBrowse = (changes, options) =>
@@ -44,6 +48,13 @@ export function VaultBrowser({ entries, categories, actions }: Props) {
   return (
     <>
       <BrowseControls browse={browse} categories={categories} update={update} />
+      {(browse.query.trim() !== "" || descriptions.state === "failed") && (
+        <DescriptionsStatus
+          descriptions={descriptions}
+          loadingText="Descriptions are still loading; search doesn't cover them yet."
+          failedText="Could not load the Descriptions, so search doesn't cover them."
+        />
+      )}
       {entries.length > 0 && shown.length < entries.length && (
         <p className="hint result-count" aria-live="polite">
           {shown.length} of {entries.length} Entries

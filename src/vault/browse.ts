@@ -4,7 +4,7 @@
  */
 import { repositoryNameOf } from "./repoSlug";
 import { fold, passageAround, plainLines, quotable, type PassagePart, type QuotableLine } from "./searchText";
-import { sameCategory, type Entry } from "./shared";
+import { sameCategory, type ListedEntry } from "./shared";
 import { normalTags } from "./tags";
 
 /** In the order offered; the first one offered is used when none is chosen. */
@@ -29,13 +29,14 @@ export const DEFAULT_BROWSE: BrowseState = { query: "" };
 export type Route = { view: "list"; browse: BrowseState } | { view: "entry"; repoSlug: string; browse: BrowseState };
 
 /** One Entry in a browsed list. */
-export interface FoundEntry {
-  entry: Entry;
+export interface FoundEntry<E extends ListedEntry> {
+  entry: E;
   /** The part of the Description that matched, when a word was found nowhere better. */
   passage?: PassagePart[];
 }
 
-export function browseEntries(entries: Entry[], browse: BrowseState): FoundEntry[] {
+/** While Descriptions are missing, the search covers everything else. */
+export function browseEntries<E extends ListedEntry>(entries: E[], browse: BrowseState): FoundEntry<E>[] {
   const { category } = browse;
   const tags = normalTags(browse.tags ?? []);
   const search = readQuery(browse.query);
@@ -99,12 +100,12 @@ interface Searchable {
 }
 
 /** Reading and folding Descriptions is the slow part of a search, so it is done once and not on each keystroke. */
-const searchables = new WeakMap<Entry, Searchable>();
+const searchables = new WeakMap<ListedEntry, Searchable>();
 
-function searchable(entry: Entry): Searchable {
+function searchable(entry: ListedEntry): Searchable {
   let found = searchables.get(entry);
   if (!found) {
-    const lines = plainLines(entry.description);
+    const lines = plainLines(entry.description ?? "");
     found = {
       names: [fold(entry.displayName), fold(repositoryNameOf(entry.repoSlug))],
       repoSlug: fold(entry.repoSlug),
@@ -138,8 +139,8 @@ function placeOf(word: string, text: Searchable): Place | undefined {
 }
 
 /** An Entry that has every word searched for. Lower distances are better matches. */
-interface Match {
-  entry: Entry;
+interface Match<E extends ListedEntry = ListedEntry> {
+  entry: E;
   /** How well a name holds the whole phrase; compared first, so names that hold its words apart come later. */
   phraseDistance: number;
   /** How well the words are placed, added up. */
@@ -148,7 +149,7 @@ interface Match {
   inDescription: string[];
 }
 
-function matchOf(entry: Entry, { words, phrase }: Search): Match | undefined {
+function matchOf<E extends ListedEntry>(entry: E, { words, phrase }: Search): Match<E> | undefined {
   if (words.length === 0) return { entry, phraseDistance: 0, wordsDistance: 0, inDescription: [] };
   const text = searchable(entry);
   let wordsDistance = 0;
@@ -163,7 +164,7 @@ function matchOf(entry: Entry, { words, phrase }: Search): Match | undefined {
 }
 
 /** The first line of the Description with one of the words that brought it here, with all `words` marked. */
-function passageOf(entry: Entry, inDescription: string[], words: string[]): PassagePart[] {
+function passageOf(entry: ListedEntry, inDescription: string[], words: string[]): PassagePart[] {
   const { description, lines, quoted } = searchable(entry);
   const first = Math.min(...inDescription.map((word) => description.indexOf(word)));
   const position = description.slice(0, first).split("\n").length - 1;
