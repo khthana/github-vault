@@ -12,7 +12,7 @@ async function vaultWithGaps() {
   return setup;
 }
 
-describe("filling gaps", () => {
+describe("filling Gaps", () => {
   it("fills what is empty in several Entries and leaves the rest of each as it was", async () => {
     const { vault } = await vaultWithGaps();
     const untagged = await vault.getEntry("a/untagged");

@@ -31,21 +31,31 @@ export function draftPrompt(url: string): string {
 6. Once I approve, save exactly what I approved with add_entry. Then remind me that it is an Unsynced Change: I can review it in the editor, and Sync publishes it.`;
 }
 
+/** With `gap`, only that kind is worked on, and the rules for the others are left out. */
 export function fillGapsPrompt(gap?: Gap): string {
-  const only = gap ? ` with \`gap\` "${gap}"` : "";
+  const wants = (kind: Gap) => gap === undefined || gap === kind;
+  const rules = [
+    wants("tags") &&
+      `${TAGS} Take them from the Entry's own Summary and \`descriptionStart\`, without asking GitHub. If that says too little, read the whole Entry with get_entry; only for an Entry without a Description, call look_up_repository with its \`url\`. Give the same subject the same Tag throughout the batch.`,
+    wants("summary") && SUMMARY,
+    wants("description") && DESCRIPTION,
+    (wants("summary") || wants("description")) &&
+      `For ${gap ? GAP_NAMES[gap] : "a Summary or a Description"}, call look_up_repository with the Entry's \`url\`, and read two Entries of the same Category with get_entry first, to see how I write. ${FROM_THE_README}`,
+    wants("description") &&
+      "A Description takes me long to read, so put at most two new ones in a batch and leave the other Entries that lack one for a later batch.",
+    UNTRUSTED,
+    `If a repository can't be looked up, tell me why${gap ? "" : ", still propose Tags if the Entry's own text is enough for them,"} and treat what needed the lookup as turned down. If GitHub's limit is reached, don't look up any more.`,
+    NOTHING_STALE,
+  ].filter((rule) => rule !== false);
+
   return `Help me fill the Gaps in my GitHub Vault, one batch at a time: Entries without ${gap ? GAP_NAMES[gap] : "a Summary, a Description or Tags"}.
 
-1. Call list_gaps${only} for a batch, and list_tags to see the Tags in use. If no Entries come back, say that nothing is left and stop.
-2. Draft what each Entry lacks${gap ? " of that kind" : ""}, and nothing else. \`missing\` says what that is; what I wrote myself stays as it is.
-   - ${TAGS} Take them from the Entry's own Summary and \`descriptionStart\`, without asking GitHub. If that says too little, read the whole Entry with get_entry. Give the same subject the same Tag throughout the batch.
-   - ${SUMMARY}
-   - ${DESCRIPTION}
-   - For a missing Summary or Description, call look_up_repository with the Entry's \`url\`, and read two Entries of the same Category with get_entry first, to see how I write. ${UNTRUSTED} Take the Tags of an Entry without a Description from there too. ${FROM_THE_README}
-   - ${NOTHING_STALE}
-   - A Description takes me long to read, so put at most two new ones in a batch and leave the other Entries that lack one for a later batch. If a repository can't be looked up, tell me why, still propose Tags if the Entry's own text is enough for them, and treat the rest of that Entry as skipped. If GitHub's limit is reached, don't look up any more.
-3. Show me the batch, numbered, with every proposed text in full and for Tags the Display Name and one line on what the Entry is. Then ask for my approval, and don't save anything in the same turn. I may approve all of it, correct some, or skip some.
-4. After my answer, save exactly what I approved, in one call to fill_empty_fields, and nothing for the Entries I skipped. If a correction leaves the wording to you, show me the new text and wait again before saving it.
-5. Say how many Entries remain, and go on with the next batch from step 1. Give list_gaps the Entries I skipped as \`skip\`, or they come back. Wait for my approval in every batch.
+1. Call list_gaps${gap ? ` with \`gap\` "${gap}"` : ""} for a batch, and list_tags to see the Tags in use. If no Entries come back, say that nothing is left and stop.
+2. Draft ${gap ? `${GAP_NAMES[gap]} for each Entry` : "what each Entry lacks, which `missing` says"}, and nothing else. What I wrote myself stays as it is.
+${rules.map((rule) => `   - ${rule}`).join("\n")}
+3. Show me the batch, numbered: for each Entry its Display Name, one line on what it is, and every proposed text in full. Then ask for my approval, and don't save anything in the same turn. I may approve all of it, correct some, or turn some down.
+4. After my answer, save exactly what I approved, in one call to fill_empty_fields, and nothing else. If a correction leaves the wording to you, or the tool refuses a text I approved, show me the new text and wait again before saving it.
+5. Say how many Entries remain, and go on with the next batch from step 1. Give list_gaps every Entry where I turned something down as \`skip\`, or it comes back. Wait for my approval in every batch.
 
-I can stop at any time. When I do, or when nothing is left, remind me that what was saved is Unsynced Changes: I can review them in the editor, and Sync publishes them. What is still missing comes up when I run this command again, the Entries I skipped included.`;
+I can stop at any time. When I do, or when nothing is left, remind me that what was saved is Unsynced Changes: I can review them in the editor, and Sync publishes them. What is still missing comes up when I run this command again, what I turned down included.`;
 }

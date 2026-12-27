@@ -73,12 +73,12 @@ In Claude Code, type `/mcp__github-vault__draft_entry` followed by a GitHub URL,
 
 ### Fill the Gaps in old Entries
 
-Type `/mcp__github-vault__fill_gaps` to go through the Entries that have no Summary, Description or Tags. Claude shows a batch of proposals and waits. Approve them all, correct some, or skip some; it saves what you approved and shows the next batch.
+Type `/mcp__github-vault__fill_gaps` to go through the Entries that have no Summary, Description or Tags. Claude shows a batch of proposals and waits. Approve them all, correct some, or turn some down; it saves what you approved and shows the next batch.
 
 - **One kind at a time:** add `summary`, `description` or `tags` after the command.
 - **Nothing you wrote is replaced.** The tool it saves with, `fill_empty_fields`, refuses a field that already has something in it.
-- **Stop whenever you like.** What you approved is saved, as Unsynced Changes. Run the command again later to go on with what is still missing, the Entries you skipped included.
-- **Tags come from your own text,** without asking GitHub. Only a missing Summary or Description is drafted from the README.
+- **Stop whenever you like.** What you approved is saved, as Unsynced Changes. Run the command again later to go on with what is still missing, what you turned down included.
+- **Tags come from your own text.** GitHub is asked only about Entries without a Summary or Description, which are drafted from the README. Those lookups count towards the limit above.
 
 ## Commands
 

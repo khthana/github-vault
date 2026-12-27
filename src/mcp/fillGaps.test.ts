@@ -4,7 +4,7 @@ import { connectTo } from "./testClient";
 
 const urlOf = (repoSlug: string) => `https://github.com/${repoSlug}`;
 
-/** Entries with different gaps. GitHub is asked nothing unless a test looks something up. */
+/** Entries with different Gaps. GitHub is asked nothing unless a test looks something up. */
 async function connected() {
   const asked: string[] = [];
   const setup = vaultWith({ about: async (repository) => void asked.push(repository) });
@@ -23,7 +23,7 @@ async function connected() {
   return { ...setup, client, call, gaps, slugs, asked };
 }
 
-describe("listing gaps", () => {
+describe("listing Gaps", () => {
   it("counts them by kind, and says what each Entry lacks, one Category after the other", async () => {
     const { gaps, asked } = await connected();
 
@@ -51,11 +51,11 @@ describe("listing gaps", () => {
     expect(bare).not.toHaveProperty("descriptionStart");
   });
 
-  it("can be asked for one kind of gap, with a limit; the totals still count them all", async () => {
+  it("can be asked for one kind of Gap, with a limit; the totals count what is beyond the limit too", async () => {
     const { gaps, slugs, call } = await connected();
 
     expect(await slugs({ gap: "description" })).toEqual(["a/bare", "a/no-text"]);
-    expect(await gaps({ gap: "tags", limit: 1 })).toMatchObject({ remaining: { entries: 4, tags: 3 }, entries: [{ repoSlug: "a/alpha" }] });
+    expect(await gaps({ gap: "tags", limit: 1 })).toMatchObject({ remaining: { entries: 3, description: 2, tags: 3 }, entries: [{ repoSlug: "a/alpha" }] });
     expect((await call("list_gaps", { gap: "category" })).isError).toBe(true);
   });
 
@@ -67,8 +67,8 @@ describe("listing gaps", () => {
   });
 });
 
-describe("filling gaps", () => {
-  it("saves a batch as Unsynced Changes, which are then no longer gaps", async () => {
+describe("filling Gaps", () => {
+  it("saves a batch as Unsynced Changes, which are then no longer Gaps", async () => {
     const { call, slugs, vault } = await connected();
 
     const { texts } = await call("fill_empty_fields", {
@@ -104,11 +104,13 @@ describe("filling gaps", () => {
     };
 
     const text = await prompt({});
-    for (const rule of [/list_gaps.*list_tags/is, /look_up_repository/, /already in use/i, /approv.*fill_empty_fields/is, /skip/, /star/i, /Unsynced Change/]) {
+    for (const rule of [/list_gaps.*list_tags/is, /look_up_repository/, /already in use/i, /approv.*fill_empty_fields/is, /refuse.*show.*wait/is, /turned down.*`skip`/is, /star/i, /Unsynced Change/]) {
       expect(text).toMatch(rule);
     }
     expect(text).not.toContain("edit_entry");
     expect(await prompt({ gap: "tags" })).toContain('`gap` "tags"');
+    expect(await prompt({ gap: "tags" })).not.toMatch(/Summary: one line|Description: Markdown|at most two/);
+    expect(await prompt({ gap: "summary" })).not.toMatch(/Tags: three|Description: Markdown|at most two/);
     await expect(prompt({ gap: "category" })).rejects.toThrow();
   });
 });

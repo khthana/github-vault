@@ -127,8 +127,8 @@ export function createVaultServer(vault: Vault): McpServer {
       title: "List Entries with Gaps",
       description:
         "Lists Entries that lack a Summary, a Description or Tags, Category by Category. `missing` says what each one lacks. " +
-        `\`descriptionStart\` is the first ${DESCRIPTION_START} characters of its Description; get_entry returns all of it. ` +
-        "`remaining` counts every Entry with a Gap, and those with each kind; the ones given as `skip` are not counted.",
+        `\`descriptionStart\` is the start of its Description as plain text, at most ${DESCRIPTION_START} characters; get_entry returns all of it. ` +
+        "`remaining.entries` counts all the Entries asked for, beyond `limit` too; the other counts are the Entries that lack each kind. The ones given as `skip` are not counted.",
       inputSchema: z.strictObject({
         gap: z.enum(GAPS).optional().describe("Only Entries that lack this."),
         skip: z.array(z.string()).default([]).describe("Entries to leave out, by Repo Slug or GitHub URL."),
@@ -142,7 +142,7 @@ export function createVaultServer(vault: Vault): McpServer {
         const left = (await vault.listGaps()).filter(({ entry }) => !skipped.some((slug) => sameRepoSlug(slug, entry.repoSlug)));
         const counts = GAPS.map((kind) => [kind, left.filter(({ missing }) => missing.includes(kind)).length]);
         const wanted = left.filter(({ missing }) => gap === undefined || missing.includes(gap));
-        return [JSON.stringify({ remaining: { entries: left.length, ...Object.fromEntries(counts) }, entries: wanted.slice(0, limit).map(gapFacts) })];
+        return [JSON.stringify({ remaining: { entries: wanted.length, ...Object.fromEntries(counts) }, entries: wanted.slice(0, limit).map(gapFacts) })];
       }),
   );
 
@@ -209,7 +209,8 @@ export function createVaultServer(vault: Vault): McpServer {
       title: "Fill empty fields",
       description:
         "Saves a Summary, Description or Tags for Entries that have none, several Entries at once, as Unsynced Changes. " +
-        "It can't replace anything: if a field is not empty, or anything else is wrong, nothing is saved for any of the Entries. " +
+        "It can't replace anything. All of it is checked first: if a field is not empty or a text is not allowed, nothing is saved for any of the Entries. " +
+        "If writing the files fails halfway, list_gaps shows what is still missing. " +
         "Call it only after the user has seen every text in full and approved it.",
       inputSchema: z.strictObject({
         entries: z
