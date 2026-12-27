@@ -1,14 +1,15 @@
-/** The local editor's JSON API: a thin HTTP layer over the Vault module. */
-import type { IncomingMessage, ServerResponse } from "node:http";
-import { VaultError, type EntryChanges, type NewEntry, type openVault } from "../vault/vault";
+/** The local editor's server: its UI, and a JSON API that is a thin HTTP layer over the Vault module. */
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { VaultError, type EntryChanges, type NewEntry, type Vault } from "../vault/vault";
+
+/** The only address the editor may listen on, so other machines can't reach it. */
+export const HOST = "127.0.0.1";
 
 type Handler = (body: unknown) => Promise<unknown>;
 type ItemHandler = (id: string, body: unknown) => Promise<unknown>;
 
-/** Answers API requests; resolves to false, leaving the response alone, for anything that is not one. */
-export type ApiHandler = (req: IncomingMessage, res: ServerResponse) => Promise<boolean>;
-
-export function createApi(vault: ReturnType<typeof openVault>): ApiHandler {
+/** `serveUi` answers everything that is not an API request. */
+export function createEditorServer(vault: Vault, serveUi: (req: IncomingMessage, res: ServerResponse) => void): Server {
   /** JSON routes map one-to-one onto Vault module operations. */
   const routes: Record<string, Handler> = {
     "GET /api/entries": () => vault.listEntries(),
@@ -46,15 +47,17 @@ export function createApi(vault: ReturnType<typeof openVault>): ApiHandler {
     return (body) => onItem(id, body);
   }
 
-  return async function handleApi(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+  return createServer(async (req, res) => {
     const path = (req.url ?? "").split("?")[0]!;
-    // Checked for every API path, known or not, before anything reads the Vault.
-    if (path.startsWith("/api/") && !isFromEditor(req)) {
-      sendJson(res, 403, { error: "Refused: this request did not come from the GitHub Vault editor" });
-      return true;
+    // Another site could frame the editor and trick the curator into clicking Sync.
+    res.setHeader("content-security-policy", "frame-ancestors 'none'");
+    // Checked before anything reads the Vault. The UI's files are covered too: Vite's development
+    // server serves any file in the repository, data files included.
+    if (isFromAnotherSite(req) || (path.startsWith("/api/") && isCausedByAnotherSite(req))) {
+      return sendJson(res, 403, { error: "Refused: this request came from another site, not the GitHub Vault editor" });
     }
     const handle = routeFor(req.method ?? "", path);
-    if (!handle) return false;
+    if (!handle) return serveUi(req, res);
     try {
       const body = req.method === "POST" || req.method === "PUT" ? await readJson(req) : undefined;
       sendJson(res, 200, await handle(body));
@@ -62,28 +65,33 @@ export function createApi(vault: ReturnType<typeof openVault>): ApiHandler {
       if (e instanceof VaultError) sendJson(res, 400, { error: e.message, code: e.code, ...e.details });
       else sendJson(res, 500, { error: (e as Error).message });
     }
-    return true;
-  };
+  });
 }
 
 /**
- * Whether a request comes from the editor's own page. Listening on localhost only keeps other
- * machines out, not web pages: any page open in a browser on this machine can send requests here.
+ * Whether a page of another site sent this request. Listening on localhost only keeps other machines
+ * out, not web pages: any page open in a browser on this machine can send requests here.
  * - Host: anything but the editor's address means another site's name was pointed at this machine
  *   (DNS rebinding).
  * - Origin: names the page that sent the request.
- * - Sec-Fetch-Site: covers what browsers send without an Origin, e.g. for an image or script tag.
  *
- * With neither of the last two, no browser page sent it. That is allowed: a program already running
- * on this machine could edit the data files anyway.
+ * A request without an Origin passes. If no browser sent it, refusing it would protect nothing: a
+ * program already running on this machine could edit the data files anyway.
  */
-function isFromEditor(req: IncomingMessage): boolean {
-  const { host, origin, "sec-fetch-site": site } = req.headers;
-  const addresses = ["127.0.0.1", "localhost"].map((name) => new URL(`http://${name}:${req.socket.localPort}`));
-  return (
-    addresses.some((own) => host === own.host && (origin === undefined || origin === own.origin)) &&
-    (site === undefined || site === "same-origin" || site === "none")
-  );
+function isFromAnotherSite(req: IncomingMessage): boolean {
+  const { host, origin } = req.headers;
+  const addresses = [HOST, "localhost"].map((name) => new URL(`http://${name}:${req.socket.localPort}`));
+  return !addresses.some((own) => host === own.host && (origin === undefined || origin === own.origin));
+}
+
+/**
+ * Whether the browser says another site caused this request, which covers what it sends without an
+ * Origin: a link, or an image or script tag. Following a link to the editor's page is fine; no other
+ * site has a reason to link to the API.
+ */
+function isCausedByAnotherSite(req: IncomingMessage): boolean {
+  const site = req.headers["sec-fetch-site"];
+  return site !== undefined && site !== "same-origin" && site !== "none";
 }
 
 /** The `name` field of a Category request body. */

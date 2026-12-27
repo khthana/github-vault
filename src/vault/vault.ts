@@ -410,6 +410,9 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   };
 }
 
+/** The Vault in one working directory; every caller (editor, site build, …) goes through this. */
+export type Vault = ReturnType<typeof openVault>;
+
 /** Keeps only the changes given as text; anything else (e.g. a malformed request body) changes nothing. */
 function onlyTextChanges(requested: unknown): EntryChanges {
   const given = (typeof requested === "object" && requested !== null ? requested : {}) as Record<string, unknown>;

@@ -1,41 +1,38 @@
 import { once } from "node:events";
-import { createServer, request, type OutgoingHttpHeaders } from "node:http";
+import { request, type IncomingHttpHeaders, type OutgoingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { git, makeBareRemote, vaultWith } from "../vault/testVault";
-import { createApi } from "./api";
+import { createEditorServer, HOST } from "./editorServer";
 
 const stops: (() => void)[] = [];
 afterEach(() => {
   for (const stop of stops.splice(0)) stop();
 });
 
-/** The editor's API on a free port, over a temporary Vault that Sync could publish to a remote. */
+/** The editor on a free port, with a stand-in UI, over a temporary Vault that Sync could publish to a remote. */
 async function runningEditor() {
   const { dir, vault } = vaultWith();
   const remote = makeBareRemote();
   git(dir, "remote", "add", "origin", remote);
 
-  const handleApi = createApi(vault);
-  const server = createServer(async (req, res) => {
-    if (!(await handleApi(req, res))) res.writeHead(404).end("not the API");
-  });
-  server.listen(0, "127.0.0.1");
+  const server = createEditorServer(vault, (_req, res) => res.end("the UI"));
+  server.listen(0, HOST);
   await once(server, "listening");
   stops.push(() => server.close());
   const { port } = server.address() as AddressInfo;
 
   /** Sends exactly these headers, which `fetch` would not allow for Host and Origin. */
   async function send(method: string, path: string, headers: OutgoingHttpHeaders = {}, body?: string) {
-    const req = request({ host: "127.0.0.1", port, method, path, headers, agent: false });
+    const req = request({ host: HOST, port, method, path, headers, agent: false });
     req.end(body);
     const [res] = await once(req, "response");
     let text = "";
     for await (const chunk of res) text += chunk;
-    return { status: res.statusCode as number, text };
+    return { status: res.statusCode as number, headers: res.headers as IncomingHttpHeaders, text };
   }
 
-  return { vault, remote, port, send };
+  return { vault, remote, port, ownHost: `${HOST}:${port}`, send };
 }
 
 const NEW_ENTRY = JSON.stringify({ url: "https://github.com/facebook/react", category: "Tool" });
@@ -68,12 +65,12 @@ describe("requests sent by another site's page", () => {
   it.each(["https://evil.example", "http://localhost:3000", "https://127.0.0.1", "null"])(
     "cannot add an Entry from Origin %s, even as a simple post without a preflight",
     async (origin) => {
-      const { vault, port, send } = await runningEditor();
+      const { vault, ownHost, send } = await runningEditor();
 
       const refused = await send(
         "POST",
         "/api/entries",
-        { host: `127.0.0.1:${port}`, origin, "content-type": "text/plain" },
+        { host: ownHost, origin, "content-type": "text/plain" },
         NEW_ENTRY,
       );
 
@@ -83,11 +80,11 @@ describe("requests sent by another site's page", () => {
   );
 
   it("cannot start a Sync", async () => {
-    const { vault, remote, port, send } = await runningEditor();
+    const { vault, remote, ownHost, send } = await runningEditor();
     await vault.addEntry({ url: "https://github.com/facebook/react", category: "Tool" });
     const unsynced = await vault.unsyncedChanges();
 
-    const refused = await send("POST", "/api/sync", { host: `127.0.0.1:${port}`, origin: "https://evil.example" });
+    const refused = await send("POST", "/api/sync", { host: ownHost, origin: "https://evil.example" });
 
     expect(refused.status).toBe(403);
     expect(await vault.unsyncedChanges()).toEqual(unsynced);
@@ -97,19 +94,44 @@ describe("requests sent by another site's page", () => {
 
 describe("requests without an Origin", () => {
   it("are answered when no browser sent them (a local command-line tool)", async () => {
-    const { port, send } = await runningEditor();
-    expect((await send("GET", "/api/entries", { host: `127.0.0.1:${port}` })).status).toBe(200);
+    const { ownHost, send } = await runningEditor();
+    expect((await send("GET", "/api/entries", { host: ownHost })).status).toBe(200);
   });
 
   it("are answered when the curator opens the address directly", async () => {
-    const { port, send } = await runningEditor();
-    const typed = { host: `127.0.0.1:${port}`, "sec-fetch-site": "none" };
+    const { ownHost, send } = await runningEditor();
+    const typed = { host: ownHost, "sec-fetch-site": "none" };
     expect((await send("GET", "/api/entries", typed)).status).toBe(200);
   });
 
   it.each(["cross-site", "same-site"])("are refused when the browser says they are %s (e.g. an image or script tag)", async (site) => {
-    const { port, send } = await runningEditor();
-    const embedded = { host: `127.0.0.1:${port}`, "sec-fetch-site": site };
+    const { ownHost, send } = await runningEditor();
+    const embedded = { host: ownHost, "sec-fetch-site": site };
     expect((await send("GET", "/api/unsynced", embedded)).status).toBe(403);
+  });
+});
+
+describe("the editor's page", () => {
+  it("opens from its own address and from a link on another site", async () => {
+    const { ownHost, send } = await runningEditor();
+    expect((await send("GET", "/", { host: ownHost })).text).toBe("the UI");
+
+    const followedLink = { host: ownHost, "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate" };
+    expect((await send("GET", "/", followedLink)).text).toBe("the UI");
+  });
+
+  it("and its files (which can include the data files) can't be read by another site's page", async () => {
+    const { ownHost, send } = await runningEditor();
+    for (const headers of [{ host: ownHost, origin: "http://localhost:3000" }, { host: "evil.example" }]) {
+      const refused = await send("GET", "/App.tsx", headers);
+      expect(refused.status).toBe(403);
+      expect(refused.text).not.toContain("the UI");
+    }
+  });
+
+  it("can't be framed by another site, which could trick the curator into clicking Sync", async () => {
+    const { ownHost, send } = await runningEditor();
+    const page = await send("GET", "/", { host: ownHost });
+    expect(page.headers["content-security-policy"]).toBe("frame-ancestors 'none'");
   });
 });
