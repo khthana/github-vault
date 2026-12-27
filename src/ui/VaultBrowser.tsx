@@ -1,5 +1,5 @@
-import { useMemo, useRef, type ReactNode } from "react";
-import { browseEntries, routeHash, sortInEffect, sortsOffered, toggleTag, toSort, type BrowseState, type Sort } from "../vault/browse";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { browseEntries, routeHash, sortInEffect, sortsOffered, toggleTag, toSort, type BrowseState, type Route, type Sort } from "../vault/browse";
 import { sameRepoSlug } from "../vault/repoSlug";
 import { sameCategory, type CategoryUsage, type ListedEntry } from "../vault/shared";
 import { DescriptionsStatus } from "./DescriptionsStatus";
@@ -25,6 +25,7 @@ interface Props<E extends ListedEntry> {
 /** Search, filters, sort and Entry detail, the same in the editor and on the public site. */
 export function VaultBrowser<E extends ListedEntry>({ entries, categories, descriptions = { state: "ready" }, actions }: Props<E>) {
   const [route, navigate] = useRoute();
+  useFindingPlace(route);
   const { browse } = route;
   // Not while one Entry is shown: searching for a list nobody sees would only delay it.
   const listed = route.view === "list";
@@ -82,6 +83,21 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
       />
     </>
   );
+}
+
+/**
+ * Back from an Entry to the list it was opened from, the reader carries on at its card. The browser can't do this:
+ * it puts the scroll position back while the page still shows the Entry, which is usually shorter than the list.
+ */
+function useFindingPlace(route: Route): void {
+  const before = useRef(route);
+  useEffect(() => {
+    const left = before.current;
+    before.current = route;
+    if (left.view !== "entry" || routeHash({ ...left, view: "list" }) !== routeHash(route)) return;
+    const links = document.querySelectorAll<HTMLAnchorElement>("a.card-link");
+    [...links].find((link) => link.getAttribute("href") === routeHash(left))?.focus();
+  }, [route]);
 }
 
 const SORT_LABELS: Record<Sort, string> = { best: "Best match", name: "Name", newest: "Newest first" };

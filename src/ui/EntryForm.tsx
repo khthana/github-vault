@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type Ref } from "react";
 import { BLANK_FIELDS, changedFields, type EntryFields } from "../vault/entryForm";
 import { sameCategory, SUMMARY_MAX, type Entry, type VaultErrorCode } from "../vault/shared";
 import { tagsInUse } from "../vault/tags";
@@ -26,13 +26,15 @@ interface Props {
   entry?: Entry;
   /** For a new Entry, the URL to start with. */
   url?: string;
+  /** The form's heading, which can take the focus. */
+  heading?: Ref<HTMLHeadingElement>;
   onSaved: (saved: Entry) => void;
   onDeleted: () => void;
   onCancel: () => void;
 }
 
 /** The add form and the edit form: same fields, prefilled when editing. */
-export function EntryForm({ categories, entries, entry, url: startUrl = "", onSaved, onDeleted, onCancel }: Props) {
+export function EntryForm({ categories, entries, entry, url: startUrl = "", heading, onSaved, onDeleted, onCancel }: Props) {
   const editing = entry !== undefined;
   // Kept from when the form opened: the Entry may be passed again after a change made elsewhere, which is not the curator's.
   const [before] = useState<EntryFields>(() => entry ?? { ...BLANK_FIELDS, url: startUrl });
@@ -91,7 +93,9 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", onSa
 
   return (
     <form className="panel" onSubmit={submit}>
-      <h2>{editing ? `Edit ${entry.displayName}` : "Add Entry"}</h2>
+      <h2 ref={heading} tabIndex={-1}>
+        {editing ? `Edit ${entry.displayName}` : "Add Entry"}
+      </h2>
 
       <label>
         GitHub URL
@@ -167,10 +171,10 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", onSa
           <p>
             Delete <strong>{entry.displayName}</strong> ({entry.repoSlug})? Its file is removed from the Vault.
           </p>
-          <button type="button" className="danger confirm" onClick={remove} disabled={saving} autoFocus>
+          <button type="button" className="danger confirm" onClick={remove} disabled={saving}>
             {saving ? "Deleting…" : "Delete"}
           </button>
-          <button type="button" className="secondary" onClick={() => setConfirmingDelete(false)} disabled={saving}>
+          <button type="button" className="secondary" onClick={() => setConfirmingDelete(false)} disabled={saving} autoFocus>
             Keep it
           </button>
         </div>

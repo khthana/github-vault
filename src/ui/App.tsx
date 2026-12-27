@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { urlToAdd } from "../vault/entryForm";
 import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
 import { api } from "./api";
@@ -29,6 +29,9 @@ export function App() {
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
   const [panel, setPanel] = useState<Panel>(() => panelFromLink() ?? { kind: "none" });
   const [unsynced, setUnsynced] = useState<UnsyncedState>({ changes: [] });
+  const editHeading = useRef<HTMLHeadingElement>(null);
+  /** The Edit button that opened the edit form. */
+  const editPressed = useRef<HTMLButtonElement>(null);
 
   const reloads = useRef(0);
 
@@ -76,6 +79,16 @@ export function App() {
     return () => window.removeEventListener("hashchange", followLink);
   }, []);
 
+  // The edit form opens above the cards, perhaps far from the button pressed: go to the form, and back once it closes.
+  useEffect(() => {
+    if (panel.kind === "edit") {
+      editHeading.current?.focus();
+    } else {
+      editPressed.current?.focus();
+      editPressed.current = null;
+    }
+  }, [panel]);
+
   const closeAndReload = () => {
     setPanel({ kind: "none" });
     reload();
@@ -104,7 +117,11 @@ export function App() {
       <VaultView
         load={load}
         panel={panel}
-        onEdit={(entry) => setPanel({ kind: "edit", entry })}
+        editHeading={editHeading}
+        onEdit={(entry, pressed) => {
+          editPressed.current = pressed;
+          setPanel({ kind: "edit", entry });
+        }}
         onDone={closeAndReload}
         onCancel={() => setPanel({ kind: "none" })}
         onChanged={reload}
@@ -138,6 +155,7 @@ function keepingUnchanged(entries: Entry[], shown: LoadState): Entry[] {
 function VaultView({
   load,
   panel,
+  editHeading,
   onEdit,
   onDone,
   onCancel,
@@ -146,7 +164,8 @@ function VaultView({
 }: {
   load: LoadState;
   panel: Panel;
-  onEdit: (entry: Entry) => void;
+  editHeading: Ref<HTMLHeadingElement>;
+  onEdit: (entry: Entry, pressed: HTMLButtonElement) => void;
   onDone: () => void;
   onCancel: () => void;
   onChanged: () => void;
@@ -172,6 +191,7 @@ function VaultView({
               entries={load.entries}
               entry={panel.kind === "edit" ? panel.entry : undefined}
               url={panel.kind === "add" ? panel.url : undefined}
+              heading={editHeading}
               onSaved={(saved) => {
                 if (panel.kind === "edit") followEntry(panel.entry.repoSlug, saved.repoSlug);
                 onDone();
@@ -187,7 +207,12 @@ function VaultView({
             entries={load.entries}
             categories={load.categories}
             actions={(entry) => (
-              <button type="button" className="secondary" onClick={() => onEdit(entry)} aria-label={`Edit ${entry.displayName}`}>
+              <button
+                type="button"
+                className="secondary"
+                onClick={(e) => onEdit(entry, e.currentTarget)}
+                aria-label={`Edit ${entry.displayName}`}
+              >
                 Edit
               </button>
             )}

@@ -1,11 +1,13 @@
 :root {
+  color-scheme: light dark;
   --bg: #f6f7f9;
   --card: #ffffff;
   --text: #1c2128;
   --muted: #5b6470;
   --line: #d9dee5;
-  --accent: #2f6feb;
-  --chip-bg: #e8effd;
+  --accent: #2563eb;
+  --on-accent: #ffffff;
+  --chip-bg: #eaf1fe;
   --danger: #d1242f;
   --success: #1a7f37;
   --warning: #bf8700;
@@ -23,6 +25,7 @@
     --muted: #9aa4b1;
     --line: #2a313a;
     --accent: #6ea3ff;
+    --on-accent: #0f1216;
     --chip-bg: #1d2a42;
     --danger: #ff7b72;
     --success: #3fb950;
@@ -99,6 +102,7 @@ body {
 .card h2 {
   margin: 0;
   font-size: 1.05rem;
+  overflow-wrap: anywhere;
 }
 
 .category {
@@ -195,7 +199,7 @@ button {
   font: inherit;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 8px;
   padding: 6px 14px;
   cursor: pointer;
@@ -230,6 +234,12 @@ button:disabled {
 .panel h2 {
   margin: 0;
   font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+/* It only takes the focus when the form opens. */
+.panel h2:focus {
+  outline: none;
 }
 
 .panel label,
@@ -328,14 +338,28 @@ button:disabled {
   border-radius: 6px;
 }
 
-.markdown img {
-  max-width: 100%;
+.markdown a {
+  color: var(--accent);
 }
 
-/* Wide tables scroll inside the Description instead of widening the page. */
+/* An image with a height of its own keeps its proportions when it is narrowed. */
+.markdown img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Wide tables scroll inside the Description instead of widening the page or breaking words to fit. */
 .markdown table {
   display: block;
   overflow-x: auto;
+  overflow-wrap: normal;
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
 }
 
 button.danger {
@@ -346,7 +370,7 @@ button.danger {
 
 button.danger.confirm {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .confirm-delete {
@@ -361,6 +385,7 @@ button.danger.confirm {
 
 .confirm-delete p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .card .card-actions {
@@ -539,7 +564,7 @@ a.button {
   display: inline-block;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 8px;
   padding: 6px 14px;
   text-decoration: none;
