@@ -12,8 +12,9 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch. On the default branch a started run always finishes, so an older
-# commit can never be published over a newer one; elsewhere a new push replaces the run before it.
+# One run at a time per branch or pull request, so two pushes to the default branch never publish at
+# once. There, a started run finishes and only the newest waiting one is kept; elsewhere a new push
+# replaces the run before it. Re-running an old run by hand publishes that old commit again.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}

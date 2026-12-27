@@ -19,12 +19,12 @@ Spec: stories 72, 73, 76; "CI".
 
 ## Comments
 
-- **Waiting for a push** (2026-12-27). The three open items can only be confirmed by a real run on GitHub: the suite on the CI runner, a published data-only push, and no deprecation warnings. Tick them and set the status to done after that run.
+- **Waiting for a push** (2026-12-27). The three open items can only be confirmed by a real run on GitHub: the suite on the CI runner, a data-only Sync that gets published, and no deprecation warnings. Tick them and set the status to done after that run.
 - One workflow does both jobs, so the deploy can depend directly on the checks. It replaces the old deploy workflow and keeps its manual start, which ticket 09 needs.
 - Each check is its own named step and runs even if an earlier one failed, so one run reports everything that is wrong.
-- Runs are one at a time per branch. If several pushes to the default branch wait in line, GitHub keeps only the newest; it contains the others.
+- Runs are one at a time per branch or pull request, and a push can lose its own run to a newer one. The newer one contains its changes, so they are still checked. The cost: if a valid Sync is waiting and a broken code change replaces it, the Sync is published only once the code is fixed.
 - Only the jobs that need Pages access get it. The checks can only read the repository.
-- Versions looked up on 2026-12-27: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5. All run on Node 24. None of their breaking changes affect this workflow.
+- Versions looked up on 2026-12-27: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5. All run on Node 24, directly or through the action they wrap. None of their breaking changes affect this workflow.
 - Tried in a Linux container (Node 22) before any push:
   - The suite first failed with an unhandled `EPIPE`, although every test passed: git could exit before its input was closed. Windows never showed it. Fixed in Sync's git calls, then six runs in a row passed.
   - An unknown Category, a type error and a wrong sort order each failed their own check and only that one.
