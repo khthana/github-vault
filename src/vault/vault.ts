@@ -525,7 +525,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       a.repoSlug.toLowerCase().localeCompare(b.repoSlug.toLowerCase()),
     );
     const descriptions = Object.fromEntries(entries.map(({ repoSlug, description }) => [repoSlug, description]));
-    // Named after its content, so that a copy a browser kept is only ever used with the listing it was built for.
+    // Named after its content, so that a copy a browser kept is only ever used with a listing that has these same Descriptions.
     const version = createHash("sha256").update(JSON.stringify(descriptions)).digest("hex").slice(0, 16);
     const listing = {
       categories: await listCategories(),

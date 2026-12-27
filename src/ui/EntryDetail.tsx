@@ -44,13 +44,9 @@ export function EntryDetail<E extends ListedEntry>({ entry, descriptions, backHr
         {actions?.(entry)}
         <span className="hint push-right">Added {entry.addedDate}</span>
       </div>
-      {entry.description === undefined ? (
-        <DescriptionsStatus descriptions={descriptions} loadingText="Loading the Description…" failedText="Could not load the Description." />
-      ) : entry.description.trim() ? (
-        <Markdown source={entry.description} />
-      ) : (
-        <p className="hint">No Description yet.</p>
-      )}
+      <DescriptionsStatus descriptions={descriptions} loadingText="Loading the Description…" failedText="Could not load the Description." />
+      {entry.description !== undefined &&
+        (entry.description.trim() ? <Markdown source={entry.description} /> : <p className="hint">No Description yet.</p>)}
     </article>
   );
 }

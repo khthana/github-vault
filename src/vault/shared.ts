@@ -107,7 +107,7 @@ export interface ValidationProblem {
   message: string;
 }
 
-/** An Entry on the public site, which shows the list before the Descriptions have loaded. */
+/** An Entry whose Description may still be missing: the public site shows the list before those have loaded. */
 export type ListedEntry = Omit<Entry, "description"> & { description?: string };
 
 /** What the site loads first: everything but the Descriptions, and the name of the file that holds them. */

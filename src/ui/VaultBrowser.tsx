@@ -25,7 +25,9 @@ interface Props<E extends ListedEntry> {
 export function VaultBrowser<E extends ListedEntry>({ entries, categories, descriptions = { state: "ready" }, actions }: Props<E>) {
   const [route, navigate] = useRoute();
   const { browse } = route;
-  const shown = useMemo(() => browseEntries(entries, browse), [entries, browse]);
+  // Not while one Entry is shown: searching for a list nobody sees would only delay it.
+  const listed = route.view === "list";
+  const shown = useMemo(() => (listed ? browseEntries(entries, browse) : []), [listed, entries, browse]);
 
   if (route.view === "entry") {
     const entry = entries.find((candidate) => sameRepoSlug(candidate.repoSlug, route.repoSlug));
@@ -48,13 +50,11 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
   return (
     <>
       <BrowseControls browse={browse} categories={categories} update={update} />
-      {(browse.query.trim() !== "" || descriptions.state === "failed") && (
-        <DescriptionsStatus
-          descriptions={descriptions}
-          loadingText="Descriptions are still loading; search doesn't cover them yet."
-          failedText="Could not load the Descriptions, so search doesn't cover them."
-        />
-      )}
+      <DescriptionsStatus
+        descriptions={descriptions}
+        loadingText={browse.query.trim() === "" ? undefined : "Descriptions are still loading; search doesn't cover them yet."}
+        failedText="Could not load the Descriptions, so search doesn't cover them."
+      />
       {entries.length > 0 && shown.length < entries.length && (
         <p className="hint result-count" aria-live="polite">
           {shown.length} of {entries.length} Entries

@@ -25,6 +25,8 @@ Spec: stories 65–67, 70; "Public site".
 - Compressed with gzip on 2026-12-27, 158 Entries: the listing is 11 KB (56 KB uncompressed), the Descriptions 454 KB (1.9 MB).
 - The files are `listing.json` and `descriptions-<version>.json`, and replace `vault.json`. The version comes from the Descriptions themselves and the listing names the file, so an older copy is never used with a newer listing. The Descriptions are also stored by Repo Slug, not by position.
 - The browser always asks whether the listing changed. The Descriptions can come from its cache.
-- "Try again" starts from the listing, because after a deploy it names another Descriptions file. The list stays on the page meanwhile.
+- "Try again" starts from the listing, because after a deploy it may name another Descriptions file, and doesn't use the browser's copy of the Descriptions, which may be damaged. The list stays on the page meanwhile.
 - Someone whose browser still has the page from just before this deploy may see "Could not load the Vault" for up to ten minutes, since `vault.json` is gone. Reloading fixes it.
-- Checked in headless Chrome with the real data, at desktop width: Descriptions held back, failing, and the connection lost, a retry that fails and one that works, a deploy with a warm cache, and a deploy between the two files. The failure message was also checked at 375 px. The editor's search, detail view and edit form work as before.
+- Checked in headless Chrome with the real data, at desktop width: Descriptions held back, failing, and the connection lost, a retry that fails and one that works, a deploy with a warm cache, a deploy between the two files, and a damaged Descriptions file kept by the browser. The failure message was also checked at 375 px.
+- When the Descriptions arrive during a search, the page is busy for about 0.2 s on a desktop computer and roughly a second on a slow phone, while they are read for the first time. Typed text isn't lost. It is the same cost ticket 05 recorded for the first search.
+- The editor's search, detail view and edit form work as before.
