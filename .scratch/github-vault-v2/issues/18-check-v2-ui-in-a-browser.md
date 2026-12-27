@@ -8,14 +8,29 @@ Spec: stories 71, 74; "Testing Decisions".
 
 **Blocked by:** 10 — Upstream Status; 11 — Tag upkeep; 13 — Related Entries; 15 — Faster capture in the editor; 16 — Site icon, preview and feed
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Search with passages in English and Thai, sorts, Tag filters and the attention filter, alone and combined
-- [ ] Links from v1 and v2 open the right view directly
-- [ ] The list appears before the Descriptions on a slow connection, and the failure message works
-- [ ] Detail view: GitHub Facts, Upstream Status and Related Entries
-- [ ] Editor: Tags in the form, Tag upkeep, correcting a renamed URL, and the bookmarklet
-- [ ] Both widths, keyboard use, and no console errors
-- [ ] The public site shows no editing controls
-- [ ] The checks from ticket 03 still pass
-- [ ] Problems found are fixed, or listed in the Comments with the reason they were left
+- [x] Search with passages in English and Thai, sorts, Tag filters and the attention filter, alone and combined
+- [x] Links from v1 and v2 open the right view directly
+- [x] The list appears before the Descriptions on a slow connection, and the failure message works
+- [x] Detail view: GitHub Facts, Upstream Status and Related Entries
+- [x] Editor: Tags in the form, Tag upkeep, correcting a renamed URL, and the bookmarklet
+- [x] Both widths, keyboard use, and no console errors
+- [x] The public site shows no editing controls
+- [x] The checks from ticket 03 still pass
+- [x] Problems found are fixed, or listed in the Comments with the reason they were left
+
+## Comments
+
+- Checked on 2026-12-27 in headless Chrome, at 1200 px and 375 px. The v2 site isn't fully deployed yet, so the site was a local build served under `/github-vault/`. The site as published that day, which lacks tickets 10, 11 and 16, got a short check of its list, search and detail view. The editor ran on temporary clones, whose only remote was a repository on the same disk.
+- The real Entries have no Tags yet, so made-up ones were added in the clones, one of them in Thai and one 40 characters long. So was one Entry with a wide table, long code, a wide image, a long name, and a script that must not run.
+- All 159 Entries (158 real) were opened at both widths. None is wider than the page.
+- Fixed:
+  - A long word without spaces in a Summary, such as a URL, was cut off on its card. Now it goes on to the next line, on the detail view too.
+  - On a phone, the Done button of the Categories, Tags and Unsynced Changes panels stood next to the title instead of at the right.
+- Left:
+  - The browser itself logs a 400 when the editor refuses something, as ticket 03 says. The message on the page is the real answer.
+  - What ticket 03 left about the focus after closing a panel is still so. The Tags panel does look after the focus while it is open.
+  - Two editors running at once share Vite's live-reload port, so the second logs an error in the console. Everything in it still works.
+- The bookmarklet's code was run on real github.com pages: a folder and an issues page. Clicking it in the bookmarks bar is still for the curator to try, as ticket 15 says.
+- Not checked: other browsers, a real phone, and the published site with everything in v2.
