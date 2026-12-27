@@ -147,7 +147,7 @@ export function openSync(dir: string) {
     const text = action === "delete" ? await fileAt(base, path) : await workingFile(path);
     let repoSlug = repoSlugFromEntryPath(path);
     try {
-      if (text !== undefined) repoSlug = parseEntry(path.slice(path.indexOf("/") + 1), text).repoSlug;
+      if (text !== undefined) repoSlug = parseEntry(path.slice(path.indexOf("/") + 1), text).entry.repoSlug;
     } catch {
       // A hand edit broke the file; its name still identifies the Entry.
     }

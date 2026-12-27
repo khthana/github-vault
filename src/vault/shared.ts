@@ -6,6 +6,8 @@ export interface Entry {
   url: string;
   displayName: string;
   category: string;
+  /** In normal form (see `normalTag`) and without repeats; empty when there are none. */
+  tags: string[];
   summary: string;
   addedDate: string;
   description: string;
@@ -16,14 +18,21 @@ export interface NewEntry {
   displayName?: string;
   summary?: string;
   category: string;
+  tags?: string[];
   description?: string;
 }
 
 /** Fields an edit may change; anything left out stays as it was. */
-export type EntryChanges = Partial<Pick<Entry, "url" | "displayName" | "summary" | "category" | "description">>;
+export type EntryChanges = Partial<Pick<Entry, "url" | "displayName" | "summary" | "category" | "tags" | "description">>;
 
 /** A Category (its name) together with how many Entries use it. */
 export interface CategoryUsage {
+  name: string;
+  entryCount: number;
+}
+
+/** A Tag together with how many Entries have it. */
+export interface TagUsage {
   name: string;
   entryCount: number;
 }
@@ -40,6 +49,7 @@ export const VAULT_ERROR_CODES = [
   "duplicate-entry",
   "unknown-category",
   "summary-too-long",
+  "tag-too-long",
   "entry-not-found",
   "invalid-category-name",
   "duplicate-category",

@@ -261,6 +261,7 @@ describe("saving an approved draft", () => {
     url: "https://github.com/acme/tool",
     displayName: "Tool",
     category: "rag",
+    tags: ["mcp", "agent-memory"],
     summary: "เครื่องมือ",
     description: "**Tool** คือ…\n\n### ฟีเจอร์หลัก\n\nทำงานได้",
   };
@@ -271,7 +272,7 @@ describe("saving an approved draft", () => {
     const { isError, texts } = await call("add_entry", draft);
 
     expect(isError).toBe(false);
-    expect(JSON.parse(texts[0]!)).toMatchObject({ repoSlug: "acme/tool", category: "RAG", summary: "เครื่องมือ" });
+    expect(JSON.parse(texts[0]!)).toMatchObject({ repoSlug: "acme/tool", category: "RAG", tags: ["mcp", "agent-memory"], summary: "เครื่องมือ" });
     expect(await vault.getEntry("acme/tool")).toMatchObject({ ...draft, category: "RAG", addedDate: "2026-11-26" });
     expect(await vault.unsyncedChanges()).toContainEqual({ kind: "entry", action: "add", repoSlug: "acme/tool" });
   });
@@ -308,6 +309,21 @@ describe("saving an approved draft", () => {
     expect(await vault.getEntry("acme/tool")).toEqual({ ...before, summary: "New" });
   });
 
+  it("saves Tags in normal form, shows them as saved, and removes them only when asked to", async () => {
+    const { call, vault } = await connected();
+    const { tags: _, ...withoutTags } = draft;
+    expect(JSON.parse((await call("add_entry", withoutTags)).texts[0]!).tags).toEqual([]);
+
+    const { texts } = await call("edit_entry", { repoSlug: "acme/tool", tags: ["#MCP", "Agent Memory", "mcp"] });
+    expect(JSON.parse(texts[0]!).tags).toEqual(["mcp", "agent-memory"]);
+
+    await call("edit_entry", { repoSlug: "acme/tool", summary: "New" });
+    expect((await vault.getEntry("acme/tool"))?.tags).toEqual(["mcp", "agent-memory"]);
+    expect((await call("edit_entry", { repoSlug: "acme/tool", tags: ["x".repeat(41)] })).texts[0]).toMatch(/^tag-too-long: /);
+    await call("edit_entry", { repoSlug: "acme/tool", tags: [] });
+    expect((await vault.getEntry("acme/tool"))?.tags).toEqual([]);
+  });
+
   it("refuses an edit that changes nothing, or of an Entry that isn't there", async () => {
     const { call, dir } = await connected();
     await call("add_entry", draft);
@@ -322,13 +338,13 @@ describe("saving an approved draft", () => {
 });
 
 describe("what Claude may do", () => {
-  it("offers no tool that deletes, manages Categories or Syncs", async () => {
+  it("offers no tool that deletes, manages Categories or Tags, or Syncs", async () => {
     const { client } = await connected();
     const { tools } = await client.listTools();
     const names = (readOnly: boolean) =>
       tools.filter((tool) => (tool.annotations?.readOnlyHint ?? false) === readOnly).map((tool) => tool.name).sort();
 
-    expect(names(true)).toEqual(["get_entry", "list_categories", "look_up_repository", "search_entries"]);
+    expect(names(true)).toEqual(["get_entry", "list_categories", "list_tags", "look_up_repository", "search_entries"]);
     expect(names(false)).toEqual(["add_entry", "edit_entry"]);
   });
 
@@ -340,6 +356,6 @@ describe("what Claude may do", () => {
 
     expect(prompts.map((prompt) => prompt.name)).toEqual(["draft_entry"]);
     expect(text).toContain("https://github.com/acme/tool");
-    for (const rule of [/already in the Vault.*stop/is, /language/i, /star/i, /approv/i, /Unsynced Change/]) expect(text).toMatch(rule);
+    for (const rule of [/already in the Vault.*stop/is, /language/i, /star/i, /list_tags.*Tags:.*already in use/is, /approv/i, /Unsynced Change/]) expect(text).toMatch(rule);
   });
 });

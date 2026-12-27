@@ -22,10 +22,11 @@ async function connectedWithEntries() {
     url: "https://github.com/letta-ai/letta",
     displayName: "Letta",
     category: "Tool",
+    tags: ["agents", "mcp"],
     summary: "Stateful agents",
     description: `Agents with long-term **memory**.\n\n${"More about it. ".repeat(100)}`,
   });
-  await connection.vault.addEntry({ url: "https://github.com/acme/memory", category: "RAG", summary: "Memory for RAG", description: "ระบบความจำ" });
+  await connection.vault.addEntry({ url: "https://github.com/acme/memory", category: "RAG", summary: "Memory for RAG", description: "ระบบความจำ", tags: ["mcp"] });
   await connection.vault.addEntry({ url: "https://github.com/facebook/react", displayName: "React", category: "Tool", summary: "UI library" });
   return connection;
 }
@@ -37,11 +38,12 @@ describe("searching the Vault", () => {
     expect(await json("search_entries", { words: "memory" })).toEqual({
       matched: 2,
       entries: [
-        { displayName: "memory", repoSlug: "acme/memory", category: "RAG", summary: "Memory for RAG" },
+        { displayName: "memory", repoSlug: "acme/memory", category: "RAG", tags: ["mcp"], summary: "Memory for RAG" },
         {
           displayName: "Letta",
           repoSlug: "letta-ai/letta",
           category: "Tool",
+          tags: ["agents", "mcp"],
           summary: "Stateful agents",
           passage: "Agents with long-term memory.",
         },
@@ -65,6 +67,22 @@ describe("searching the Vault", () => {
 
     expect(await slugs({ words: "memory", category: "tool" })).toEqual(["letta-ai/letta"]);
     expect(await slugs({ category: "Tool" })).toEqual(["letta-ai/letta", "facebook/react"]);
+  });
+
+  it("narrows to the Entries that have every Tag given, in any spelling, and lists the Tags in use", async () => {
+    const { json, call } = await connectedWithEntries();
+    const slugs = async (args: Record<string, unknown>) =>
+      (await json("search_entries", args)).entries.map((entry: { repoSlug: string }) => entry.repoSlug);
+
+    expect(await slugs({ tags: ["#MCP"] })).toEqual(["letta-ai/letta", "acme/memory"]);
+    expect(await slugs({ tags: ["mcp", "agents"] })).toEqual(["letta-ai/letta"]);
+    expect(await slugs({ tags: ["mcp"], category: "RAG", words: "memory" })).toEqual(["acme/memory"]);
+    expect(await slugs({ tags: ["mcp", "unused"] })).toEqual([]);
+    expect((await call("search_entries", { tags: [" # "] })).isError).toBe(true);
+    expect(await json("list_tags")).toEqual([
+      { name: "mcp", entryCount: 2 },
+      { name: "agents", entryCount: 1 },
+    ]);
   });
 
   it("gives the same Entries in the same order as the editor", async () => {
@@ -121,6 +139,7 @@ describe("reading the Vault", () => {
       repoSlug: "letta-ai/letta",
       url: "https://github.com/letta-ai/letta",
       category: "Tool",
+      tags: ["agents", "mcp"],
       summary: "Stateful agents",
       addedDate: "2026-11-26",
     });

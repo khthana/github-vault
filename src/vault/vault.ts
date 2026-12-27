@@ -11,6 +11,7 @@ import {
   type Entry,
   type EntryChanges,
   type NewEntry,
+  type TagUsage,
   type ValidationProblem,
   type VaultErrorCode,
   type VaultSnapshot,
@@ -18,6 +19,7 @@ import {
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
 import { openSync } from "./sync";
+import { normalTags, TAG_MAX, tagLength, tagsInUse } from "./tags";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
@@ -28,6 +30,7 @@ export type {
   EntryChanges,
   NewEntry,
   SyncResult,
+  TagUsage,
   UnsyncedChange,
   ValidationProblem,
   VaultErrorCode,
@@ -120,7 +123,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return Promise.all(
       fileNames.map(async (fileName): Promise<EntryFile> => {
         try {
-          return { fileName, entry: parseEntry(fileName, await readFile(join(entriesDir, fileName), "utf8")) };
+          return { fileName, ...parseEntry(fileName, await readFile(join(entriesDir, fileName), "utf8")) };
         } catch (e) {
           return { fileName, error: (e as Error).message };
         }
@@ -146,6 +149,10 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       name,
       entryCount: entries.filter((entry) => sameCategory(entry.category, name)).length,
     }));
+  }
+
+  async function listTags(): Promise<TagUsage[]> {
+    return tagsInUse(await listEntries());
   }
 
   async function getEntry(repoSlug: string): Promise<Entry | undefined> {
@@ -184,6 +191,16 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       throw new VaultError("summary-too-long", `Summary is ${length} characters; the limit is ${SUMMARY_MAX}`);
     }
     return summary;
+  }
+
+  function checkedTags(given: string[]): string[] {
+    const tags = normalTags(given);
+    for (const tag of tags) {
+      if (tagLength(tag) > TAG_MAX) {
+        throw new VaultError("tag-too-long", `Tag "${tag}" is ${tagLength(tag)} characters; the limit is ${TAG_MAX}`);
+      }
+    }
+    return tags;
   }
 
   /** Like `getEntry`, but an unknown Repo Slug is refused. */
@@ -260,6 +277,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     if (existing) throw duplicateError(existing);
 
     const category = await knownCategory(input.category);
+    const tags = checkedTags(textsIn(input.tags) ?? []);
     const summary = checkedSummary(input.summary) || (await seedSummary(repositoryOf(link.repoSlug)));
 
     const entry: Entry = {
@@ -267,6 +285,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       url: link.url,
       displayName: input.displayName?.trim() || repositoryNameOf(link.repoSlug),
       category,
+      tags,
       summary,
       addedDate: today(),
       description: input.description ?? "",
@@ -280,7 +299,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
    * rename); it stays the same Entry, so Added Date and Description are kept.
    */
   async function editEntry(repoSlug: string, requested: EntryChanges): Promise<Entry> {
-    const changes = onlyTextChanges(requested);
+    const changes = usableChanges(requested);
     const current = await existingEntry(repoSlug);
     const link = changes.url === undefined ? { repoSlug: current.repoSlug, url: current.url } : readLinkOrRefuse(changes.url);
     const moving = !sameRepoSlug(link.repoSlug, current.repoSlug);
@@ -298,6 +317,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
           ? current.displayName
           : changes.displayName.trim() || repositoryNameOf(link.repoSlug),
       category: changes.category === undefined ? current.category : await knownCategory(changes.category),
+      tags: changes.tags === undefined ? current.tags : checkedTags(changes.tags),
       summary: changes.summary === undefined ? current.summary : checkedSummary(changes.summary),
       description: changes.description ?? current.description,
     };
@@ -420,6 +440,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
         url: link.url,
         displayName: given.displayName.trim() || repositoryNameOf(link.repoSlug),
         category,
+        tags: [],
         summary: checkedSummary(given.summary),
         addedDate: given.addedDate,
         description: given.description,
@@ -468,6 +489,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     deleteEntry,
     listCategories,
     knownCategory,
+    listTags,
     addCategory,
     renameCategory,
     removeCategory,
@@ -482,11 +504,18 @@ export function openVault(dir: string, options: VaultOptions = {}) {
 /** The Vault in one working directory; every caller (editor, site build, …) goes through this. */
 export type Vault = ReturnType<typeof openVault>;
 
-/** Keeps only the changes given as text; anything else (e.g. a malformed request body) changes nothing. */
-function onlyTextChanges(requested: unknown): EntryChanges {
+/** Keeps only the changes of the right kind; anything else (e.g. in a malformed request body) changes nothing. */
+function usableChanges(requested: unknown): EntryChanges {
   const given = (typeof requested === "object" && requested !== null ? requested : {}) as Record<string, unknown>;
   const fields = ["url", "displayName", "summary", "category", "description"] as const;
-  return Object.fromEntries(fields.filter((field) => typeof given[field] === "string").map((field) => [field, given[field]]));
+  const texts = Object.fromEntries(fields.filter((field) => typeof given[field] === "string").map((field) => [field, given[field]]));
+  const tags = textsIn(given.tags);
+  return tags ? { ...texts, tags } : texts;
+}
+
+/** The value, if it is a list of texts. */
+function textsIn(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every((item) => typeof item === "string") ? value : undefined;
 }
 
 /** A usable Category name: one line, not blank. */

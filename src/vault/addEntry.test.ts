@@ -19,6 +19,7 @@ describe("adding an Entry", () => {
         url: "https://github.com/facebook/react",
         displayName: "React",
         category: "Tool",
+        tags: [],
         summary: "UI library",
         addedDate: "2026-11-26",
         description: "## Notes\n\nHooks.\n",

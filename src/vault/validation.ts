@@ -1,10 +1,11 @@
 /** Whole-Vault checks for data that may have been hand-edited (e.g. on github.com). */
-import { CATEGORIES_FILE, ENTRIES_DIR } from "./dataFiles";
+import { CATEGORIES_FILE, ENTRIES_DIR, type ReadEntry } from "./dataFiles";
 import { entryFileNameOf, sameRepoSlug } from "./repoSlug";
-import { sameCategory, type Entry, type ValidationProblem } from "./shared";
+import { sameCategory, type ValidationProblem } from "./shared";
+import { normalTag, TAG_MAX, tagLength } from "./tags";
 
 /** One Entry file as read from disk: the Entry, or why it could not be read. */
-export type EntryFile = { fileName: string } & ({ entry: Entry } | { error: string });
+export type EntryFile = { fileName: string } & (ReadEntry | { error: string });
 
 /** The Category list as read from disk, or why it could not be read. */
 export type CategoryList = { names: string[] } | { error: string };
@@ -35,6 +36,7 @@ export function findProblems(entryFiles: EntryFile[], categoryList: CategoryList
     if (names && !names.some((name) => sameCategory(name, entry.category))) {
       problems.push({ file: path, message: `"${entry.category}" is not a Category in ${CATEGORIES_FILE}` });
     }
+    for (const message of tagProblems(file.writtenTags)) problems.push({ file: path, message });
     const expectedName = entryFileNameOf(entry.repoSlug);
     if (file.fileName !== expectedName) {
       problems.push({
@@ -51,6 +53,17 @@ export function findProblems(entryFiles: EntryFile[], categoryList: CategoryList
     }
   }
   return problems;
+}
+
+function tagProblems(written: string[]): string[] {
+  const normal = written.map(normalTag);
+  return written.flatMap((tag, i) => {
+    if (!normal[i]) return ["a Tag is blank"];
+    if (normal.indexOf(normal[i]) !== i) return [`Tag "${tag}" is listed more than once (as "${written[normal.indexOf(normal[i])]}")`];
+    if (tag !== normal[i]) return [`Tag "${tag}" must be written "${normal[i]}"`];
+    if (tagLength(tag) > TAG_MAX) return [`Tag "${tag}" is ${tagLength(tag)} characters; the limit is ${TAG_MAX}`];
+    return [];
+  });
 }
 
 /** Read errors already start with "<file>: "; the problem names the file separately. */

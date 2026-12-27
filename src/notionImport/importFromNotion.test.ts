@@ -42,6 +42,7 @@ describe("importing from Notion", () => {
       url: "https://github.com/cocoindex-io/cocoindex",
       displayName: "CocoIndex",
       category: "RAG",
+      tags: [],
       summary: "ตรวจจับความเปลี่ยนแปลง แล้วประมวลผล เฉพาะส่วน",
       addedDate: "2026-07-06",
       description: "Notes about CocoIndex\n",

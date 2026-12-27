@@ -7,6 +7,7 @@ import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { browseEntries } from "../vault/browse";
 import { repoSlugFrom } from "../vault/repoSlug";
+import { normalTag, TAG_MAX } from "../vault/tags";
 import { VaultError, type Entry, type RepositoryLookup, type Vault } from "../vault/vault";
 import { draftPrompt } from "./draftPrompt";
 
@@ -27,6 +28,11 @@ const MAX_LIMIT = 50;
 /** The most of a README that is passed on, in characters. */
 const README_MAX = 20_000;
 
+const TAG_FORM = `Lowercase, with hyphens for spaces, at most ${TAG_MAX} characters each.`;
+
+/** A blank Tag would filter nothing, and every Entry would seem to match. */
+const TAG_TO_FIND = z.string().refine((tag) => normalTag(tag) !== "", "A Tag must not be blank");
+
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 
 export function createVaultServer(vault: Vault): McpServer {
@@ -37,7 +43,7 @@ export function createVaultServer(vault: Vault): McpServer {
     {
       title: "Search the Vault",
       description:
-        "Finds Entries by words in the Display Name, Repo Slug, Summary or Description, best match first. " +
+        "Finds Entries by words in the Display Name, Repo Slug, Tags, Summary or Description, best match first. " +
         "Every word must appear somewhere in the Entry, so use one or two; if little is found, try other words. " +
         "Summaries and Descriptions mix Thai and English: try both. Matches parts of words, ignoring letter case. " +
         "`matched` is the total found, which can be more than the Entries returned. " +
@@ -46,18 +52,20 @@ export function createVaultServer(vault: Vault): McpServer {
       inputSchema: z.strictObject({
         words: z.string().default("").describe("Words to look for, separated by spaces. Leave out to list Entries by name."),
         category: z.string().optional().describe("Only this Category; see list_categories."),
+        tags: z.array(TAG_TO_FIND).optional().describe("Only Entries that have all of these Tags; see list_tags."),
         limit: z.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT).describe("The most Entries to return."),
       }),
       annotations: READ_ONLY,
     },
-    ({ words, category, limit }) =>
+    ({ words, category, tags, limit }) =>
       answer(async () => {
         const known = category === undefined ? undefined : await vault.knownCategory(category);
-        const found = browseEntries(await vault.listEntries(), { query: words, category: known });
+        const found = browseEntries(await vault.listEntries(), { query: words, category: known, tags });
         const entries = found.slice(0, limit).map(({ entry, passage }) => ({
           displayName: entry.displayName,
           repoSlug: entry.repoSlug,
           category: entry.category,
+          tags: entry.tags,
           summary: entry.summary,
           ...(passage ? { passage: passage.map(({ text }) => text).join("") } : {}),
         }));
@@ -93,6 +101,16 @@ export function createVaultServer(vault: Vault): McpServer {
   );
 
   server.registerTool(
+    "list_tags",
+    {
+      title: "List the Tags",
+      description: "Returns every Tag in use with its number of Entries, most used first. Tags cut across Categories.",
+      annotations: READ_ONLY,
+    },
+    () => answer(async () => [JSON.stringify(await vault.listTags())]),
+  );
+
+  server.registerTool(
     "look_up_repository",
     {
       title: "Look up a repository",
@@ -117,6 +135,7 @@ export function createVaultServer(vault: Vault): McpServer {
         url: z.string().describe("The GitHub URL of the repository, or of a folder in it."),
         displayName: z.string().regex(/\S/, "Display Name must not be blank"),
         category: z.string().describe("One of the names list_categories gives."),
+        tags: z.array(z.string()).optional().describe(`Topics, preferably ones list_tags gives. ${TAG_FORM}`),
         summary: z.string().regex(/\S/, "Summary must not be blank").describe("One line of plain text."),
         description: z.string().describe("Markdown."),
       }),
@@ -130,14 +149,15 @@ export function createVaultServer(vault: Vault): McpServer {
     {
       title: "Edit an Entry",
       description:
-        "Changes the fields given and leaves the others as they are; a new Description replaces the whole old one. Saves it as an " +
-        "Unsynced Change. Call it only after the user has seen the new text of each field and approved it.",
+        "Changes the fields given and leaves the others as they are; a new Description replaces the whole old one, and new Tags all the old ones. Saves it as an " +
+        "Unsynced Change. Call it only after the user has seen each changed field in full and approved it.",
       inputSchema: z
         .strictObject({
           repoSlug: z.string().describe("The Entry to edit: its Repo Slug or GitHub URL."),
           url: z.string().optional().describe("A corrected GitHub URL, e.g. after the repository was renamed."),
           displayName: z.string().optional(),
           category: z.string().optional(),
+          tags: z.array(z.string()).optional().describe(`Replaces all of its Tags; an empty list removes them. ${TAG_FORM}`),
           summary: z.string().optional(),
           description: z.string().optional(),
         })

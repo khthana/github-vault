@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { browseEntries, DEFAULT_BROWSE, parseRoute, routeHash, sortInEffect, sortsOffered, type FoundEntry, type Route } from "./browse";
+import {
+  browseEntries,
+  DEFAULT_BROWSE,
+  parseRoute,
+  routeHash,
+  sortInEffect,
+  sortsOffered,
+  toggleTag,
+  type BrowseState,
+  type FoundEntry,
+  type Route,
+} from "./browse";
 import type { Entry } from "./shared";
 
 function entry(repoSlug: string, fields: Partial<Entry> = {}): Entry {
@@ -8,6 +19,7 @@ function entry(repoSlug: string, fields: Partial<Entry> = {}): Entry {
     url: `https://github.com/${repoSlug}`,
     displayName: repoSlug.split("/")[1] ?? repoSlug,
     category: "Tool",
+    tags: [],
     summary: "",
     addedDate: "2026-01-01",
     description: "",
@@ -85,6 +97,39 @@ describe("browsing Entries", () => {
       "apache/arrow",
       "facebook/react",
     ]);
+  });
+});
+
+describe("filtering by Tag", () => {
+  const vault = [
+    entry("a/one", { category: "Tool", tags: ["mcp", "agent-memory"], summary: "One" }),
+    entry("a/two", { category: "RAG", tags: ["mcp"], summary: "Two" }),
+    entry("a/three", { category: "RAG", tags: ["mcp-server"], summary: "Two" }),
+  ];
+  const shown = (browse: Partial<BrowseState>) => slugs(browseEntries(vault, { ...DEFAULT_BROWSE, ...browse }));
+
+  it("shows every Entry that has the Tag, across Categories", () => {
+    expect(shown({ tags: ["mcp"] })).toEqual(["a/one", "a/two"]);
+    expect(shown({ tags: ["nobody"] })).toEqual([]);
+    expect(shown({ tags: [] })).toHaveLength(3);
+  });
+
+  it("narrows with each further Tag, and with a Category and a search", () => {
+    expect(shown({ tags: ["mcp", "agent-memory"] })).toEqual(["a/one"]);
+    expect(shown({ tags: ["mcp"], category: "RAG" })).toEqual(["a/two"]);
+    expect(shown({ tags: ["mcp"], query: "one" })).toEqual(["a/one"]);
+  });
+
+  it("takes any spelling of the Tag", () => {
+    expect(shown({ tags: ["#MCP"] })).toEqual(["a/one", "a/two"]);
+  });
+
+  it("adds a Tag to the view, or takes it away when it is already chosen", () => {
+    const browse = { query: "x", category: "RAG", tags: ["mcp"] };
+
+    expect(toggleTag(browse, "ui")).toEqual({ ...browse, tags: ["mcp", "ui"] });
+    expect(toggleTag(browse, "mcp")).toEqual({ ...browse, tags: [] });
+    expect(toggleTag(DEFAULT_BROWSE, "ui")).toEqual({ query: "", tags: ["ui"] });
   });
 });
 
@@ -232,6 +277,20 @@ describe("best match first", () => {
     expect(slugs(browseEntries(owners, { query: "learning" }))).toEqual(["x/edurag", "LearningCircuit/research", "x/summary"]);
   });
 
+  it("ranks a match in a Tag after matches in names, before Summary, however the Tag is typed", () => {
+    const vault = [
+      entry("a/summary", { summary: "About agent memory" }),
+      entry("a/tagged", { tags: ["agent-memory"], summary: "x" }),
+      entry("agent-memory/owner"),
+      entry("a/agent-memory"),
+    ];
+    const search = (query: string) => slugs(browseEntries(vault, { query }));
+
+    expect(search("agent memory")).toEqual(["a/agent-memory", "agent-memory/owner", "a/tagged", "a/summary"]);
+    expect(search("#agent-memory")).toEqual(["a/tagged"]);
+    expect(browseEntries(vault, { query: "#agent-memory" })[0]).not.toHaveProperty("passage");
+  });
+
   it("puts the Entry whose whole Repo Slug was typed first", () => {
     const pair = [entry("facebook/react-native", { displayName: "A" }), entry("facebook/react", { displayName: "React" })];
     expect(slugs(browseEntries(pair, { query: "Facebook/React" }))).toEqual(["facebook/react", "facebook/react-native"]);
@@ -265,6 +324,18 @@ describe("routes", () => {
     const route: Route = { view: "list", browse: { query: "ค้นหา เอกสาร & more", category: "AI-Coding :: Tools & Frameworks", sort: "newest" } };
 
     expect(roundTrip(route)).toEqual(route);
+  });
+
+  it("carry the chosen Tags", () => {
+    const route: Route = { view: "list", browse: { query: "x", category: "RAG", tags: ["mcp", "ทำงาน", "c#"] } };
+
+    expect(parseRoute(routeHash(route))).toEqual(route);
+    expect(routeHash({ view: "list", browse: { query: "", tags: ["mcp", "ui"] } })).toBe("#/?tag=mcp&tag=ui");
+    expect(routeHash({ view: "list", browse: { query: "", tags: [] } })).toBe("#/");
+  });
+
+  it("read a Tag typed by hand in any spelling", () => {
+    expect(parseRoute("#/?tag=MCP&tag=mcp&tag=&tag=Agent+Memory")).toEqual({ view: "list", browse: { query: "", tags: ["mcp", "agent-memory"] } });
   });
 
   it("keep a sort chosen over the best match", () => {

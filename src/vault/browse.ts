@@ -1,10 +1,11 @@
 /**
- * Browsing the Vault: search, Category filter, sort, and the URL that links to each view.
+ * Browsing the Vault: search, filters (Category and Tags), sort, and the URL that links to each view.
  * Browser-safe; the editor and the public site both browse through this, so they behave the same.
  */
 import { repositoryNameOf } from "./repoSlug";
 import { fold, passageAround, plainLines, quotable, type PassagePart, type QuotableLine } from "./searchText";
 import { sameCategory, type Entry } from "./shared";
+import { normalTags } from "./tags";
 
 /** In the order offered; the first one offered is used when none is chosen. */
 const SORTS = ["best", "name", "newest"] as const;
@@ -16,6 +17,8 @@ export interface BrowseState {
   query: string;
   /** Show only this Category; undefined shows all. */
   category?: string;
+  /** Show only Entries that have all of these Tags. */
+  tags?: string[];
   /** The chosen sort; undefined leaves it to `sortInEffect`. */
   sort?: Sort;
 }
@@ -34,15 +37,23 @@ export interface FoundEntry {
 
 export function browseEntries(entries: Entry[], browse: BrowseState): FoundEntry[] {
   const { category } = browse;
+  const tags = normalTags(browse.tags ?? []);
   const search = readQuery(browse.query);
   const order = { best: byBestMatch, name: byName, newest: byNewest }[sortInEffect(browse)];
   return entries
     .filter((entry) => category === undefined || sameCategory(entry.category, category))
+    .filter((entry) => tags.every((tag) => entry.tags.includes(tag)))
     .flatMap((entry) => matchOf(entry, search) ?? [])
     .sort(order)
     .map(({ entry, inDescription }) =>
       inDescription.length === 0 ? { entry } : { entry, passage: passageOf(entry, inDescription, search.words) },
     );
+}
+
+/** The same view with a Tag added to its filter, or taken out if it is there. */
+export function toggleTag(browse: BrowseState, tag: string): BrowseState {
+  const { tags = [] } = browse;
+  return { ...browse, tags: tags.includes(tag) ? tags.filter((other) => other !== tag) : [...tags, tag] };
 }
 
 /** The sorts that make sense now: there is a best match only while searching. */
@@ -68,8 +79,8 @@ function readQuery(query: string): Search {
   return { words: [...new Set(words)], phrase: words.join(" ") };
 }
 
-/** Where something was found, best place first. The gap is for Tags. */
-const PLACE = { nameExact: 0, namePrefix: 1, name: 2, repoSlug: 3, summary: 5, description: 6 } as const;
+/** Where something was found, best place first. */
+const PLACE = { nameExact: 0, namePrefix: 1, name: 2, repoSlug: 3, tag: 4, summary: 5, description: 6 } as const;
 type Place = (typeof PLACE)[keyof typeof PLACE];
 
 /** An Entry's text, prepared for searching (folded) and for quoting. */
@@ -77,6 +88,8 @@ interface Searchable {
   /** Display Name and repository name. */
   names: string[];
   repoSlug: string;
+  /** Each with a leading `#`, as shown, so that typing it finds only Tags. */
+  tags: string[];
   summary: string;
   description: string;
   /** The Description as it reads, not folded, line for line with `description`. */
@@ -95,6 +108,7 @@ function searchable(entry: Entry): Searchable {
     found = {
       names: [fold(entry.displayName), fold(repositoryNameOf(entry.repoSlug))],
       repoSlug: fold(entry.repoSlug),
+      tags: entry.tags.map((tag) => fold(`#${tag}`)),
       summary: fold(entry.summary),
       description: fold(lines.join("\n")),
       lines,
@@ -117,6 +131,7 @@ function placeInNames(text: string, { names, repoSlug }: Searchable): Place | un
 function placeOf(word: string, text: Searchable): Place | undefined {
   const inNames = placeInNames(word, text);
   if (inNames !== undefined) return inNames;
+  if (text.tags.some((tag) => tag.includes(word))) return PLACE.tag;
   if (text.summary.includes(word)) return PLACE.summary;
   if (text.description.includes(word)) return PLACE.description;
   return undefined;
@@ -181,12 +196,13 @@ export function toSort(text: string | null): Sort | undefined {
 
 /**
  * Hash routes, so every view has a link that works on GitHub Pages without server rewrites:
- * `#/?q=…&category=…&sort=newest` for the list, `#/entry/<Repo Slug>?…` for an Entry.
+ * `#/?q=…&category=…&tag=…&tag=…&sort=newest` for the list, `#/entry/<Repo Slug>?…` for an Entry.
  */
 export function routeHash(route: Route): string {
   const params = new URLSearchParams();
   if (route.browse.query) params.set("q", route.browse.query);
   if (route.browse.category !== undefined) params.set("category", route.browse.category);
+  for (const tag of route.browse.tags ?? []) params.append("tag", tag);
   if (route.browse.sort !== undefined) params.set("sort", route.browse.sort);
   const query = params.toString() ? `?${params}` : "";
   const path = route.view === "entry" ? ENTRY_PREFIX + route.repoSlug.split("/").map(encodeURIComponent).join("/") : "/";
@@ -198,10 +214,12 @@ export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#/, "").split("?", 2);
   const params = new URLSearchParams(query);
   const category = params.get("category");
+  const tags = normalTags(params.getAll("tag"));
   const sort = toSort(params.get("sort"));
   const browse: BrowseState = {
     query: params.get("q") ?? "",
     ...(category === null ? {} : { category }),
+    ...(tags.length === 0 ? {} : { tags }),
     ...(sort === undefined ? {} : { sort }),
   };
 

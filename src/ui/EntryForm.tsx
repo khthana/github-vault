@@ -1,13 +1,22 @@
 import { useState, type FormEvent } from "react";
-import { SUMMARY_MAX, type Entry, type VaultErrorCode } from "../vault/shared";
+import { SUMMARY_MAX, type Entry, type TagUsage, type VaultErrorCode } from "../vault/shared";
 import { api, ApiError } from "./api";
 import { Markdown } from "./Markdown";
+import { TagsField, tagsIn, type TagsDraft } from "./TagsField";
 
 /** Errors shown next to their field; any other error is shown above the buttons. */
-const SHOWN_BY_A_FIELD = new Set<VaultErrorCode>(["invalid-url", "duplicate-entry", "unknown-category", "summary-too-long"]);
+const SHOWN_BY_A_FIELD = new Set<VaultErrorCode>([
+  "invalid-url",
+  "duplicate-entry",
+  "unknown-category",
+  "summary-too-long",
+  "tag-too-long",
+]);
 
 interface Props {
   categories: string[];
+  /** Every Tag in the Vault, most used first. */
+  tagsInUse: TagUsage[];
   /** The Entry being edited; absent when adding a new one. */
   entry?: Entry;
   onSaved: (saved: Entry) => void;
@@ -16,11 +25,12 @@ interface Props {
 }
 
 /** The add form and the edit form: same fields, prefilled when editing. */
-export function EntryForm({ categories, entry, onSaved, onDeleted, onCancel }: Props) {
+export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, onCancel }: Props) {
   const editing = entry !== undefined;
   const [url, setUrl] = useState(entry?.url ?? "");
   const [displayName, setDisplayName] = useState(entry?.displayName ?? "");
   const [category, setCategory] = useState(entry?.category ?? "");
+  const [tags, setTags] = useState<TagsDraft>({ tags: entry?.tags ?? [], typed: "" });
   const [summary, setSummary] = useState(entry?.summary ?? "");
   const [description, setDescription] = useState(entry?.description ?? "");
   const [error, setError] = useState<ApiError | undefined>();
@@ -41,7 +51,7 @@ export function EntryForm({ categories, entry, onSaved, onDeleted, onCancel }: P
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const fields = { url, displayName, category, summary, description };
+    const fields = { url, displayName, category, tags: tagsIn(tags), summary, description };
     void callApi(async () => {
       onSaved(await (editing ? api.editEntry(entry.repoSlug, fields) : api.addEntry(fields)));
     });
@@ -97,6 +107,8 @@ export function EntryForm({ categories, entry, onSaved, onDeleted, onCancel }: P
         )}
         <FieldError message={fieldError("unknown-category")} />
       </label>
+
+      <TagsField draft={tags} onChange={setTags} inUse={tagsInUse} error={fieldError("tag-too-long")} />
 
       <label>
         Summary

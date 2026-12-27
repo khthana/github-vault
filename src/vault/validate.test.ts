@@ -112,7 +112,7 @@ describe("building the snapshot", () => {
       { name: "RAG", entryCount: 0 },
     ]);
     expect(snapshot.entries.map((entry) => entry.repoSlug)).toEqual(["apache/arrow", "facebook/react"]);
-    expect(snapshot.entries[1]).toEqual({ ...react, repoSlug: "facebook/react", description: "Notes\n" });
+    expect(snapshot.entries[1]).toEqual({ ...react, repoSlug: "facebook/react", tags: [], description: "Notes\n" });
     expect(JSON.parse(JSON.stringify(snapshot))).toEqual(snapshot);
   });
 

@@ -98,6 +98,48 @@ body {
   padding: 2px 10px;
 }
 
+/* Tags: outlined, so that they don't look like the Category's filled chip. */
+.tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tags,
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag,
+button.tag {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.tag:hover,
+.tag:focus-visible,
+.tag[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tag[aria-current],
+.browse-controls .tag {
+  background: var(--chip-bg);
+}
+
 .slug {
   color: var(--muted);
   font-family: ui-monospace, Consolas, monospace;
@@ -178,7 +220,8 @@ button:disabled {
   font-size: 1.15rem;
 }
 
-.panel label {
+.panel label,
+.panel .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -366,7 +409,7 @@ button.unsynced {
   overflow-wrap: anywhere;
 }
 
-/* Browsing: search, Category filter and sort (editor and public site alike). */
+/* Browsing: search, filters and sort (editor and public site alike). */
 .browse-controls {
   display: flex;
   flex-wrap: wrap;
@@ -393,6 +436,14 @@ button.unsynced {
 .browse-controls select {
   flex: 0 1 auto;
   max-width: 100%;
+}
+
+.browse-controls:focus {
+  outline: none;
+}
+
+.browse-controls .tags {
+  flex: 1 0 100%;
 }
 
 .result-count {

@@ -30,6 +30,7 @@ Reference for **hooks**.
         url: "https://github.com/facebook/react",
         displayName: "React",
         category: "Library",
+        tags: [],
         summary: "The library for web and native user interfaces.",
         addedDate: "2026-11-20",
         description: "## Why I keep it\n\nReference for **hooks**.\n",

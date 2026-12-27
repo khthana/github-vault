@@ -1,12 +1,13 @@
-import { useMemo, type ReactNode } from "react";
-import { browseEntries, routeHash, sortInEffect, sortsOffered, toSort, type BrowseState, type Sort } from "../vault/browse";
+import { useMemo, useRef, type ReactNode } from "react";
+import { browseEntries, routeHash, sortInEffect, sortsOffered, toggleTag, toSort, type BrowseState, type Sort } from "../vault/browse";
 import { sameRepoSlug } from "../vault/repoSlug";
 import { sameCategory, type CategoryUsage, type Entry } from "../vault/shared";
 import { EntryCards } from "./EntryCards";
 import { EntryDetail } from "./EntryDetail";
+import { RemovableTag } from "./TagList";
 import { useRoute, type NavigateOptions } from "./useRoute";
 
-/** Changes the list's search, Category filter or sort. */
+/** Changes the list's search, filters or sort. */
 type UpdateBrowse = (changes: Partial<BrowseState>, options?: NavigateOptions) => void;
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
   actions?: (entry: Entry) => ReactNode;
 }
 
-/** Search, Category filter, sort and Entry detail, the same in the editor and on the public site. */
+/** Search, filters, sort and Entry detail, the same in the editor and on the public site. */
 export function VaultBrowser({ entries, categories, actions }: Props) {
   const [route, navigate] = useRoute();
   const { browse } = route;
@@ -32,7 +33,9 @@ export function VaultBrowser({ entries, categories, actions }: Props) {
         </p>
       );
     }
-    return <EntryDetail entry={entry} backHref={backHref} actions={actions} />;
+    // From one Entry a Tag leads to all that share it, whatever the list was narrowed to before.
+    const tagHref = (tag: string) => routeHash({ view: "list", browse: { query: "", tags: [tag], sort: browse.sort } });
+    return <EntryDetail entry={entry} backHref={backHref} tagHref={tagHref} actions={actions} />;
   }
 
   const update: UpdateBrowse = (changes, options) =>
@@ -50,6 +53,8 @@ export function VaultBrowser({ entries, categories, actions }: Props) {
         found={shown}
         emptyText={entries.length === 0 ? "The Vault is empty." : "No Entries match."}
         detailHref={(entry) => routeHash({ view: "entry", repoSlug: entry.repoSlug, browse })}
+        tagHref={(tag) => routeHash({ view: "list", browse: toggleTag(browse, tag) })}
+        chosenTags={browse.tags ?? []}
         actions={actions}
       />
     </>
@@ -65,12 +70,13 @@ interface BrowseControlsProps {
 }
 
 function BrowseControls({ browse, categories, update }: BrowseControlsProps) {
-  const { category } = browse;
+  const form = useRef<HTMLFormElement>(null);
+  const { category, tags = [] } = browse;
   const known = category === undefined ? undefined : categories.find((c) => sameCategory(c.name, category));
   // A link may name a Category that no longer exists; keep it listed so the filter stays visible.
   const missing = category !== undefined && known === undefined;
   return (
-    <form className="browse-controls" role="search" onSubmit={(e) => e.preventDefault()}>
+    <form className="browse-controls" role="search" ref={form} tabIndex={-1} onSubmit={(e) => e.preventDefault()}>
       <input
         type="search"
         aria-label="Search Entries"
@@ -98,6 +104,21 @@ function BrowseControls({ browse, categories, update }: BrowseControlsProps) {
           </option>
         ))}
       </select>
+      {tags.length > 0 && (
+        <ul className="tags" aria-label="Filtered by Tags">
+          {tags.map((tag) => (
+            <li key={tag}>
+              <RemovableTag
+                tag={tag}
+                onRemove={() => {
+                  update(toggleTag(browse, tag));
+                  form.current?.focus(); // the button disappears; the keyboard stays with the filters
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </form>
   );
 }

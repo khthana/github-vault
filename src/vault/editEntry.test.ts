@@ -30,6 +30,7 @@ describe("editing an Entry", () => {
       url: "https://github.com/facebook/react",
       displayName: "React (Meta)",
       category: "RAG",
+      tags: [],
       summary: "The UI library",
       addedDate: "2026-11-26",
       description: "Updated notes\n",

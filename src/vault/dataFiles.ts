@@ -5,6 +5,7 @@
 import { parse, stringify } from "yaml";
 import { readGitHubLink } from "./repoSlug";
 import type { Entry } from "./shared";
+import { normalTags } from "./tags";
 
 export const ENTRIES_DIR = "entries";
 export const CATEGORIES_FILE = "categories.yml";
@@ -21,8 +22,14 @@ function readYaml(file: string, text: string): unknown {
   }
 }
 
+/** An Entry as read from its file, with its Tags as they are written there, which a hand edit can leave untidy. */
+export interface ReadEntry {
+  entry: Entry;
+  writtenTags: string[];
+}
+
 /** Reads an Entry file; errors name the file (`entries/<fileName>`) and what is wrong. */
-export function parseEntry(fileName: string, text: string): Entry {
+export function parseEntry(fileName: string, text: string): ReadEntry {
   const match = FRONTMATTER.exec(text);
   if (!match) throw new Error(`${ENTRIES_DIR}/${fileName}: no frontmatter block (--- … ---) at the top`);
   const frontmatter = (readYaml(`${ENTRIES_DIR}/${fileName}`, match[1]!) ?? {}) as Record<string, unknown>;
@@ -38,15 +45,26 @@ export function parseEntry(fileName: string, text: string): Entry {
   const url = required("url");
   const link = readGitHubLink(url);
   if (!link) throw new Error(`${ENTRIES_DIR}/${fileName}: not a GitHub repository URL: ${url}`);
-  return {
+  const writtenTags = readTags(`${ENTRIES_DIR}/${fileName}`, frontmatter.tags ?? []);
+  const entry = {
     repoSlug: link.repoSlug,
     url,
     displayName: required("displayName"),
     category: required("category"),
+    tags: normalTags(writtenTags),
     summary: String(frontmatter.summary ?? ""),
     addedDate: required("addedDate"),
     description: match[2]!.replace(/^\r?\n/, ""),
   };
+  return { entry, writtenTags };
+}
+
+function readTags(file: string, tags: unknown): string[] {
+  if (!Array.isArray(tags)) throw new Error(`${file}: tags must be a list, one "- " line each`);
+  return tags.map((tag) => {
+    if (typeof tag !== "string") throw new Error(`${file}: Tag ${JSON.stringify(tag)} is not plain text; put it in double quotes`);
+    return tag;
+  });
 }
 
 export function serializeEntry(entry: Entry): string {
@@ -55,6 +73,7 @@ export function serializeEntry(entry: Entry): string {
       url: entry.url,
       displayName: entry.displayName,
       category: entry.category,
+      ...(entry.tags.length > 0 ? { tags: entry.tags } : {}),
       summary: entry.summary,
       addedDate: entry.addedDate,
     },

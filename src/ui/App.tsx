@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
+import { tagsInUse } from "../vault/tags";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
 import { EntryForm } from "./EntryForm";
@@ -108,6 +109,7 @@ function VaultView({
               // A fresh form per Entry, so switching Entries resets the fields.
               key={panel.kind === "edit" ? panel.entry.repoSlug.toLowerCase() : "add"}
               categories={load.categories.map((category) => category.name)}
+              tagsInUse={tagsInUse(load.entries)}
               entry={panel.kind === "edit" ? panel.entry : undefined}
               onSaved={(saved) => {
                 if (panel.kind === "edit") followEntry(panel.entry.repoSlug, saved.repoSlug);

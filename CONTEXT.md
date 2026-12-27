@@ -32,6 +32,10 @@ _Avoid_: Created at, timestamp
 The single classification an Entry belongs to, chosen from a curated list maintained in the Vault. Every Entry always has exactly one Category; a Category in use cannot be removed. The list is flat; names may read hierarchically by convention (e.g. `AI-Coding :: Tools & Frameworks`), but the Vault does not treat the parts as separate levels.
 _Avoid_: Type, tag, group, subcategory
 
+**Tag**:
+A free-form topic label on an Entry, such as `agent-memory`; an Entry has any number of them, or none. Unlike a Category, it is not picked from a curated list: it exists for as long as an Entry has it, and it cuts across Categories. Spellings that differ only in letter case, spaces or a leading `#` are the same Tag, saved in one normal form.
+_Avoid_: Label, keyword, topic (GitHub's own "topics" are not Tags), Category
+
 **Unsynced Change**:
 A local edit to the Vault (add, edit or delete of an Entry or Category) not yet published to GitHub.
 _Avoid_: Draft, pending change, dirty

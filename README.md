@@ -91,6 +91,9 @@ Each Entry is one Markdown file in [`entries/`](entries). The Categories are lis
 url: "https://github.com/facebook/react"
 displayName: "React"
 category: "AI-Coding"
+tags:
+  - "ui"
+  - "web-framework"
 summary: "One line shown in the list"
 addedDate: "2026-12-27"
 ---
@@ -104,10 +107,11 @@ You can change these files directly on GitHub when you are away from your machin
 
 - **`url`** is the full address, starting with `https://github.com/`. For a folder inside a repository, copy it from the browser with the branch in it: `https://github.com/owner/repo/tree/main/plugins/playground`.
 - **File name:** the Repo Slug in lowercase, with `/` written as `__`. The Repo Slug is `owner/repo`, plus the folder's path if there is one, without the branch. The examples above are `facebook__react.md` and `owner__repo__plugins__playground.md`.
-- **Keep the double quotes** around every value. Without them, a `#` or a number can be read as something else and silently change your text.
+- **Keep the double quotes** around every value, each Tag included. Without them, a `#` or a number can be read as something else and silently change your text.
 - **`category`** must be one of the names in `categories.yml`.
+- **`tags`** is a list of topics, one per line. Write each in lowercase with hyphens for spaces, without a `#`, at most 40 characters and only once. Leave the whole field out if there are none.
 - **`addedDate`** is a real date, written `YYYY-MM-DD`.
-- **All fields are required.** Only `summary` may be empty.
+- **All other fields are required.** Only `summary` may be empty.
 - **No two Entries share a Repo Slug.**
 
 If a file breaks a rule, nothing is published and the site stays as it was. The failed run under the repository's **Actions** tab names the file and the problem. Fix it and the next run publishes. On your machine, `npm run validate` reports the same problems.
