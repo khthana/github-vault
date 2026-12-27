@@ -5,15 +5,16 @@ export const TAG_MAX = 40;
 
 /**
  * The one way a Tag is written: NFKC, lowercase, hyphens for spaces, no leading `#`. Blank when nothing
- * is left. NFKC alone would take Thai SARA AM (ำ) apart into a pair that looks the same but isn't what a
- * keyboard types, so it is put back together.
+ * is left. NFKC alone would take Thai SARA AM (ำ) and Lao AM (ຳ) apart into a pair that looks the same but
+ * isn't what a keyboard types, so they are put back together.
  */
 export function normalTag(text: string): string {
   return text
     .normalize("NFKC")
     .toLowerCase()
-    .normalize("NFKC") // lowercasing can leave a letter and its accent apart
     .replace(/\u0e4d([\u0e48-\u0e4b]?)\u0e32/g, "$1\u0e33")
+    .replace(/\u0ecd([\u0ec8-\u0ecb]?)\u0eb2/g, "$1\u0eb3")
+    .normalize("NFC") // the steps above can leave accents apart from their letter, or out of order
     .replace(/^[\s#]+|\s+$/g, "")
     .replace(/\s+/g, "-");
 }
@@ -23,8 +24,10 @@ export function normalTags(texts: string[]): string[] {
   return [...new Set(texts.map(normalTag).filter(Boolean))];
 }
 
-export function tagLength(tag: string): number {
-  return [...tag].length;
+/** What is wrong with a Tag that is too long, if it is. */
+export function tagTooLong(tag: string): string | undefined {
+  const length = [...tag].length;
+  return length > TAG_MAX ? `Tag "${tag}" is ${length} characters; the limit is ${TAG_MAX}` : undefined;
 }
 
 /** Every Tag in use with its number of Entries, most used first, then by name. */

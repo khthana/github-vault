@@ -19,7 +19,7 @@ import {
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
 import { openSync } from "./sync";
-import { normalTags, TAG_MAX, tagLength, tagsInUse } from "./tags";
+import { normalTags, tagsInUse, tagTooLong } from "./tags";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
@@ -196,9 +196,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   function checkedTags(given: string[]): string[] {
     const tags = normalTags(given);
     for (const tag of tags) {
-      if (tagLength(tag) > TAG_MAX) {
-        throw new VaultError("tag-too-long", `Tag "${tag}" is ${tagLength(tag)} characters; the limit is ${TAG_MAX}`);
-      }
+      const problem = tagTooLong(tag);
+      if (problem) throw new VaultError("tag-too-long", problem);
     }
     return tags;
   }

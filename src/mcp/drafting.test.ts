@@ -320,6 +320,8 @@ describe("saving an approved draft", () => {
     await call("edit_entry", { repoSlug: "acme/tool", summary: "New" });
     expect((await vault.getEntry("acme/tool"))?.tags).toEqual(["mcp", "agent-memory"]);
     expect((await call("edit_entry", { repoSlug: "acme/tool", tags: ["x".repeat(41)] })).texts[0]).toMatch(/^tag-too-long: /);
+    expect((await call("edit_entry", { repoSlug: "acme/tool", tags: ["#"] })).isError).toBe(true);
+    expect((await vault.getEntry("acme/tool"))?.tags).toEqual(["mcp", "agent-memory"]);
     await call("edit_entry", { repoSlug: "acme/tool", tags: [] });
     expect((await vault.getEntry("acme/tool"))?.tags).toEqual([]);
   });
@@ -338,7 +340,7 @@ describe("saving an approved draft", () => {
 });
 
 describe("what Claude may do", () => {
-  it("offers no tool that deletes, manages Categories or Tags, or Syncs", async () => {
+  it("offers no tool that deletes, manages Categories, renames Tags or Syncs", async () => {
     const { client } = await connected();
     const { tools } = await client.listTools();
     const names = (readOnly: boolean) =>

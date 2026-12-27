@@ -24,10 +24,12 @@ Spec: stories 3, 4, 6, 11, 29, 30, 32–35, 38; "Tags".
 
 ## Comments
 
-- **Normal form differs from plain NFKC in one way:** NFKC takes Thai SARA AM (ำ) apart into two characters that look the same but are not what a keyboard types. It is put back together, or a hand-typed `ทำงาน` would be a Validation Problem that nobody could see.
+- **Normal form differs from plain NFKC in one way:** NFKC takes Thai SARA AM (ำ) apart into two characters that look the same but are not what a keyboard types. It is put back together, and so is its Lao counterpart, or a hand-typed `ทำงาน` would be a Validation Problem that nobody could see.
 - On a card, a click on a Tag narrows the current list, and a second click undoes it. On an Entry's detail view it opens every Entry with that Tag, in all Categories and without the search.
 - A Tag the form is still holding as typed text is saved too.
-- An untidy hand-edited Tag is still read in normal form, so it doesn't split a topic in the editor while it waits to be fixed.
+- An untidy hand-edited Tag is still read in normal form, so spelling doesn't split it in the editor while it waits to be fixed.
 - Tags are listed by their own MCP tool, `list_tags`. An unknown Tag in a search finds nothing and is not an error, since there is no list of allowed Tags.
 - Checked in headless Chrome with a copy of the real Vault: filtering, Back, removing and adding by keyboard, a v1 link, and no sideways scrolling at 375 px.
 - Saving all 158 Entries unchanged rewrites 3 files, which were written without quotes. The code before this ticket rewrites the same 3.
+- The site now asks GitHub whether the snapshot changed on every visit. Otherwise a visitor from just before a deploy could get the new page with the old data, which showed as a blank page.
+- Searching ranks a match in the owner's name above a match in a Tag, because the Repo Slug counts as part of the name.

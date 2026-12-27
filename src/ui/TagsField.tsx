@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import type { TagUsage } from "../vault/shared";
 import { normalTag, normalTags } from "../vault/tags";
+import { FieldError } from "./FieldError";
 import { RemovableTag } from "./TagList";
 
 const MAX_SUGGESTIONS = 8;
@@ -32,7 +33,8 @@ export function TagsField({ draft, onChange, inUse, error }: Props) {
   const sought = normalTag(typed);
   const suggestions = inUse.filter(({ name }) => !tags.includes(name) && name.includes(sought)).slice(0, MAX_SUGGESTIONS);
 
-  function type(text: string) {
+  /** Each comma ends a Tag; what follows the last one is still being typed. */
+  function readTyped(text: string) {
     const parts = text.split(",");
     const rest = parts.pop()!;
     onChange(parts.length > 0 ? { tags: normalTags([...tags, ...parts]), typed: rest.trimStart() } : { tags, typed: rest });
@@ -60,14 +62,14 @@ export function TagsField({ draft, onChange, inUse, error }: Props) {
         id={id}
         ref={input}
         value={typed}
-        onChange={(e) => type(e.target.value)}
+        onChange={(e) => readTyped(e.target.value)}
         onKeyDown={(e) => {
           // Enter saves the form, unless there is a Tag to add first or a word is still being composed.
           if (e.key !== "Enter" || e.nativeEvent.isComposing || typed.trim() === "") return;
           e.preventDefault();
           onChange({ tags: tagsIn(draft), typed: "" });
         }}
-        placeholder="Type a topic, then Enter or a comma"
+        placeholder="Type a Tag, then Enter or a comma"
         autoComplete="off"
         autoCapitalize="none"
       />
@@ -81,7 +83,7 @@ export function TagsField({ draft, onChange, inUse, error }: Props) {
           ))}
         </div>
       )}
-      {error && <span className="error">{error}</span>}
+      <FieldError message={error} />
     </div>
   );
 }

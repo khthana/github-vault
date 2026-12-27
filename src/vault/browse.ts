@@ -88,7 +88,7 @@ interface Searchable {
   /** Display Name and repository name. */
   names: string[];
   repoSlug: string;
-  /** Each with a leading `#`, as shown, so that typing it finds only Tags. */
+  /** Each with a leading `#`, as shown, so that a Tag is also found when typed that way. */
   tags: string[];
   summary: string;
   description: string;

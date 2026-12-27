@@ -44,6 +44,13 @@ describe("saving Tags", () => {
     expect(saved.tags).toEqual(["น้\u0e33"]);
   });
 
+  it("does the same for Lao, and always saves what validation accepts", async () => {
+    const { vault, saved } = await vaultWithTags("ນຳ", "ນໍາ", "J\u030c", "\u0307\u0e4d\u0e48\u0e32");
+
+    expect(saved.tags).toEqual(["ນ\u0eb3", "\u01f0", expect.any(String)]);
+    expect(await vault.validate()).toEqual([]);
+  });
+
   it("refuses a Tag longer than 40 characters, not counting what is trimmed", async () => {
     const { vault, saved } = await vaultWithTags(` #${"ก".repeat(40)} `);
 

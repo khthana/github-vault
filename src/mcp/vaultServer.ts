@@ -30,8 +30,8 @@ const README_MAX = 20_000;
 
 const TAG_FORM = `Lowercase, with hyphens for spaces, at most ${TAG_MAX} characters each.`;
 
-/** A blank Tag would filter nothing, and every Entry would seem to match. */
-const TAG_TO_FIND = z.string().refine((tag) => normalTag(tag) !== "", "A Tag must not be blank");
+/** A blank Tag is refused: it would filter nothing in a search, and silently vanish when saved. */
+const TAG = z.string().refine((tag) => normalTag(tag) !== "", "A Tag must not be blank");
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 
@@ -52,7 +52,7 @@ export function createVaultServer(vault: Vault): McpServer {
       inputSchema: z.strictObject({
         words: z.string().default("").describe("Words to look for, separated by spaces. Leave out to list Entries by name."),
         category: z.string().optional().describe("Only this Category; see list_categories."),
-        tags: z.array(TAG_TO_FIND).optional().describe("Only Entries that have all of these Tags; see list_tags."),
+        tags: z.array(TAG).optional().describe("Only Entries that have all of these Tags; see list_tags."),
         limit: z.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT).describe("The most Entries to return."),
       }),
       annotations: READ_ONLY,
@@ -135,7 +135,7 @@ export function createVaultServer(vault: Vault): McpServer {
         url: z.string().describe("The GitHub URL of the repository, or of a folder in it."),
         displayName: z.string().regex(/\S/, "Display Name must not be blank"),
         category: z.string().describe("One of the names list_categories gives."),
-        tags: z.array(z.string()).optional().describe(`Topics, preferably ones list_tags gives. ${TAG_FORM}`),
+        tags: z.array(TAG).optional().describe(`Preferably ones list_tags gives. ${TAG_FORM}`),
         summary: z.string().regex(/\S/, "Summary must not be blank").describe("One line of plain text."),
         description: z.string().describe("Markdown."),
       }),
@@ -157,7 +157,7 @@ export function createVaultServer(vault: Vault): McpServer {
           url: z.string().optional().describe("A corrected GitHub URL, e.g. after the repository was renamed."),
           displayName: z.string().optional(),
           category: z.string().optional(),
-          tags: z.array(z.string()).optional().describe(`Replaces all of its Tags; an empty list removes them. ${TAG_FORM}`),
+          tags: z.array(TAG).optional().describe(`Replaces all of its Tags; an empty list removes them. ${TAG_FORM}`),
           summary: z.string().optional(),
           description: z.string().optional(),
         })

@@ -33,7 +33,7 @@ The single classification an Entry belongs to, chosen from a curated list mainta
 _Avoid_: Type, tag, group, subcategory
 
 **Tag**:
-A free-form topic label on an Entry, such as `agent-memory`; an Entry has any number of them, or none. Unlike a Category, it is not picked from a curated list: it exists for as long as an Entry has it, and it cuts across Categories. Spellings that differ only in letter case, spaces or a leading `#` are the same Tag, saved in one normal form.
+A free-form word or phrase on an Entry that says what it is about, such as `agent-memory`; an Entry has any number of them, or none. Unlike a Category, it is not picked from a curated list: it exists for as long as an Entry has it, and it cuts across Categories. `Agent Memory`, `#agent-memory` and `agent-memory` are the same Tag: it is saved in lowercase, with hyphens for spaces and without a leading `#`.
 _Avoid_: Label, keyword, topic (GitHub's own "topics" are not Tags), Category
 
 **Unsynced Change**:

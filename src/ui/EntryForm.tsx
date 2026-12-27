@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { SUMMARY_MAX, type Entry, type TagUsage, type VaultErrorCode } from "../vault/shared";
 import { api, ApiError } from "./api";
+import { FieldError } from "./FieldError";
 import { Markdown } from "./Markdown";
 import { TagsField, tagsIn, type TagsDraft } from "./TagsField";
 
@@ -165,8 +166,4 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
       )}
     </form>
   );
-}
-
-function FieldError({ message }: { message?: string }) {
-  return message ? <span className="error">{message}</span> : null;
 }

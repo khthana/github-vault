@@ -9,7 +9,8 @@ export function SiteApp() {
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}${SNAPSHOT_FILE}`)
+    // Ask whether it changed: a copy the browser kept from before a deploy may not fit this version of the page.
+    fetch(`${import.meta.env.BASE_URL}${SNAPSHOT_FILE}`, { cache: "no-cache" })
       .then((response) => {
         if (!response.ok) throw new Error(`${SNAPSHOT_FILE}: ${response.status} ${response.statusText}`);
         return response.json() as Promise<VaultSnapshot>;

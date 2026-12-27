@@ -2,7 +2,7 @@
 import { CATEGORIES_FILE, ENTRIES_DIR, type ReadEntry } from "./dataFiles";
 import { entryFileNameOf, sameRepoSlug } from "./repoSlug";
 import { sameCategory, type ValidationProblem } from "./shared";
-import { normalTag, TAG_MAX, tagLength } from "./tags";
+import { normalTag, tagTooLong } from "./tags";
 
 /** One Entry file as read from disk: the Entry, or why it could not be read. */
 export type EntryFile = { fileName: string } & (ReadEntry | { error: string });
@@ -61,8 +61,7 @@ function tagProblems(written: string[]): string[] {
     if (!normal[i]) return ["a Tag is blank"];
     if (normal.indexOf(normal[i]) !== i) return [`Tag "${tag}" is listed more than once (as "${written[normal.indexOf(normal[i])]}")`];
     if (tag !== normal[i]) return [`Tag "${tag}" must be written "${normal[i]}"`];
-    if (tagLength(tag) > TAG_MAX) return [`Tag "${tag}" is ${tagLength(tag)} characters; the limit is ${TAG_MAX}`];
-    return [];
+    return tagTooLong(tag) ?? [];
   });
 }
 
