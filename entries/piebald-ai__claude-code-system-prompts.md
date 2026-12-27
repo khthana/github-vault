@@ -2,6 +2,10 @@
 url: "https://github.com/Piebald-AI/claude-code-system-prompts"
 displayName: "Claude Code System Prompts"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "system-prompts"
+  - "prompt-engineering"
 summary: "รวบรวมและเผยแพร่ system prompt ทั้งหมดของ Claude Code"
 addedDate: "2026-05-19"
 ---

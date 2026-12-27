@@ -2,6 +2,11 @@
 url: "https://github.com/langflow-ai/openrag"
 displayName: "OpenRAG"
 category: "RAG"
+tags:
+  - "agentic-rag"
+  - "document-chat"
+  - "langflow"
+  - "opensearch"
 summary: "Agentic RAG"
 addedDate: "2026-04-30"
 ---

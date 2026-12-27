@@ -2,6 +2,10 @@
 url: "https://github.com/abhigyanpatwari/GitNexus"
 displayName: "GitNexus"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "knowledge-graphs"
+  - "code-intelligence"
+  - "mcp-servers"
 summary: "Code Intelligence Engine แบบ open-source ที่ออกแบบมาเพื่อแปลง source code ของ repository ใดก็ตามให้กลายเป็น knowledge graph เชิงโครงสร้าง จากนั้นเปิดเผย graph ดังกล่าวต่อ AI agent ผ่านโปรโตคอล MCP"
 addedDate: "2026-05-19"
 ---

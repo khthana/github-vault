@@ -2,6 +2,11 @@
 url: "https://github.com/HKUDS/ClawTeam"
 displayName: "ClawTeam"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "multi-agent"
+  - "agent-swarms"
+  - "tmux"
+  - "cli"
 summary: "Agent Swarm Intelligence Framework"
 addedDate: "2026-05-19"
 ---

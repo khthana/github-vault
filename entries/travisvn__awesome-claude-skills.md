@@ -2,6 +2,10 @@
 url: "https://github.com/travisvn/awesome-claude-skills"
 displayName: "awesome-claude-skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "awesome-list"
+  - "context-engineering"
 summary: "ช่วยให้ Claude สามารถเรียนรู้วิธีทำงานเฉพาะทางในลักษณะที่ repeatable ข้ามการสนทนาได้"
 addedDate: "2026-05-19"
 ---

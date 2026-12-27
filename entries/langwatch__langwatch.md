@@ -2,6 +2,11 @@
 url: "https://github.com/langwatch/langwatch"
 displayName: "LangWatch"
 category: "RAG"
+tags:
+  - "observability"
+  - "evaluation"
+  - "ai-agents"
+  - "opentelemetry"
 summary: "Open-source Observability และ Evaluation สำหรับ AI Agents"
 addedDate: "2026-04-28"
 ---

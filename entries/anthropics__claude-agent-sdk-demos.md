@@ -2,6 +2,11 @@
 url: "https://github.com/anthropics/claude-agent-sdk-demos"
 displayName: "claude-agent-sdk-demos"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-agent-sdk"
+  - "ai-agents"
+  - "tutorials"
+  - "anthropic-official"
 summary: "Anthropic แสดง pattern การใช้งาน Claude Agent SDK ในบริบทต่างๆ"
 addedDate: "2026-05-19"
 ---

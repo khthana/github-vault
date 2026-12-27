@@ -2,6 +2,10 @@
 url: "https://github.com/evalops/dspy-0to1-guide"
 displayName: "dspy-0to1-guide dspy-0to1-guide"
 category: "RAG"
+tags:
+  - "guide"
+  - "dspy"
+  - "prompt-optimization"
 summary: "คู่มือสำหรับ Framework DSPy"
 addedDate: "2026-04-29"
 ---

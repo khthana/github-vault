@@ -2,6 +2,12 @@
 url: "https://github.com/affaan-m/ECC"
 displayName: "ECC"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "agent-harnesses"
+  - "agent-skills"
+  - "hooks"
+  - "agent-memory"
+  - "security"
 summary: "agent harness performance optimization system ที่ถูกออกแบบมาเพื่อเพิ่มประสิทธิภาพการทำงานของ AI coding agent อย่างครบวงจร   โปรเจกต์นี้ได้รับรางวัลจาก Anthropic Hackathon"
 addedDate: "2026-05-23"
 ---

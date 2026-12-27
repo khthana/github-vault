@@ -2,6 +2,11 @@
 url: "https://github.com/towardsai/ragbook-notebooks"
 displayName: "towardsai/ragbook-notebooks"
 category: "RAG"
+tags:
+  - "books"
+  - "notebooks"
+  - "langchain"
+  - "llamaindex"
 summary: "Towards AI RAG Book Notebooks ส่วนประกอบสำคัญของหนังสือ Building LLMs for Production"
 addedDate: "2026-04-28"
 ---

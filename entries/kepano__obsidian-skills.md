@@ -2,6 +2,10 @@
 url: "https://github.com/kepano/obsidian-skills"
 displayName: "obsidian-skills"
 category: "Claude :: Knowledge & Memory"
+tags:
+  - "obsidian"
+  - "agent-skills"
+  - "knowledge-management"
 summary: "รวบรวม Agent Skills หรือชุดความสามารถเชิงข้อกำหนด (specification-based skill definitions) สำหรับให้ AI agent ทำงานร่วมกับ Obsidian"
 addedDate: "2026-05-19"
 ---

@@ -2,6 +2,12 @@
 url: "https://github.com/davila7/claude-code-templates"
 displayName: "claude-code-templates"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "templates"
+  - "cli"
+  - "hooks"
+  - "mcp-servers"
 summary: "CLI tool แบบ open-source ที่ทำหน้าที่เป็น package manager และ configuration framework สำหรับ Claude Code"
 addedDate: "2026-05-19"
 ---

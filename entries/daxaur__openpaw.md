@@ -2,6 +2,11 @@
 url: "https://github.com/daxaur/openpaw"
 displayName: "OpenPaw"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "personal-assistants"
+  - "agent-skills"
+  - "smart-home"
 summary: "Personal Assistant Wizard ที่ถูกออกแบบมาเพื่อขยายขีดความสามารถของ Claude Code"
 addedDate: "2026-05-19"
 ---

@@ -2,6 +2,12 @@
 url: "https://github.com/open-webui/open-webui"
 displayName: "Open WebUI"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "self-hosted"
+  - "web-ui"
+  - "ollama"
+  - "local-llm"
+  - "document-chat"
 summary: "แพลตฟอร์ม AI Interface แบบ Self-Hosted ที่ครอบคลุมที่สุดในโลก Open Source"
 addedDate: "2026-05-12"
 ---

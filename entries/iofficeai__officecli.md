@@ -2,6 +2,10 @@
 url: "https://github.com/iOfficeAI/OfficeCLI"
 displayName: "OfficeCLI"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "cli"
+  - "office-documents"
+  - "ai-agents"
 summary: "งให้ AI agents สามารถอ่าน สร้าง และแก้ไขไฟล์ Microsoft Office"
 addedDate: "2026-05-19"
 ---

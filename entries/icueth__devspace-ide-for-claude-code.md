@@ -2,6 +2,11 @@
 url: "https://github.com/icueth/devspace-ide-for-claude-code"
 displayName: "DevSpace"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "macos"
+  - "desktop-apps"
+  - "ide"
 summary: "macOS app for Dev Workflow"
 addedDate: "2026-05-19"
 ---

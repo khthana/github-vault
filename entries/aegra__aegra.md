@@ -2,6 +2,10 @@
 url: "https://github.com/aegra/aegra"
 displayName: "Aegra"
 category: "RAG"
+tags:
+  - "ai-agents"
+  - "langgraph"
+  - "self-hosted"
 summary: "Self-hosted AI Agent Backend เพื่อแทน LangGraph"
 addedDate: "2026-04-28"
 ---

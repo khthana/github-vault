@@ -2,7 +2,12 @@
 url: "https://github.com/tolibear/goalbuddy"
 displayName: "GoalBuddy"
 category: "Claude :: Productivity"
-summary: ""
+tags:
+  - "task-management"
+  - "coding-agents"
+  - "codex"
+  - "workflows"
+summary: "ช่วยให้ Codex และ Claude Code ทำงานยาว ๆ ได้ไม่หลุดเป้า ด้วยกระดานงาน หลักฐานผลงาน และขั้นตอนตรวจสอบที่เก็บไว้ใน repo"
 addedDate: "2026-05-19"
 ---
 

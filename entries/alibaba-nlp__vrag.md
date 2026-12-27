@@ -2,6 +2,9 @@
 url: "https://github.com/Alibaba-NLP/VRAG"
 displayName: "VRAG"
 category: "RAG"
+tags:
+  - "visual-rag"
+  - "multimodal"
 summary: "Visual Retrieval-Augmented Generation จาก Alibaba"
 addedDate: "2026-04-28"
 ---

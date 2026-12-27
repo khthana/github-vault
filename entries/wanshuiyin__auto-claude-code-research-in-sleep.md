@@ -2,6 +2,11 @@
 url: "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep"
 displayName: "Auto-claude-code-research-in-sleep"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "research-automation"
+  - "agent-skills"
+  - "codex"
 summary: "ให้ Claude Code ดำเนินกระบวนการวิจัยทางวิทยาศาสตร์แบบวนซ้ำ (iterative loop) โดยไม่ต้องมีมนุษย์คอยกำกับดูแลตลอดเวลา"
 addedDate: "2026-05-19"
 ---

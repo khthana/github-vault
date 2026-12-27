@@ -2,6 +2,11 @@
 url: "https://github.com/Dimillian/CodexSkillManager"
 displayName: "Codex Skill Manager"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "codex"
+  - "macos"
+  - "desktop-apps"
 summary: "macOS จัดการ \"skills\" ที่ใช้งานร่วมกับ AI coding agent"
 addedDate: "2026-05-19"
 ---

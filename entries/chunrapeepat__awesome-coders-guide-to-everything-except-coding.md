@@ -2,6 +2,10 @@
 url: "https://github.com/chunrapeepat/awesome-coders-guide-to-everything-except-coding"
 displayName: "awesome-coders-guide-to-everything-except-coding"
 category: "Claude :: Research"
+tags:
+  - "awesome-list"
+  - "soft-skills"
+  - "career"
 summary: "เน้นทักษะอื่นๆ ที่ไม่ใช่การ Coding ที่ Dev ควรมี"
 addedDate: "2026-05-19"
 ---

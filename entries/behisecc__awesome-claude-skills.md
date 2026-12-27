@@ -2,6 +2,10 @@
 url: "https://github.com/BehiSecc/awesome-claude-skills"
 displayName: "Awesome Claude Skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "awesome-list"
+  - "claude-code"
 summary: "รวบรวมรายชื่อ Claude Skills จากแหล่งต่าง ๆ"
 addedDate: "2026-05-19"
 ---

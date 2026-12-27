@@ -2,6 +2,9 @@
 url: "https://github.com/tjmlabs/ColiVara"
 displayName: "ColiVara"
 category: "RAG"
+tags:
+  - "visual-rag"
+  - "document-understanding"
 summary: "ใช้ VLM มาเข้าใจโครงสร้าง"
 addedDate: "2026-04-28"
 ---

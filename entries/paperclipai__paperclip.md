@@ -2,6 +2,11 @@
 url: "https://github.com/paperclipai/paperclip"
 displayName: "Paperclip"
 category: "AI-Coding"
+tags:
+  - "multi-agent"
+  - "ai-agents"
+  - "openclaw"
+  - "cost-control"
 summary: "ถ้า OpenClaw คือ employee, Paperclip คือ company\""
 addedDate: "2026-05-27"
 ---

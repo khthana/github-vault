@@ -2,6 +2,11 @@
 url: "https://github.com/dazuiba/CCNotify"
 displayName: "CCNotify"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "notifications"
+  - "hooks"
+  - "macos"
 summary: "desktop notification"
 addedDate: "2026-05-24"
 ---

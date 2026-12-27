@@ -2,6 +2,9 @@
 url: "https://github.com/memvid/memvid"
 displayName: "Memvid"
 category: "RAG"
+tags:
+  - "agent-memory"
+  - "ai-agents"
 summary: "Memory Layer สำหรับ AI Agents เก็บเป็นไฟล์เดียวแทน RAG"
 addedDate: "2026-04-28"
 ---

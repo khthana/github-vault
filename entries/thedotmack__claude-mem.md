@@ -2,6 +2,11 @@
 url: "https://github.com/thedotmack/claude-mem"
 displayName: "Claude-Mem"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "agent-memory"
+  - "plugins"
+  - "hooks"
 summary: "persistent memory system ที่ออกแบบมาเพื่อแก้ปัญหา การสูญหายของ context"
 addedDate: "2026-05-19"
 ---

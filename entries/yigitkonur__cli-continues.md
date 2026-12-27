@@ -2,6 +2,10 @@
 url: "https://github.com/yigitkonur/cli-continues"
 displayName: "continues"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "session-management"
+  - "coding-agents"
+  - "cli"
 summary: "command-line tool ที่ออกแบบมาเพื่อแก้ การสูญเสีย session context"
 addedDate: "2026-05-19"
 ---

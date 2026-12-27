@@ -2,6 +2,10 @@
 url: "https://github.com/VectifyAI/PageIndex"
 displayName: "PageIndex"
 category: "RAG"
+tags:
+  - "vectorless-rag"
+  - "reasoning"
+  - "document-understanding"
 summary: "Document Index for Vectorless, Reasoning-based RAG"
 addedDate: "2026-04-30"
 ---

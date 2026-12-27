@@ -2,6 +2,11 @@
 url: "https://github.com/ChromeDevTools/chrome-devtools-mcp"
 displayName: "Chrome DevTools MCP"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "mcp-servers"
+  - "browser-automation"
+  - "debugging"
+  - "web-performance"
 summary: "เป็น MCP server ที่ทำหน้าที่เป็นสะพานเชื่อมระหว่าง AI coding agent กับ Google Chrome browser โดยเปิดให้ agent สามารถควบคุม ตรวจสอบ และวิเคราะห์ browser ได้"
 addedDate: "2026-05-22"
 ---

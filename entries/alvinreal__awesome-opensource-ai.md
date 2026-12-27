@@ -2,6 +2,11 @@
 url: "https://github.com/alvinreal/awesome-opensource-ai"
 displayName: "Awesome Open Source AI"
 category: "RAG"
+tags:
+  - "awesome-list"
+  - "open-models"
+  - "inference"
+  - "mlops"
 summary: "รวบรวมและจัดหมวดหมู่โปรเจกต์ AI แบบ open-source ที่สำคัญที่สุดในระบบนิเวศปัจจุบันไว้อย่างเป็นระบบ"
 addedDate: "2026-05-07"
 ---

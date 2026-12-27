@@ -2,6 +2,11 @@
 url: "https://github.com/zilliztech/deep-searcher"
 displayName: "Deep Searcher"
 category: "RAG"
+tags:
+  - "deep-research"
+  - "agentic-rag"
+  - "vector-databases"
+  - "milvus"
 summary: "Agentic RAG แต่ใช้ AI Agent ในการวางแผนลำดับขั้นตอนการสืบค้นข้อมูลอย่างเป็นระบบ"
 addedDate: "2026-04-28"
 ---

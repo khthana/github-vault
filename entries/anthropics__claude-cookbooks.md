@@ -2,6 +2,11 @@
 url: "https://github.com/anthropics/claude-cookbooks"
 displayName: "Anthropic Claude Cookbooks"
 category: "AI-Coding"
+tags:
+  - "claude-api"
+  - "notebooks"
+  - "tutorials"
+  - "anthropic-official"
 summary: "แหล่งรวม Jupyter Notebook และ code snippet สำหรับนักพัฒนาที่ต้องการเรียนรู้วิธีการใช้งาน Claude API อย่างมีประสิทธิภาพ"
 addedDate: "2026-05-27"
 ---

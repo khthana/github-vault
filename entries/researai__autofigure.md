@@ -2,6 +2,10 @@
 url: "https://github.com/ResearAI/AutoFigure"
 displayName: "AutoFigure"
 category: "Claude :: Research"
+tags:
+  - "scientific-figures"
+  - "diagrams"
+  - "research-papers"
 summary: "สร้าง scientific illustration คุณภาพระดับ publication-ready โดยอัตโนมัติ โดยรับ input เป็นข้อความบรรยาย (text description)"
 addedDate: "2026-05-28"
 ---

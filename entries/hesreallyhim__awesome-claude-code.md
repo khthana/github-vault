@@ -2,6 +2,12 @@
 url: "https://github.com/hesreallyhim/awesome-claude-code"
 displayName: "Awesome Claude Code"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "awesome-list"
+  - "agent-skills"
+  - "hooks"
+  - "plugins"
 summary: "รวบรวมและคัดสรรทรัพยากรคุณภาพสูงสำหรับเครื่องมือ Claude Code"
 addedDate: "2026-05-19"
 ---

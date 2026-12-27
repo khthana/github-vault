@@ -2,6 +2,10 @@
 url: "https://github.com/HKUDS/RAG-Anything"
 displayName: "RAG-Anything"
 category: "RAG"
+tags:
+  - "multimodal"
+  - "document-understanding"
+  - "knowledge-graphs"
 summary: "All-in-One Multimodal RAG Framework"
 addedDate: "2026-05-07"
 ---

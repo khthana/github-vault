@@ -2,6 +2,11 @@
 url: "https://github.com/yeachan-heo/oh-my-claudecode"
 displayName: "oh-my-claudecode"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "multi-agent"
+  - "agent-skills"
+  - "tmux"
 summary: "framework สำหรับ multi-agent orchestration ที่ออกแบบมาเพื่อขยายขีดความสามารถของ Claude Code"
 addedDate: "2026-05-19"
 ---

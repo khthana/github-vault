@@ -2,6 +2,11 @@
 url: "https://github.com/blader/Claudeception"
 displayName: "Claudeception"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "agent-memory"
+  - "hooks"
 summary: "skill สำหรับ Claude Code แก้ปัญหา การ \"ลืม\""
 addedDate: "2026-05-19"
 ---

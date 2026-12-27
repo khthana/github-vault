@@ -2,6 +2,11 @@
 url: "https://github.com/gsd-build/get-shit-done"
 displayName: "GET SHIT DONE"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "spec-driven-development"
+  - "context-engineering"
+  - "claude-code"
+  - "subagents"
 summary: "meta-prompting, context engineering และ spec-driven development system ที่ออกแบบมาเพื่อทำงานร่วมกับ AI coding assistant โดยเฉพาะ"
 addedDate: "2026-05-19"
 ---

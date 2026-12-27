@@ -2,6 +2,11 @@
 url: "https://github.com/forrestchang/andrej-karpathy-skills"
 displayName: "andrej-karpathy-skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "claude-md"
+  - "coding-standards"
+  - "cursor"
 summary: "ปรับปรุงพฤติกรรมของ Claude Code (AI coding agent ของ Anthropic) ให้มีความรอบคอบและแม่นยำมากขึ้นในการเขียนโค้ด"
 addedDate: "2026-05-19"
 ---

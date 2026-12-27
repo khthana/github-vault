@@ -2,6 +2,11 @@
 url: "https://github.com/chrismdp/airskills"
 displayName: "airskills"
 category: "AI-Coding"
+tags:
+  - "agent-skills"
+  - "cli"
+  - "sync"
+  - "coding-agents"
 summary: "ระบบจัดการและ Sync AI Skills ข้าม Agent"
 addedDate: "2026-06-11"
 ---

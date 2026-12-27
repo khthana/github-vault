@@ -2,6 +2,11 @@
 url: "https://github.com/stellarlinkco/myclaude"
 displayName: "MyClaude"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "multi-agent"
+  - "workflows"
+  - "claude-code"
+  - "codex"
 summary: "Multi-agent Orchestration Workflow สำหรับงานวิศวกรรมซอฟต์แวร์"
 addedDate: "2026-05-19"
 ---

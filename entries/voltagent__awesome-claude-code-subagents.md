@@ -2,6 +2,10 @@
 url: "https://github.com/VoltAgent/awesome-claude-code-subagents"
 displayName: "Awesome Claude Code Subagents"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "subagents"
+  - "awesome-list"
 summary: "รวบรวม subagent สำเร็จรูปกว่า 131 รายการ สำหรับใช้งานร่วมกับ Claude Code"
 addedDate: "2026-05-19"
 ---

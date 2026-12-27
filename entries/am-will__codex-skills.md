@@ -2,6 +2,10 @@
 url: "https://github.com/am-will/codex-skills"
 displayName: "codex-skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "codex"
+  - "claude-code"
 summary: "รวบรวม skills  สำหรับ AI coding agent โดยเน้นที่ OpenAI Codex CLI และ Claude Code"
 addedDate: "2026-05-19"
 ---

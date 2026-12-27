@@ -2,6 +2,11 @@
 url: "https://github.com/beita6969/ScienceClaw"
 displayName: "ScienceClaw"
 category: "Claude :: Research"
+tags:
+  - "openclaw"
+  - "research-automation"
+  - "research-assistants"
+  - "agent-skills"
 summary: "AI agent ที่ออกแบบมาโดยเฉพาะสำหรับงานวิจัยทางวิทยาศาสตร์ โดยมีแนวคิดหลักคือการสร้าง \"เพื่อนร่วมวิจัย\" ที่สามารถค้นหาเอกสารวิชาการ เรียกใช้งานฐานข้อมูลวิทยาศาสตร์ รันการวิเคราะห์ และพัฒนาตัวเองได้ต่อเนื่องตลอดการใช้งาน"
 addedDate: "2026-05-26"
 ---

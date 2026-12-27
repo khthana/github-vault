@@ -2,6 +2,11 @@
 url: "https://github.com/op7418/guizang-ppt-skill"
 displayName: "guizang-ppt-skill"
 category: "Claude :: Design & UI/UX"
+tags:
+  - "presentations"
+  - "agent-skills"
+  - "interactive-html"
+  - "claude-code"
 summary: "สร้าง presentation deck แบบ HTML ไฟล์เดียว ที่มีสไตล์คล้ายนิตยสารฉบับพิมพ์ (editorial magazine) ผ่านการรับ prompt ข้อความจากผู้ใช้แล้วสร้างผลลัพธ์ออกมาเป็น HTML ที่เปิดใช้งานได้โดยตรงในเบราว์เซอร์ โดยไม่ต้องพึ่ง build tool หรือ server ใดๆ"
 addedDate: "2026-05-24"
 ---

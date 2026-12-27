@@ -2,6 +2,10 @@
 url: "https://github.com/phalkemm159/EduRAG-AI-Powered-Learning-Assistant"
 displayName: "EduRAG – AI-Powered Learning Assistant"
 category: "RAG"
+tags:
+  - "education"
+  - "video"
+  - "transcription"
 summary: "แปลงวิดีโอบรรยายทางการศึกษาให้กลายเป็นฐานความรู้ที่สามารถสืบค้นได้ด้วย LLM"
 addedDate: "2026-05-03"
 ---

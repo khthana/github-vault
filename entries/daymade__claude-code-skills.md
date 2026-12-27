@@ -2,6 +2,10 @@
 url: "https://github.com/daymade/claude-code-skills"
 displayName: "Claude Code Skills Marketplace"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "marketplaces"
 summary: "marketplace สำหรับรวบรวม skill สำเร็จรูป"
 addedDate: "2026-05-19"
 ---

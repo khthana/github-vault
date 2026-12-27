@@ -2,6 +2,11 @@
 url: "https://github.com/super-productivity/super-productivity"
 displayName: "Super Productivity"
 category: "Claude :: Productivity"
+tags:
+  - "task-management"
+  - "time-tracking"
+  - "local-first"
+  - "desktop-apps"
 summary: "แอปพลิเคชันบริหารจัดการงานและติดตามเวลาแบบ Open Source"
 addedDate: "2026-05-19"
 ---

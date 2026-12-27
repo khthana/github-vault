@@ -2,6 +2,11 @@
 url: "https://github.com/JonusNattapong/Notebook-Git-Colab"
 displayName: "Notebook-Git-Colab"
 category: "RAG"
+tags:
+  - "notebooks"
+  - "google-colab"
+  - "fine-tuning"
+  - "ai-agents"
 summary: "ทรัพยากรการเรียนรู้ด้าน AI, LLM มี RAG, AI Agent"
 addedDate: "2026-05-08"
 ---

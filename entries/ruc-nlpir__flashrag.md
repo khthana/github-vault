@@ -2,6 +2,10 @@
 url: "https://github.com/RUC-NLPIR/FlashRAG"
 displayName: "FlashRAG: A Python Toolkit for Efficient RAG Research"
 category: "RAG"
+tags:
+  - "rag-research"
+  - "benchmarks"
+  - "datasets"
 summary: "รวบรวมอัลกอริทึมระดับ State-of-the-Art (SOTA) ไว้มากกว่า 20 รูปแบบ"
 addedDate: "2026-04-28"
 ---

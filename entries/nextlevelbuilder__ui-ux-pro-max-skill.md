@@ -2,6 +2,10 @@
 url: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
 displayName: "UI UX Pro Max"
 category: "Claude :: Design & UI/UX"
+tags:
+  - "ui-design"
+  - "design-systems"
+  - "agent-skills"
 summary: "AI Skill ที่ออกแบบมาเพื่อฝังความสามารถด้าน design intelligence เข้าไปใน AI coding assistant ต่าง ๆ"
 addedDate: "2026-05-19"
 ---

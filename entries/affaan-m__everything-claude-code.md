@@ -2,6 +2,12 @@
 url: "https://github.com/affaan-m/everything-claude-code"
 displayName: "Everything Claude Code"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "agent-harnesses"
+  - "agent-skills"
+  - "hooks"
+  - "agent-memory"
+  - "security"
 summary: "optimization สำหรับ AI agent harness"
 addedDate: "2026-05-19"
 ---

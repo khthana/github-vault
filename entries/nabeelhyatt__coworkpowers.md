@@ -2,6 +2,11 @@
 url: "https://github.com/nabeelhyatt/coworkpowers"
 displayName: "CoworkPowers"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "claude-cowork"
+  - "plugins"
+  - "knowledge-work"
 summary: "Claude Code Plugin สำหรับงานเชิงความรู้ที่เรียนรู้สะสมได้"
 addedDate: "2026-05-19"
 ---

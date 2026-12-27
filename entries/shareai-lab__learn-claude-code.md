@@ -2,6 +2,10 @@
 url: "https://github.com/shareAI-lab/learn-claude-code"
 displayName: "Learn Claude Code  *"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "agent-harnesses"
+  - "tutorials"
 summary: "ถอดรหัสสถาปัตยกรรมภายในของ Claude Code"
 addedDate: "2026-05-19"
 ---

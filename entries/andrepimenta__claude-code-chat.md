@@ -2,6 +2,10 @@
 url: "https://github.com/andrepimenta/claude-code-chat"
 displayName: "claude-code-chat"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "vscode-extensions"
+  - "checkpoints"
 summary: "VS Code Extension ที่พัฒนาขึ้นเพื่อทำหน้าที่เป็น graphical chat interface สำหรับ Claude Code"
 addedDate: "2026-05-19"
 ---

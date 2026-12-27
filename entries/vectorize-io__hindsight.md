@@ -2,6 +2,9 @@
 url: "https://github.com/vectorize-io/hindsight"
 displayName: "Hindsight"
 category: "RAG"
+tags:
+  - "agent-memory"
+  - "ai-agents"
 summary: "agent memory system"
 addedDate: "2026-04-30"
 ---

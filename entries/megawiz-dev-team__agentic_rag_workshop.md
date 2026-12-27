@@ -2,6 +2,12 @@
 url: "https://github.com/MegaWiz-Dev-Team/agentic_rag_workshop"
 displayName: "Agentic RAG Workshop"
 category: "RAG"
+tags:
+  - "course"
+  - "agentic-rag"
+  - "ai-agents"
+  - "google-adk"
+  - "thai"
 summary: "มีภาษาไทย Build RAG + AI Agent from scratch with Google ADK"
 addedDate: "2026-04-30"
 ---

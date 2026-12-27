@@ -2,6 +2,10 @@
 url: "https://github.com/ultraworkers/claw-code"
 displayName: "Claw Code"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "agent-harnesses"
+  - "coding-agents"
+  - "rust"
 summary: "เลียนแบบ Claude Code"
 addedDate: "2026-05-19"
 ---

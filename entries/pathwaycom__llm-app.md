@@ -2,6 +2,11 @@
 url: "https://github.com/pathwaycom/llm-app"
 displayName: "Pathway AI Pipelines"
 category: "RAG"
+tags:
+  - "data-pipelines"
+  - "real-time-data"
+  - "enterprise-search"
+  - "templates"
 summary: "ข้อมูลที่ใช้ในการตอบคำถามนั้นถูก synchronize กับแหล่งข้อมูลต้นทางแบบ real-time ตลอดเวลา"
 addedDate: "2026-04-30"
 ---

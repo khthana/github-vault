@@ -2,6 +2,10 @@
 url: "https://github.com/vijaythecoder/awesome-claude-agents"
 displayName: "Awesome Claude Agents"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "subagents"
+  - "multi-agent"
 summary: "จัดเตรียมชุด sub-agent ที่เชี่ยวชาญเฉพาะด้านรวม 24 ตัว ทำงานร่วมกันในรูปแบบทีมพัฒนา AI repository"
 addedDate: "2026-05-19"
 ---

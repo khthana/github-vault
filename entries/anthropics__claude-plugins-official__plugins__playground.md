@@ -2,6 +2,11 @@
 url: "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/playground"
 displayName: "Anthropic playground"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "plugins"
+  - "interactive-html"
+  - "anthropic-official"
 summary: "skill ให้ Claude สามารถสร้าง interactive HTML tool ได้โดยอัตโนมัติ"
 addedDate: "2026-05-27"
 ---

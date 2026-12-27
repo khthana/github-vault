@@ -2,6 +2,11 @@
 url: "https://github.com/DataTalksClub/llm-zoomcamp"
 displayName: "LLM Zoomcamp"
 category: "RAG"
+tags:
+  - "course"
+  - "notebooks"
+  - "vector-search"
+  - "evaluation"
 summary: "หลักสูตรออนไลน์แบบเปิด เกี่ยวกับ RAG"
 addedDate: "2026-04-30"
 ---

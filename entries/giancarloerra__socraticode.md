@@ -2,6 +2,11 @@
 url: "https://github.com/giancarloerra/SocratiCode"
 displayName: "SocratiCode"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "mcp-servers"
+  - "code-intelligence"
+  - "code-search"
+  - "hybrid-search"
 summary: "MCP server ที่ออกแบบมาเพื่อให้ AI assistant มีความเข้าใจเชิงลึกเกี่ยวกับ codebase ขนาดใหญ่ได้ในทันที"
 addedDate: "2026-05-19"
 ---

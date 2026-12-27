@@ -2,6 +2,11 @@
 url: "https://github.com/VectifyAI/OpenKB"
 displayName: "OpenKB (Open Knowledge Base)"
 category: "RAG"
+tags:
+  - "llm-wiki"
+  - "knowledge-management"
+  - "cli"
+  - "obsidian"
 summary: "open-source สำหรับแปลงเอกสารดิบในหลากหลายรูปแบบให้กลายเป็น wiki-style knowledge base"
 addedDate: "2026-05-07"
 ---

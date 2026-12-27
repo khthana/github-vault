@@ -2,6 +2,12 @@
 url: "https://github.com/chongdashu/browserbase-claude-code-stagehand"
 displayName: "browserbase-claude-code-stagehand"
 category: "AI-Coding"
+tags:
+  - "claude-code"
+  - "tdd"
+  - "browser-automation"
+  - "playwright"
+  - "tutorials"
 summary: "นำ Test-Driven Development (TDD) มาประยุกต์ใช้ร่วมกับ AI coding agent อย่าง Claude Code ผ่าน framework การทดสอบอัตโนมัติสองชนิดได้แก่ Playwright แบบดั้งเดิม และ Stagehand ที่ขับเคลื่อนด้วย AI"
 addedDate: "2026-05-23"
 ---

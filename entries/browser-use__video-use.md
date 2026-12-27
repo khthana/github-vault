@@ -2,6 +2,10 @@
 url: "https://github.com/browser-use/video-use"
 displayName: "video-use"
 category: "Claude :: Productivity"
+tags:
+  - "video"
+  - "video-editing"
+  - "coding-agents"
 summary: "นำ coding agent เข้ามาทำหน้าที่ตัดต่อวิดีโอโดยสมบูรณ์ผ่านการสนทนาด้วยภาษาธรรมชาติ แทนที่การใช้โปรแกรมตัดต่อแบบดั้งเดิมที่ต้องอาศัย GUI"
 addedDate: "2026-05-21"
 ---

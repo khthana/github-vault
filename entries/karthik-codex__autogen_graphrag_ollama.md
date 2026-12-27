@@ -2,6 +2,12 @@
 url: "https://github.com/karthik-codex/Autogen_GraphRAG_Ollama"
 displayName: "Autogen_GraphRAG_Ollama"
 category: "RAG"
+tags:
+  - "graphrag"
+  - "multi-agent"
+  - "autogen"
+  - "ollama"
+  - "local-llm"
 summary: "บูรณาการ  GraphRAG, AutoGen, Ollama และ Chainlit เพื่อสร้างระบบ multi-agent RAG"
 addedDate: "2026-04-30"
 ---

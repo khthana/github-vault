@@ -2,6 +2,10 @@
 url: "https://github.com/FlowiseAI/Flowise"
 displayName: "Flowise"
 category: "RAG"
+tags:
+  - "low-code"
+  - "langchain"
+  - "ai-agents"
 summary: "จัดการระบบ Retrieval-Augmented Generation (RAG) ได้อย่างครบวงจร"
 addedDate: "2026-04-29"
 ---

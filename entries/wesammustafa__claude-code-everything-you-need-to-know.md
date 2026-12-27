@@ -2,6 +2,11 @@
 url: "https://github.com/wesammustafa/Claude-Code-Everything-You-Need-to-Know"
 displayName: "Claude-Code-Everything-You-Need-to-Know"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "guide"
+  - "hooks"
+  - "mcp-servers"
 summary: "omprehensive guide ที่รวบรวมเอกสารประกอบการใช้งาน Claude Code ไว้ในที่เดียว"
 addedDate: "2026-05-19"
 ---

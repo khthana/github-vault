@@ -2,6 +2,10 @@
 url: "https://github.com/MemPalace/mempalace"
 displayName: "MemPalace"
 category: "Claude :: Knowledge & Memory"
+tags:
+  - "agent-memory"
+  - "local-first"
+  - "vector-search"
 summary: "ระบบ memory สำหรับ AI แบบ open-source"
 addedDate: "2026-05-19"
 ---

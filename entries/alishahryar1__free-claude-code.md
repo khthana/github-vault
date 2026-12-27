@@ -2,6 +2,11 @@
 url: "https://github.com/Alishahryar1/free-claude-code"
 displayName: "Free Claude Code"
 category: "AI-Coding"
+tags:
+  - "claude-code"
+  - "llm-proxies"
+  - "local-llm"
+  - "model-providers"
 summary: "reverse proxy server สำหรับ intercept และ redirect การเรียก Anthropic Messages API ที่ออกมาจาก Claude Code ไปยัง provider ของ LLM อื่นๆ แทน"
 addedDate: "2026-05-19"
 ---

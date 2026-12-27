@@ -2,7 +2,12 @@
 url: "https://github.com/eyaltoledano/claude-task-master"
 displayName: "claude-task-master"
 category: "AI-Coding"
-summary: ""
+tags:
+  - "task-management"
+  - "mcp-servers"
+  - "prd"
+  - "cursor"
+summary: "ระบบจัดการ task สำหรับเขียนโค้ดกับ AI แตก PRD เป็น task ย่อย ใช้ผ่าน MCP ใน Cursor, Claude Code และ editor อื่น"
 addedDate: "2025-11-24"
 ---
 

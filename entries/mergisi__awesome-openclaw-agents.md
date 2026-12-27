@@ -2,6 +2,11 @@
 url: "https://github.com/mergisi/awesome-openclaw-agents"
 displayName: "Awesome OpenClaw Agents"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "openclaw"
+  - "templates"
+  - "ai-agents"
+  - "awesome-list"
 summary: "รวบรวม AI agent template สำเร็จรูปสำหรับ OpenClaw"
 addedDate: "2026-05-19"
 ---

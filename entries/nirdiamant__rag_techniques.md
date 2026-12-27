@@ -2,6 +2,11 @@
 url: "https://github.com/NirDiamant/RAG_Techniques"
 displayName: "RAG_Techniques"
 category: "RAG"
+tags:
+  - "tutorials"
+  - "notebooks"
+  - "agentic-rag"
+  - "evaluation"
 summary: "รวบรวมเทคนิค Retrieval-Augmented Generation (RAG) ขั้นสูงไว้ในที่เดียว"
 addedDate: "2026-04-30"
 ---

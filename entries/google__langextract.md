@@ -2,6 +2,10 @@
 url: "https://github.com/google/langextract"
 displayName: "LangExtract"
 category: "RAG"
+tags:
+  - "information-extraction"
+  - "structured-output"
+  - "gemini"
 summary: "Lib Python ของ Google เพื่อสกัดข้อมูลเชิงโครงสร้างของเอกสาร"
 addedDate: "2026-04-28"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/1jehuang/jcode"
 displayName: "jcode"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "agent-harnesses"
+  - "coding-agents"
+  - "session-management"
+  - "rust"
 summary: "Coding Agent Harness"
 addedDate: "2026-05-19"
 ---

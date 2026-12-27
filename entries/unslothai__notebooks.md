@@ -2,6 +2,11 @@
 url: "https://github.com/unslothai/notebooks"
 displayName: "unslothai/notebooks"
 category: "RAG"
+tags:
+  - "fine-tuning"
+  - "notebooks"
+  - "google-colab"
+  - "reinforcement-learning"
 summary: "fine-tuning บน LLM"
 addedDate: "2026-04-29"
 ---

@@ -2,6 +2,10 @@
 url: "https://github.com/Nutlope/hallmark"
 displayName: "Hallmark"
 category: "Claude"
+tags:
+  - "ui-design"
+  - "agent-skills"
+  - "coding-agents"
 summary: "design skill สำหรับ AI coding assistant"
 addedDate: "2026-05-27"
 ---

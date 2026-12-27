@@ -2,6 +2,11 @@
 url: "https://github.com/The-Pocket/PocketFlow"
 displayName: "PocketFlow"
 category: "RAG"
+tags:
+  - "llm-frameworks"
+  - "ai-agents"
+  - "multi-agent"
+  - "minimalist"
 summary: "100-line minimalist LLM framework"
 addedDate: "2026-04-29"
 ---

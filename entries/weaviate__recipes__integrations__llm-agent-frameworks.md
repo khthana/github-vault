@@ -2,6 +2,12 @@
 url: "https://github.com/weaviate/recipes/tree/main/integrations/llm-agent-frameworks"
 displayName: "Weaviate"
 category: "RAG"
+tags:
+  - "vector-databases"
+  - "notebooks"
+  - "llm-frameworks"
+  - "llamaindex"
+  - "dspy"
 summary: "Weaviate"
 addedDate: "2026-05-08"
 ---

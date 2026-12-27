@@ -2,6 +2,10 @@
 url: "https://github.com/jolehuit/clother"
 displayName: "Clother"
 category: "Claude :: Productivity"
+tags:
+  - "claude-code"
+  - "model-providers"
+  - "cli"
 summary: "CLI  ที่ใช้งาน Claude Code ร่วมกับ LLM provider หลายรายพร้อมกัน"
 addedDate: "2026-05-19"
 ---

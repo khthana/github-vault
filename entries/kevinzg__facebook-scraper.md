@@ -2,6 +2,10 @@
 url: "https://github.com/kevinzg/facebook-scraper"
 displayName: "Facebook Scraper"
 category: "RAG"
+tags:
+  - "web-scraping"
+  - "facebook"
+  - "social-media"
 summary: "ดึงข้อมูลจาก Facebook public pages, groups, และ profiles"
 addedDate: "2026-05-08"
 ---

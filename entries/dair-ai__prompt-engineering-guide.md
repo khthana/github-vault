@@ -2,6 +2,11 @@
 url: "https://github.com/dair-ai/Prompt-Engineering-Guide"
 displayName: "Prompt Engineering Guide"
 category: "Claude :: Research"
+tags:
+  - "prompt-engineering"
+  - "guide"
+  - "context-engineering"
+  - "ai-agents"
 summary: "รวบรวมองค์ความรู้ด้าน prompt engineering สำหรับ LLM"
 addedDate: "2026-05-19"
 ---

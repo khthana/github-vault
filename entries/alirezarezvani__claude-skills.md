@@ -2,6 +2,10 @@
 url: "https://github.com/alirezarezvani/claude-skills"
 displayName: "claude-skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "coding-agents"
+  - "business-skills"
 summary: "รวบรวม skill package สำหรับ AI coding agent จำนวน 235 ชุด"
 addedDate: "2026-05-19"
 ---

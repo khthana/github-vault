@@ -2,6 +2,11 @@
 url: "https://github.com/quemsah/awesome-claude-plugins"
 displayName: "awesome-claude-plugins"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "plugins"
+  - "adoption-metrics"
+  - "awesome-list"
 summary: "รวบรวมและติดตาม adoption metrics ของ plugin สำหรับ Claude Code โดยอัตโนมัติ จากคลัง repository ทั่ว GitHub"
 addedDate: "2026-05-19"
 ---

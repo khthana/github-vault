@@ -2,7 +2,12 @@
 url: "https://github.com/HKUDS/VideoRAG"
 displayName: "VideoRAG"
 category: "RAG"
-summary: ""
+tags:
+  - "video"
+  - "multimodal"
+  - "knowledge-graphs"
+  - "benchmarks"
+summary: "ถามตอบกับวิดีโอความยาวหลายร้อยชั่วโมง โดยทำ index เป็น knowledge graph ร่วมกับข้อมูลภาพและเสียง"
 addedDate: "2026-05-02"
 ---
 

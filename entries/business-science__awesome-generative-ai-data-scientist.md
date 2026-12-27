@@ -2,7 +2,11 @@
 url: "https://github.com/business-science/awesome-generative-ai-data-scientist"
 displayName: "Awesome Generative AI Data Scientist"
 category: "RAG"
-summary: ""
+tags:
+  - "awesome-list"
+  - "data-science"
+  - "generative-ai"
+summary: "รวมแหล่งเรียนรู้และเครื่องมือสำหรับสาย Generative AI Data Scientist ตั้งแต่ library, agent, RAG จนถึงการ deploy บน cloud"
 addedDate: "2026-04-29"
 ---
 

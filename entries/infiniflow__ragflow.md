@@ -2,6 +2,10 @@
 url: "https://github.com/infiniflow/ragflow"
 displayName: "RAGFlow"
 category: "RAG"
+tags:
+  - "rag-engines"
+  - "document-understanding"
+  - "information-extraction"
 summary: "Open Source Engine สำหรับ RAG เน้น Data Extraction และ Document Understanding"
 addedDate: "2026-04-28"
 ---

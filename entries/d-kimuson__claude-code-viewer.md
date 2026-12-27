@@ -2,6 +2,11 @@
 url: "https://github.com/d-kimuson/claude-code-viewer"
 displayName: "Claude Code Viewer"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "session-management"
+  - "web-ui"
+  - "remote-access"
 summary: "web-based client แบบ full-featured สำหรับ Claude Code"
 addedDate: "2026-05-19"
 ---

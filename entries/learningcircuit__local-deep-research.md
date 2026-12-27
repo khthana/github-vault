@@ -2,6 +2,12 @@
 url: "https://github.com/LearningCircuit/local-deep-research"
 displayName: "Local Deep Research"
 category: "Claude :: Research"
+tags:
+  - "deep-research"
+  - "research-assistants"
+  - "local-llm"
+  - "self-hosted"
+  - "privacy"
 summary: "AI-powered research assistant แบบ open-source"
 addedDate: "2026-05-19"
 ---

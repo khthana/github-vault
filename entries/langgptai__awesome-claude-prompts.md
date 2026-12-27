@@ -2,6 +2,10 @@
 url: "https://github.com/langgptai/awesome-claude-prompts"
 displayName: "Awesome Claude Prompts"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "prompts"
+  - "awesome-list"
+  - "prompt-engineering"
 summary: "รวบรวม prompt สำเร็จรูปสำหรับการใช้งานกับ Claude"
 addedDate: "2026-05-19"
 ---

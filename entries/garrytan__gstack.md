@@ -2,6 +2,11 @@
 url: "https://github.com/garrytan/gstack"
 displayName: "gstack"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "slash-commands"
+  - "workflows"
 summary: "Claude Code ให้กลายเป็น virtual engineering team ที่สมบูรณ์"
 addedDate: "2026-05-19"
 ---

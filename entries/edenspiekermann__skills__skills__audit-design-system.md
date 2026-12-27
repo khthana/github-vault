@@ -2,6 +2,10 @@
 url: "https://github.com/edenspiekermann/Skills/tree/main/skills/audit-design-system"
 displayName: "Skill audit-design-system"
 category: "Claude"
+tags:
+  - "figma"
+  - "design-systems"
+  - "agent-skills"
 summary: "skill สำหรับ ตรวจสอบ Figma design"
 addedDate: "2026-05-25"
 ---

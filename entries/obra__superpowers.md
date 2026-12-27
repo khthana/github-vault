@@ -2,6 +2,11 @@
 url: "https://github.com/obra/superpowers"
 displayName: "Superpowers"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "workflows"
+  - "tdd"
+  - "subagents"
 summary: "methodology สำหรับ agentic software development"
 addedDate: "2026-05-19"
 ---

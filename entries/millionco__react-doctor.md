@@ -2,6 +2,11 @@
 url: "https://github.com/millionco/react-doctor"
 displayName: "React Doctor"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "react"
+  - "static-analysis"
+  - "code-quality"
+  - "cli"
 summary: "เครื่องมือ static analysis แบบ command-line ที่ออกแบบมาเพื่อวินิจฉัยและรายงานปัญหาด้านคุณภาพของ codebase ที่พัฒนาด้วย React โดยเฉพาะ"
 addedDate: "2026-05-31"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/TesslateAI/OpenSail"
 displayName: "OpenSail"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "ai-agents"
+  - "self-hosted"
+  - "kubernetes"
+  - "workflow-automation"
 summary: "สร้าง รัน และแชร์ AI-powered workspace agents"
 addedDate: "2026-05-19"
 ---

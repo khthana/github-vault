@@ -2,6 +2,11 @@
 url: "https://github.com/GammaLabTechnologies/harmonist"
 displayName: "Harmonist"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "multi-agent"
+  - "hooks"
+  - "guardrails"
+  - "cursor"
 summary: "multi-agent orchestration framework สำหรับ AI coding assistant"
 addedDate: "2026-05-24"
 ---

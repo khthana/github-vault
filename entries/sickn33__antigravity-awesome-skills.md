@@ -2,6 +2,10 @@
 url: "https://github.com/sickn33/antigravity-awesome-skills"
 displayName: "Antigravity Awesome Skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "antigravity"
+  - "awesome-list"
 summary: "รวบรวม agentic skill ในรูปแบบไฟล์ Markdown มากกว่า 1,239 รายการ"
 addedDate: "2026-05-19"
 ---

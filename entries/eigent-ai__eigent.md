@@ -2,6 +2,11 @@
 url: "https://github.com/eigent-ai/eigent"
 displayName: "Eigent"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "multi-agent"
+  - "desktop-apps"
+  - "workflow-automation"
+  - "mcp-servers"
 summary: "open-source  \"Cowork Desktop”"
 addedDate: "2026-05-19"
 ---

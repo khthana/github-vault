@@ -2,6 +2,12 @@
 url: "https://github.com/Chachamaru127/claude-code-harness"
 displayName: "claude-code-harness"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "agent-harnesses"
+  - "plugins"
+  - "guardrails"
+  - "code-review"
 summary: "plugin สำหรับ Claude Code ที่ออกแบบมาเพื่อแปลง Claude Code จาก AI coding assistant ทั่วไปให้กลายเป็น disciplined development partner ที่ดำเนินการพัฒนาซอฟต์แวร์ตามวงจรอัตโนมัติในรูปแบบ Plan → Work → Review → Release โดยมีกลไก guardrail ทำงานคอยควบคุมทุก tool call ที่ Claude ส่งออกมา"
 addedDate: "2026-05-27"
 ---

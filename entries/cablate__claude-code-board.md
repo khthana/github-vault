@@ -2,6 +2,10 @@
 url: "https://github.com/cablate/Claude-Code-Board"
 displayName: "Claude Code Board"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "session-management"
+  - "web-ui"
 summary: "web-based management interface ที่พัฒนาขึ้นเพื่อใช้งานร่วมกับ Claude Code CLI"
 addedDate: "2026-05-19"
 ---

@@ -2,6 +2,12 @@
 url: "https://github.com/trapoom555/claude-paperloom"
 displayName: "claude-paperloom"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "plugins"
+  - "obsidian"
+  - "knowledge-graphs"
+  - "research-papers"
 summary: "Claude Code Plugin ที่ออกแบบมาเพื่อแก้ปัญหาการจัดการองค์ความรู้จากงานวิจัยจำนวนมาก"
 addedDate: "2026-05-19"
 ---

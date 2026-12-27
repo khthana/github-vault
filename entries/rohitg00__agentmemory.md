@@ -2,6 +2,10 @@
 url: "https://github.com/rohitg00/agentmemory"
 displayName: "agentmemory"
 category: "Claude :: Knowledge & Memory"
+tags:
+  - "agent-memory"
+  - "mcp-servers"
+  - "hooks"
 summary: "Persistent Memory สำหรับ AI Coding Agents"
 addedDate: "2026-05-19"
 ---

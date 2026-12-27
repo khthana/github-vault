@@ -2,6 +2,11 @@
 url: "https://github.com/VoltAgent/awesome-design-md"
 displayName: "awesome-design-md"
 category: "Claude :: Design & UI/UX"
+tags:
+  - "design-systems"
+  - "design-md"
+  - "awesome-list"
+  - "coding-agents"
 summary: "คลังรวบรวมไฟล์ DESIGN.md"
 addedDate: "2026-05-19"
 ---

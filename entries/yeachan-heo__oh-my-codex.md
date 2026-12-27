@@ -2,6 +2,11 @@
 url: "https://github.com/Yeachan-Heo/oh-my-codex"
 displayName: "oh-my-codex"
 category: "AI-Coding"
+tags:
+  - "codex"
+  - "multi-agent"
+  - "workflows"
+  - "tmux"
 summary: "เป็น workflow layer ครอบทับบนเครื่องมือ OpenAI Codex CLI เพื่อเป็น runtime orchestration"
 addedDate: "2026-05-19"
 ---

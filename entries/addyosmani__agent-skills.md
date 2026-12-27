@@ -2,6 +2,11 @@
 url: "https://github.com/addyosmani/agent-skills"
 displayName: "Agent Skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "workflows"
+  - "tdd"
+  - "code-review"
 summary: "repository สาธารณะที่รวบรวม production-grade engineering skills"
 addedDate: "2026-05-19"
 ---

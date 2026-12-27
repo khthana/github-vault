@@ -2,6 +2,10 @@
 url: "https://github.com/agentsmd/agents.md"
 displayName: "AGENTS.md"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "coding-agents"
+  - "agents-md"
+  - "open-standards"
 summary: "“มาตรฐานไฟล์ที่ใช้สั่ง AI coding agent”"
 addedDate: "2026-05-19"
 ---

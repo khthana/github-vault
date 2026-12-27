@@ -2,6 +2,11 @@
 url: "https://github.com/llmsresearch/paperbanana"
 displayName: "PaperBanana"
 category: "Claude"
+tags:
+  - "scientific-figures"
+  - "diagrams"
+  - "multi-agent"
+  - "gemini"
 summary: "สร้าง diagram และ figure ทางวิชาการโดยอัตโนมัติ"
 addedDate: "2026-05-23"
 ---

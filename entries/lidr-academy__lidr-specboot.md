@@ -2,6 +2,11 @@
 url: "https://github.com/LIDR-academy/lidr-specboot"
 displayName: "Specboot"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "spec-driven-development"
+  - "templates"
+  - "coding-agents"
+  - "coding-standards"
 summary: "ให้นักพัฒนาสามารถ \"นำเข้า\" ชุด standards, rules, และ agent configurations เข้าสู่โปรเจกต์ใดก็ได้ทันที โดยไม่ต้องกำหนดค่าใหม่ทุกครั้งตั้งแต่ศูนย์"
 addedDate: "2026-05-21"
 ---

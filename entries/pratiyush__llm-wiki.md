@@ -2,6 +2,11 @@
 url: "https://github.com/Pratiyush/llm-wiki"
 displayName: "llmwiki"
 category: "Claude :: Research"
+tags:
+  - "llm-wiki"
+  - "knowledge-management"
+  - "coding-agents"
+  - "obsidian"
 summary: "แปลง transcript ที่ \"นอนหลับ\" เหล่านั้นให้กลายเป็น static knowledge base ที่ค้นหาได้ มีการเชื่อมโยงระหว่างหน้า และสามารถ deploy ได้ทั้งแบบ local และบน GitHub Pages"
 addedDate: "2026-05-19"
 ---

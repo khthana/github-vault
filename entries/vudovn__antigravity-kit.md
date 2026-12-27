@@ -2,6 +2,12 @@
 url: "https://github.com/vudovn/antigravity-kit"
 displayName: "Antigravity Kit"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "antigravity"
+  - "templates"
+  - "agent-skills"
+  - "slash-commands"
+  - "workflows"
 summary: "ชุด template สำหรับการสร้างระบบ AI Agent"
 addedDate: "2026-05-19"
 ---

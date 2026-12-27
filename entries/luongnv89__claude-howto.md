@@ -2,6 +2,11 @@
 url: "https://github.com/luongnv89/claude-howto"
 displayName: "claude-howto"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "guide"
+  - "templates"
+  - "slash-commands"
 summary: "คู่มือการเรียนรู้เชิงภาพ\" (visual, example-driven guide) สำหรับ Claude Code"
 addedDate: "2026-05-19"
 ---

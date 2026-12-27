@@ -2,6 +2,11 @@
 url: "https://github.com/utarn/review-skill"
 displayName: "review-skill ภาษาไทย"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "code-review"
+  - "issue-tracking"
+  - "thai"
 summary: "skill package สำหรับ AI Coding Agent โดยเฉพาะ ภาษาไทย"
 addedDate: "2026-05-27"
 ---

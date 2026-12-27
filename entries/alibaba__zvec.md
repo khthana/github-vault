@@ -2,6 +2,10 @@
 url: "https://github.com/alibaba/zvec"
 displayName: "Zvec"
 category: "RAG"
+tags:
+  - "vector-databases"
+  - "vector-search"
+  - "embedded-databases"
 summary: "Vector DB ของ Alibaba แบบ In Process"
 addedDate: "2026-04-28"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/deepset-ai/haystack"
 displayName: "Haystack: Open-Source AI Orchestration Framework โดย deepset*"
 category: "RAG"
+tags:
+  - "llm-frameworks"
+  - "ai-agents"
+  - "context-engineering"
+  - "evaluation"
 summary: "open-source AI orchestration framework"
 addedDate: "2026-04-30"
 ---

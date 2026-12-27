@@ -2,6 +2,10 @@
 url: "https://github.com/PromtEngineer/localGPT"
 displayName: "LocalGPT"
 category: "RAG"
+tags:
+  - "local-llm"
+  - "document-chat"
+  - "privacy"
 summary: "RAG ที่ทำงานบน Local ทั้งหมด"
 addedDate: "2026-04-28"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/diet103/claude-code-infrastructure-showcase"
 displayName: "Claude Code Infrastructure Showcase"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "hooks"
+  - "subagents"
 summary: "รวบรวม infrastructure patterns ซึ่งผ่านการทดสอบในสภาพแวดล้อมการพัฒนาจริง"
 addedDate: "2026-05-19"
 ---

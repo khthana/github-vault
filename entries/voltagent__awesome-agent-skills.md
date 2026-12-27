@@ -2,6 +2,10 @@
 url: "https://github.com/VoltAgent/awesome-agent-skills"
 displayName: "awesome-agent-skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "awesome-list"
+  - "coding-agents"
 summary: "รวบรวม Agent Skills จำนวนกว่า 1,100 รายการสำหรับใช้งานร่วมกับ AI coding agent"
 addedDate: "2026-05-19"
 ---

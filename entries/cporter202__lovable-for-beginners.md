@@ -2,6 +2,11 @@
 url: "https://github.com/cporter202/lovable-for-beginners"
 displayName: "lovable-for-beginners"
 category: "Claude :: Productivity"
+tags:
+  - "course"
+  - "lovable"
+  - "vibe-coding"
+  - "low-code"
 summary: "หลักสูตรการเรียนรู้แบบ open-source โดยมีเป้าหมายเพื่อสอนการใช้งานแพลตฟอร์ม Lovable"
 addedDate: "2026-05-19"
 ---

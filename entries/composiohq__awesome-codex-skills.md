@@ -2,6 +2,11 @@
 url: "https://github.com/ComposioHQ/awesome-codex-skills"
 displayName: "awesome-codex-skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "codex"
+  - "awesome-list"
+  - "composio"
 summary: "รวบรวม Codex Skills"
 addedDate: "2026-05-19"
 ---

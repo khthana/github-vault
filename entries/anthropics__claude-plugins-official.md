@@ -2,6 +2,11 @@
 url: "https://github.com/anthropics/claude-plugins-official"
 displayName: "Claude Code Plugins Directory"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "plugins"
+  - "marketplaces"
+  - "anthropic-official"
 summary: "official marketplace หรือ directory กลางสำหรับรวบรวม plugin คุณภาพสูงที่ใช้งานร่วมกับ Claude Code"
 addedDate: "2026-05-23"
 ---

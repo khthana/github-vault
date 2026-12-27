@@ -2,6 +2,10 @@
 url: "https://github.com/itseed/agent-teams"
 displayName: "Dev Team Orchestrator"
 category: "AI-Coding"
+tags:
+  - "claude-code"
+  - "multi-agent"
+  - "tmux"
 summary: "สร้าง multi-agent software development team โดยอาศัย Claude Code ทำงานร่วมกับ tmux เป็นกลไกหลัก"
 addedDate: "2026-06-11"
 ---

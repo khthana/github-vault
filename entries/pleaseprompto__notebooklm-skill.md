@@ -2,6 +2,11 @@
 url: "https://github.com/PleasePrompto/notebooklm-skill"
 displayName: "NotebookLM Claude Code Skill"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "notebooklm"
+  - "browser-automation"
 summary: "สร้าง bridge ระหว่าง Claude Code กับ Google NotebookLM"
 addedDate: "2026-05-19"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/letta-ai/claude-subconscious"
 displayName: "Claude Subconscious"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "plugins"
+  - "agent-memory"
+  - "letta"
 summary: "plugin สำหรับ Claude Code ที่ทำหน้าที่เป็น \"ตัวแทนเบื้องหลัง\" (background agent)"
 addedDate: "2026-05-19"
 ---

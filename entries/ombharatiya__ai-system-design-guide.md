@@ -2,6 +2,11 @@
 url: "https://github.com/ombharatiya/ai-system-design-guide"
 displayName: "AI System Design Guide"
 category: "AI-Coding"
+tags:
+  - "guide"
+  - "system-design"
+  - "interview-prep"
+  - "ai-agents"
 summary: "รวบรวมองค์ความรู้เชิงลึกเกี่ยวกับการออกแบบและสร้าง production AI system อย่างครบวงจร"
 addedDate: "2026-05-28"
 ---

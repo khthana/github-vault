@@ -2,6 +2,11 @@
 url: "https://github.com/automataIA/graphrag-rs"
 displayName: "GraphRAG-rs"
 category: "RAG"
+tags:
+  - "graphrag"
+  - "knowledge-graphs"
+  - "rust"
+  - "webassembly"
 summary: "Graph-based Retrieval-Augmented Generation"
 addedDate: "2026-04-28"
 ---

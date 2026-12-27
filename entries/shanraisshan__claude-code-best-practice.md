@@ -2,6 +2,11 @@
 url: "https://github.com/shanraisshan/claude-code-best-practice"
 displayName: "claude-code-best-practice"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "claude-code"
+  - "guide"
+  - "best-practices"
+  - "subagents"
 summary: "รวบรวมองค์ความรู้เชิงปฏิบัติสำหรับการใช้งาน Claude Code"
 addedDate: "2026-05-19"
 ---

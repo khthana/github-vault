@@ -2,6 +2,11 @@
 url: "https://github.com/SuperClaude-Org/SuperClaude_Framework"
 displayName: "SuperClaude Framework"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "config-frameworks"
+  - "slash-commands"
+  - "mcp-servers"
 summary: "meta-programming configuration framework ที่ออกแบบมาเพื่อแปลงสภาพ Claude Code ซึ่งเป็น command-line tool ของ Anthropic ให้กลายเป็นแพลตฟอร์มพัฒนาซอฟต์แวร์ที่มีโครงสร้างและระเบียบวิธีชัดเจน"
 addedDate: "2026-05-19"
 ---

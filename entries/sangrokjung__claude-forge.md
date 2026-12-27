@@ -2,6 +2,12 @@
 url: "https://github.com/sangrokjung/claude-forge"
 displayName: "claude-forge"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "config-frameworks"
+  - "hooks"
+  - "subagents"
+  - "slash-commands"
 summary: "production-grade configuration framework"
 addedDate: "2026-05-19"
 ---

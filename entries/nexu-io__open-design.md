@@ -2,6 +2,11 @@
 url: "https://github.com/nexu-io/open-design"
 displayName: "Open Design"
 category: "Claude"
+tags:
+  - "ui-design"
+  - "design-systems"
+  - "prototyping"
+  - "agent-skills"
 summary: "ซอฟต์แวร์โอเพนซอร์สที่พัฒนาขึ้นเพื่อเป็นทางเลือกแทน Claude Design"
 addedDate: "2026-05-24"
 ---

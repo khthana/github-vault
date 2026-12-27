@@ -2,6 +2,10 @@
 url: "https://github.com/microsoft/RAG_Hack"
 displayName: "RAG_Hack"
 category: "RAG"
+tags:
+  - "hackathons"
+  - "azure"
+  - "tutorials"
 summary: "ใช้ใน Hackatron ของ MS เน้น Azure"
 addedDate: "2026-04-28"
 ---

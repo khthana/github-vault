@@ -2,6 +2,11 @@
 url: "https://github.com/qdhenry/Claude-Command-Suite"
 displayName: "Claude Command Suite"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "claude-code"
+  - "slash-commands"
+  - "workflows"
+  - "agent-skills"
 summary: "รวบรวม slash commands, AI agents, skills, และ automated workflows ไว้ในที่เดียว"
 addedDate: "2026-05-19"
 ---

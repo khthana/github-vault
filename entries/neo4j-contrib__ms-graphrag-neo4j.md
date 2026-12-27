@@ -2,6 +2,10 @@
 url: "https://github.com/neo4j-contrib/ms-graphrag-neo4j"
 displayName: "MsGraphRAG-Neo4jMsGraphRAG-Neo4j"
 category: "RAG"
+tags:
+  - "graphrag"
+  - "neo4j"
+  - "knowledge-graphs"
 summary: "ส่วนเชื่อมต่อระหว่าง Graph Database Neo4j กับ GraphRAG ของ MS"
 addedDate: "2026-04-28"
 ---

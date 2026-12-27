@@ -2,6 +2,11 @@
 url: "https://github.com/Karanjot786/agent-skills-cli"
 displayName: "Agent Skills CLI"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "package-managers"
+  - "cli"
+  - "marketplaces"
 summary: "command-line interface (CLI) แบบ universal ที่ออกแบบมาเพื่อทำหน้าที่เป็น package manager สำหรับ \"skills\""
 addedDate: "2026-05-19"
 ---

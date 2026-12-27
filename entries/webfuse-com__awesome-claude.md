@@ -2,6 +2,10 @@
 url: "https://github.com/webfuse-com/awesome-claude"
 displayName: "awesome-claude"
 category: "Claude :: Productivity"
+tags:
+  - "awesome-list"
+  - "mcp-servers"
+  - "claude-code"
 summary: "รวบรวมและจัดหมวดหมู่ทรัพยากรทุกประเภทที่เกี่ยวข้องกับ Claude"
 addedDate: "2026-05-19"
 ---

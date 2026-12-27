@@ -2,6 +2,10 @@
 url: "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools"
 displayName: "system-prompts-and-models-of-ai-tools *"
 category: "AI-Coding :: Learning & Resources"
+tags:
+  - "system-prompts"
+  - "prompt-engineering"
+  - "coding-agents"
 summary: "รวบรวม system prompt, การกำหนดค่า internal tool และข้อมูล AI model"
 addedDate: "2026-05-19"
 ---

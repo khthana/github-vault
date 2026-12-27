@@ -2,6 +2,10 @@
 url: "https://github.com/ZeroLu/awesome-gpt-image"
 displayName: "Awesome GPT Image 2"
 category: "Claude"
+tags:
+  - "image-generation"
+  - "prompts"
+  - "awesome-list"
 summary: "คลังรวม Prompt สำหรับ GPT Image 2 ของ OpenAI"
 addedDate: "2026-05-25"
 ---

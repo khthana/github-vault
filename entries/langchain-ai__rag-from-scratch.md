@@ -2,6 +2,10 @@
 url: "https://github.com/langchain-ai/rag-from-scratch"
 displayName: "RAG From Scratch"
 category: "RAG"
+tags:
+  - "tutorials"
+  - "notebooks"
+  - "langchain"
 summary: "ของ Langchain เอง"
 addedDate: "2026-04-30"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/levnikolaevich/claude-code-skills"
 displayName: "Claude Code Skills"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "agile"
+  - "workflows"
 summary: "เป็น plugin collection สำหรับ Claude Code ที่รวบรวม skill จำนวน 116 รายการ ครอบคลุม workflow การพัฒนาซอฟต์แวร์แบบ Agile ตั้งแต่ขั้นตอนการวางแผนเชิงกลยุทธ์ไปจนถึงการ audit codebase และการ deploy ระบบสู่ production"
 addedDate: "2026-05-23"
 ---

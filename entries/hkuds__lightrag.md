@@ -2,6 +2,10 @@
 url: "https://github.com/hkuds/lightrag"
 displayName: "LightRAG: Simple and Fast Retrieval-Augmented Generation"
 category: "RAG"
+tags:
+  - "graphrag"
+  - "knowledge-graphs"
+  - "hybrid-search"
 summary: "ผสานกลไกการค้นหาข้อมูลเข้ากับ knowledge graph"
 addedDate: "2026-04-30"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/yamadashy/repomix"
 displayName: "Repomix"
 category: "AI-Coding :: Tools & Frameworks"
+tags:
+  - "codebase-packing"
+  - "context-engineering"
+  - "cli"
+  - "mcp-servers"
 summary: "รวบรวมซอร์สโค้ดทั้งหมดในโปรเจกต์หรือ repository ให้กลายเป็นไฟล์ข้อความเพียงไฟล์เดียว สำหรับ LLM"
 addedDate: "2026-05-19"
 ---

@@ -2,6 +2,11 @@
 url: "https://github.com/keshavashiya/docify"
 displayName: "Docify"
 category: "RAG"
+tags:
+  - "research-assistants"
+  - "knowledge-management"
+  - "local-llm"
+  - "pdf"
 summary: "Personal Research Assistant"
 addedDate: "2026-04-28"
 ---

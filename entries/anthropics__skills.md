@@ -2,6 +2,10 @@
 url: "https://github.com/anthropics/skills"
 displayName: "Skills ของ Anthropic"
 category: "AI-Coding :: Skills & Plugins"
+tags:
+  - "agent-skills"
+  - "anthropic-official"
+  - "office-documents"
 summary: "ที่เก็บและตัวอย่างอ้างอิงของระบบ Agent Skills สำหรับ Claude"
 addedDate: "2026-05-19"
 ---

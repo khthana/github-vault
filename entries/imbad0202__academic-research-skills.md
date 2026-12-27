@@ -2,6 +2,12 @@
 url: "https://github.com/Imbad0202/academic-research-skills"
 displayName: "Academic Research Skills for Claude Code"
 category: "Claude :: Research"
+tags:
+  - "claude-code"
+  - "agent-skills"
+  - "academic-writing"
+  - "research-papers"
+  - "multi-agent"
 summary: "ชุด skill สำหรับ Claude Code ที่ออกแบบมาเพื่อรองรับกระบวนการวิจัยเชิงวิชาการอย่างครบวงจร"
 addedDate: "2026-05-19"
 ---

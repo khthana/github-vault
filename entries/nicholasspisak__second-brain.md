@@ -2,6 +2,11 @@
 url: "https://github.com/NicholasSpisak/second-brain"
 displayName: "Second Brain"
 category: "Claude :: Knowledge & Memory"
+tags:
+  - "llm-wiki"
+  - "obsidian"
+  - "knowledge-management"
+  - "agent-skills"
 summary: "LLM-Maintained Personal Knowledge Base"
 addedDate: "2026-05-19"
 ---
