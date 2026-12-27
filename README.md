@@ -72,7 +72,7 @@ Sharing only a Category doesn't relate two Entries. Claude Code gets the same li
 
 ## GitHub Facts
 
-Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh.
+Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh, and one whose repository GitHub can't find shows none.
 
 A GitHub Actions workflow refreshes the facts every Monday and publishes the site again. On your machine, the next Sync brings them in. They are kept in `github-facts.json`, which is generated: don't edit it. The refresh never changes your Entries, and Sync never publishes this file.
 
@@ -80,7 +80,7 @@ A GitHub Actions workflow refreshes the facts every Monday and publishes the sit
 - **If GitHub can't be reached** for a repository, it keeps its previous facts and their date. If that happens for more than a quarter of them, the run fails and writes nothing.
 - **If the dates stop moving,** look at that same page. GitHub pauses scheduled workflows in a public repository after a long time without activity, and shows a button there to turn them on again.
 
-To see what a refresh would change without writing anything, run `npm run refresh:dry-run`. Without a token, GitHub allows 60 requests an hour, which is too few for a Vault of more than about 60 Entries. Set `GITHUB_TOKEN` first; a token with no permissions is enough. `npm run refresh` writes the file on your machine, where nothing publishes it, and that copy can get in the way of the next Sync. Undo it with `git restore github-facts.json`.
+To see what a refresh would change without writing anything, run `npm run refresh:dry-run`. Without a token, GitHub allows 60 requests an hour, which is too few for a Vault of more than about 60 Entries. Set `GITHUB_TOKEN` first; a token with no permissions is enough. `npm run refresh`, which writes the file, runs only in the workflow: a copy made on your machine would get in the way of Sync.
 
 ## Use the Vault from Claude Code
 
@@ -124,7 +124,7 @@ Type `/mcp__github-vault__fill_gaps` to go through the Entries that have no Summ
 | `npm run typecheck` | Checks the TypeScript types |
 | `npm run build:site` | Builds the public site into `dist/site` |
 | `npm run refresh:dry-run` | Asks GitHub about every repository and prints what a refresh would change |
-| `npm run refresh` | Refreshes the GitHub Facts. The weekly workflow runs this. |
+| `npm run refresh` | Refreshes the GitHub Facts. It runs only in the weekly workflow. |
 | `npm run import:notion` | Imports Entries from the curator's Notion. This was a one-time step and is already done. |
 
 ## How the data is stored

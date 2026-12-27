@@ -12,6 +12,7 @@ const fullNumber = new Intl.NumberFormat("en");
 
 /** An Entry's GitHub Facts in one line; nothing for a repository that was not checked yet, or that GitHub did not find. */
 export function FactsLine({ entry: { gitHubFacts }, form }: Props) {
+  // Without stars, the repository was not found.
   if (gitHubFacts?.stars === undefined) return null;
   const { stars, language, license, lastPush, checked } = gitHubFacts;
   const full = form === "full";

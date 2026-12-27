@@ -3,8 +3,8 @@ import { openVault } from "../vault/vault";
 import { reportProblems, reportWarning } from "./report";
 
 const vault = openVault(process.cwd());
-const factsProblem = await vault.gitHubFactsProblem();
-if (factsProblem) reportWarning(factsProblem);
+const factsWarning = await vault.gitHubFactsWarning();
+if (factsWarning) reportWarning(factsWarning);
 const problems = await vault.validate();
 if (problems.length > 0) {
   reportProblems(problems);

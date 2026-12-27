@@ -41,7 +41,7 @@ const README_MAX = 20_000;
 const FACTS_FORM =
   "`gitHubFacts` is what GitHub reported about the repository on the date in `checked`: it is refreshed weekly, so say the date when it matters. " +
   "`notFound` means GitHub did not find the repository, or the Entry's folder in it; it may be deleted, moved or private. " +
-  "A `fullName` other than the Entry's means it was renamed. Without `gitHubFacts`, it was not checked yet, which is no sign of a problem.";
+  "`fullName` is the repository's name on that date: if it differs from the `owner/repo` in the Repo Slug by more than letter case, the repository was renamed. Without `gitHubFacts`, it was not checked yet, which is no sign of a problem.";
 
 const TAG_FORM = `Lowercase, with hyphens for spaces, at most ${TAG_MAX} characters each.`;
 

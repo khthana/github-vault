@@ -12,6 +12,7 @@ import {
   type Entry,
   type EntryChanges,
   type EntryWithFacts,
+  type FileWarning,
   type NewEntry,
   type TagUsage,
   type ValidationProblem,
@@ -99,7 +100,7 @@ export class VaultError extends Error {
 export interface VaultOptions {
   /** Where facts about repositories come from. Without it, GitHub is never asked. */
   github?: GitHubSource;
-  /** Today's date as YYYY-MM-DD, used for Added Date. Defaults to the local date. */
+  /** Today's date as YYYY-MM-DD, used for Added Date and for the date GitHub Facts are checked. Defaults to the local date. */
   today?: () => string;
 }
 
@@ -146,14 +147,14 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   /** An unreadable file counts as no facts: it is generated data, and the next refresh replaces it. */
-  async function readFacts(): Promise<{ facts: FactsByRepository; problem?: ValidationProblem }> {
+  async function readFacts(): Promise<{ facts: FactsByRepository; warning?: FileWarning }> {
     const text = await readIfExists(() => readFile(join(dir, FACTS_FILE), "utf8"), undefined);
     if (text === undefined) return { facts: new Map() };
     try {
       return { facts: parseFacts(text) };
     } catch {
       const message = "is unreadable, so no Entry shows GitHub Facts until the next refresh writes it again";
-      return { facts: new Map(), problem: { file: FACTS_FILE, message } };
+      return { facts: new Map(), warning: { file: FACTS_FILE, message } };
     }
   }
 
@@ -166,8 +167,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   /** What is wrong with the GitHub Facts file, if anything. Not a Validation Problem: it stops nothing. */
-  async function gitHubFactsProblem(): Promise<ValidationProblem | undefined> {
-    return (await readFacts()).problem;
+  async function gitHubFactsWarning(): Promise<FileWarning | undefined> {
+    return (await readFacts()).warning;
   }
 
   /** Asks GitHub about every repository in the Vault and records the answers, except in a dry run. */
@@ -564,7 +565,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       const list = problems.map((problem) => `- ${problem.file}: ${problem.message}`).join("\n");
       throw new VaultError("invalid-vault", `The Vault has ${problems.length} problem(s):\n${list}`, { problems });
     }
-    const entries = (await withFacts(await readEntries())).sort((a, b) =>
+    const entries = (await listEntries()).sort((a, b) =>
       a.repoSlug.toLowerCase().localeCompare(b.repoSlug.toLowerCase()),
     );
     const descriptions = Object.fromEntries(entries.map(({ repoSlug, description }) => [repoSlug, description]));
@@ -600,7 +601,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     listEntries,
     getEntry,
     existingEntry,
-    gitHubFactsProblem,
+    gitHubFactsWarning,
     refreshFacts,
     lookUpRepository,
     addEntry,

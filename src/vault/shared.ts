@@ -129,6 +129,12 @@ export interface ValidationProblem {
   message: string;
 }
 
+/** Something wrong in a file that, unlike a Validation Problem, stops nothing. */
+export interface FileWarning {
+  file: string;
+  message: string;
+}
+
 /** An Entry whose Description may still be missing: the public site shows the list before those have loaded. */
 export type ListedEntry = Omit<EntryWithFacts, "description"> & {
   description?: string;

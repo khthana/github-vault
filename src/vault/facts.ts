@@ -10,26 +10,28 @@ import type { Entry, GitHubFacts } from "./shared";
 /** Not one of the data paths, so Sync neither publishes it nor counts it as an Unsynced Change. */
 export const FACTS_FILE = "github-facts.json";
 
-/** One repository in the file. The order of the fields is the order they are written in. */
-const REPOSITORY_FACTS = z.union([
-  /** GitHub answered "not found", which it also does for a private repository. */
-  z.object({ checked: z.string(), missing: z.literal(true) }),
-  z.object({
-    /** YYYY-MM-DD */
-    checked: z.string(),
-    /** `owner/repo` today, which differs from the name in the Entries after a rename. */
-    fullName: z.string(),
-    stars: z.number(),
-    language: z.string().optional(),
-    license: z.string().optional(),
-    topics: z.array(z.string()),
-    /** YYYY-MM-DD */
-    lastPush: z.string().optional(),
-    archived: z.boolean(),
-    /** The folders Entries are about that GitHub did not find. */
-    missingFolders: z.array(z.string()).optional(),
-  }),
-]);
+/** A repository GitHub knows, in the order the fields are written in. */
+const FOUND_REPOSITORY = z.object({
+  /** YYYY-MM-DD */
+  checked: z.string(),
+  /** `owner/repo` today, which differs from the name in the Entries after a rename. */
+  fullName: z.string(),
+  stars: z.number(),
+  language: z.string().optional(),
+  license: z.string().optional(),
+  topics: z.array(z.string()),
+  /** YYYY-MM-DD */
+  lastPush: z.string().optional(),
+  archived: z.boolean(),
+  /** The folders Entries are about that GitHub did not find. */
+  missingFolders: z.array(z.string()).optional(),
+});
+type FoundRepository = z.infer<typeof FOUND_REPOSITORY>;
+
+/** GitHub answered "not found", which it also does for a private repository. */
+const MISSING_REPOSITORY = z.object({ checked: z.string(), missing: z.literal(true) });
+
+const REPOSITORY_FACTS = z.union([MISSING_REPOSITORY, FOUND_REPOSITORY]);
 type RepositoryFacts = z.infer<typeof REPOSITORY_FACTS>;
 
 const FILE = z.object({ repositories: z.record(z.string(), REPOSITORY_FACTS) });
@@ -52,23 +54,32 @@ function inOrder<T>(byRepository: Map<string, T>): [string, T][] {
   return [...byRepository].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-/** After the URL of a renamed repository is corrected, its facts are still there under the old name. */
+/**
+ * What is known about a repository, the best match first. After the URL of a renamed one is corrected, its facts are
+ * still there under the old name.
+ */
+function allFactsOf(facts: FactsByRepository, repository: string): RepositoryFacts[] {
+  const underItsName = facts.get(repository.toLowerCase());
+  const renamed = [...facts.values()].filter((known) => "fullName" in known && sameRepoSlug(known.fullName, repository));
+  return underItsName ? [underItsName, ...renamed] : renamed;
+}
+
 function factsOf(facts: FactsByRepository, repository: string): RepositoryFacts | undefined {
-  return (
-    facts.get(repository.toLowerCase()) ??
-    [...facts.values()].find((known) => "fullName" in known && sameRepoSlug(known.fullName, repository))
-  );
+  return allFactsOf(facts, repository)[0];
 }
 
 /** What the facts say about one Entry; undefined when its repository was not checked yet. */
 export function factsForEntry(facts: FactsByRepository, { repoSlug }: Entry): GitHubFacts | undefined {
   const repository = repositoryOf(repoSlug);
-  const known = factsOf(facts, repository);
+  const all = allFactsOf(facts, repository);
+  const [known] = all;
   if (!known) return undefined;
   if ("missing" in known) return { checked: known.checked, notFound: "repository" };
   // Topics are other people's words, so they stay apart from what is shown as fact (ADR-0003).
-  const { missingFolders = [], topics: _, ...shown } = known;
+  const { missingFolders: _, topics: __, ...shown } = known;
   const folder = repoSlug.slice(repository.length + 1);
+  // The folder may have been checked under the old name only.
+  const missingFolders = all.flatMap((one) => ("missingFolders" in one && one.missingFolders) || []);
   return missingFolders.some((missing) => sameRepoSlug(missing, folder)) ? { ...shown, notFound: "folder" } : shown;
 }
 
@@ -79,7 +90,7 @@ export interface FactsRefresh {
   /** The repositories that could not be checked, and why. They keep their previous facts. */
   failures: { repository: string; problem: string }[];
   /** False when more than a quarter could not be checked: then nothing is written. */
-  enough: boolean;
+  enoughChecked: boolean;
   /** What is new, one line per repository; the check dates are not news. */
   changes: string[];
 }
@@ -107,10 +118,10 @@ export async function askForFacts(
       failures.push({ repository: name, problem: problem.message });
       const kept = factsOf(previous, name);
       if (kept) facts.set(key, kept);
-      if (!enough()) return { result: { repositories: wanted.size, failures, enough: false, changes: [] } };
+      if (!enough()) return { result: { repositories: wanted.size, failures, enoughChecked: false, changes: [] } };
     }
   }
-  return { result: { repositories: wanted.size, failures, enough: true, changes: changesBetween(previous, facts) }, facts };
+  return { result: { repositories: wanted.size, failures, enoughChecked: true, changes: changesBetween(previous, facts) }, facts };
 }
 
 interface WantedRepository {
@@ -140,7 +151,7 @@ async function askAbout(github: GitHubSource, name: string, folders: GitHubFolde
     if (!(await github.fileNames(found.name, folder))) missingFolders.push(folder.path);
   }
   const { stars, language, license, topics, lastPush, archived } = found;
-  return {
+  const facts: FoundRepository = {
     checked,
     fullName: found.name,
     stars,
@@ -151,6 +162,9 @@ async function askAbout(github: GitHubSource, name: string, folders: GitHubFolde
     archived,
     ...(missingFolders.length > 0 ? { missingFolders: missingFolders.sort() } : {}),
   };
+  // Written as it is, an odd answer would make the whole file unreadable.
+  if (!FOUND_REPOSITORY.safeParse(facts).success) throw new Error("GitHub's answer could not be understood.");
+  return facts;
 }
 
 function changesBetween(before: FactsByRepository, after: FactsByRepository): string[] {
@@ -176,7 +190,7 @@ function changeBetween(before: RepositoryFacts | undefined, after: RepositoryFac
   return news.map(([label, value]) => `${label} ${then.get(label)} → ${value}`).join(", ") || undefined;
 }
 
-function inWords(facts: Exclude<RepositoryFacts, { missing: true }>): [label: string, value: string][] {
+function inWords(facts: FoundRepository): [label: string, value: string][] {
   return [
     ["name", facts.fullName],
     ["stars", String(facts.stars)],

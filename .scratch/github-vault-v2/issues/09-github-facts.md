@@ -39,4 +39,5 @@ Spec: stories 45–47, 54–59; "GitHub Facts", "GitHub authentication".
 - The date the facts were checked is on the Entry's own page and not on the cards, where it would be the same on nearly all of them.
 - An Entry whose repository is not found shows no facts for now, like one not checked yet. Ticket 10 says "not found on GitHub".
 - The file also records the topics, for the Tag suggestions in ticket 11. They are left out of what the UI and the MCP tools get, because they are written by strangers (ADR-0003).
-- A dry run has its own command, `npm run refresh:dry-run`. With `npm run refresh -- --dry-run`, PowerShell can lose the `--`, and the run would then write.
+- A dry run has its own command, `npm run refresh:dry-run`. With `npm run refresh -- --dry-run`, PowerShell can lose the `--`, and the run would then try to write.
+- Only the workflow can write the file. The review showed that a copy written on the curator's machine blocks every later Sync, so `npm run refresh` refuses to run anywhere else.

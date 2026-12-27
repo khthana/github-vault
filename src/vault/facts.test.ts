@@ -55,7 +55,7 @@ describe("refreshing GitHub Facts", () => {
       "acme/plain": { stars: 0, lastPush: "2020-01-02", archived: true },
     });
 
-    expect(await refresh(source, "2026-12-27")).toMatchObject({ repositories: 2, failures: [], enough: true });
+    expect(await refresh(source, "2026-12-27")).toMatchObject({ repositories: 2, failures: [], enoughChecked: true });
 
     const react = { checked: "2026-12-27", fullName: "facebook/react", stars: 240000, language: "JavaScript", license: "MIT", lastPush: "2026-12-20", archived: false };
     expect(await facts("facebook/react")).toEqual(react);
@@ -111,7 +111,7 @@ describe("refreshing GitHub Facts", () => {
     const later = fakeGitHub({ ...all, "owner/r1": offline(), "owner/r2": { stars: 2 }, "acme/kit": { stars: 2 } }, { "acme/kit/play@main": offline() });
     const result = await refresh(later.source, "2026-12-27");
 
-    expect(result.enough).toBe(true);
+    expect(result.enoughChecked).toBe(true);
     expect(result.failures).toEqual([
       { repository: "acme/kit", problem: "Could not reach GitHub." },
       { repository: "owner/r1", problem: "Could not reach GitHub." },
@@ -136,11 +136,11 @@ describe("refreshing GitHub Facts", () => {
     await refresh(fakeGitHub(all).source, "2026-12-13");
     const failing = (count: number) => fakeGitHub({ ...all, ...Object.fromEntries(names(count).map((name) => [name, offline()])) }).source;
 
-    expect((await refresh(failing(2), "2026-12-20")).enough).toBe(true);
+    expect((await refresh(failing(2), "2026-12-20")).enoughChecked).toBe(true);
     const before = file();
     expect(before).toContain("2026-12-20");
 
-    expect(await refresh(failing(3), "2026-12-27")).toMatchObject({ enough: false, changes: [] });
+    expect(await refresh(failing(3), "2026-12-27")).toMatchObject({ enoughChecked: false, changes: [] });
     expect(file()).toBe(before);
   });
 
@@ -148,15 +148,15 @@ describe("refreshing GitHub Facts", () => {
     const { refresh } = await vaultOf(...names(12));
     const { source, asked } = fakeGitHub({ "owner/r1": {}, "owner/r10": {}, "owner/r11": limited() });
 
-    const { enough, failures } = await refresh(source, "2026-12-27");
+    const { enoughChecked, failures } = await refresh(source, "2026-12-27");
 
-    expect(enough).toBe(false);
-    expect(asked).toEqual(["owner/r1", "owner/r10", "owner/r11"]);
+    expect(enoughChecked).toBe(false);
+    expect(asked).toHaveLength(3); // the third answer was the refusal
     expect(failures[0]).toEqual({ repository: "owner/r11", problem: "GitHub's request limit is used up." });
 
     // Reached near the end, it is like any other failure.
     const nearTheEnd = fakeGitHub({ ...Object.fromEntries(names(12).map((name) => [name, {}])), "owner/r8": limited() });
-    expect(await refresh(nearTheEnd.source, "2026-12-27")).toMatchObject({ enough: true, failures: [{ repository: "owner/r8" }, { repository: "owner/r9" }] });
+    expect(await refresh(nearTheEnd.source, "2026-12-27")).toMatchObject({ enoughChecked: true, failures: [{ repository: "owner/r8" }, { repository: "owner/r9" }] });
     expect(nearTheEnd.asked).not.toContain("owner/r9");
   });
 
@@ -199,6 +199,21 @@ describe("refreshing GitHub Facts", () => {
     expect(readFileSync(path, "utf8")).toBe(before);
   });
 
+  it("counts an answer it can't make sense of as a failure", async () => {
+    const { refresh, facts, vault } = await vaultOf(...names(4));
+    const answer = { stargazers_count: 7, topics: [], pushed_at: "2026-12-20T00:00:00Z", archived: false };
+    const fetch = async (input: string | URL | Request) => {
+      const name = String(input).replace("https://api.github.com/repos/", "");
+      return new Response(JSON.stringify(name === "owner/r2" ? {} : { ...answer, full_name: name }));
+    };
+
+    const { failures } = await refresh(openGitHub({ fetch: fetch as typeof globalThis.fetch }), "2026-12-27");
+
+    expect(failures).toEqual([{ repository: "owner/r2", problem: expect.stringContaining("GitHub") }]);
+    expect(await vault.gitHubFactsWarning()).toBeUndefined();
+    expect(await facts("owner/r1")).toMatchObject({ stars: 7 });
+  });
+
   it("reads the facts from GitHub's own answer", async () => {
     const { refresh, facts, file } = await vaultOf("acme/tool", "acme/odd");
     const answers: Record<string, unknown> = {
@@ -229,13 +244,26 @@ describe("GitHub Facts", () => {
     expect(await facts("new/name/play")).toMatchObject({ checked: "2026-12-20", stars: 9 });
   });
 
+  it("still say that a folder is missing when the URLs of a renamed repository's Entries are corrected one by one", async () => {
+    const { vault, refresh, facts } = await vaultOf("old/name", "old/name/tree/main/play");
+    const { source } = fakeGitHub({ "old/name": { name: "new/name" }, "new/name": {} });
+    await refresh(source, "2026-12-13");
+    await vault.editEntry("old/name", { url: "https://github.com/new/name" });
+    await refresh(source, "2026-12-20");
+
+    await vault.editEntry("old/name/play", { url: "https://github.com/new/name/tree/main/play" });
+
+    expect(await facts("new/name/play")).toMatchObject({ notFound: "folder" });
+    expect(await facts("new/name")).not.toHaveProperty("notFound");
+  });
+
   it("are absent from an Entry not checked yet", async () => {
     const { vault, refresh } = await vaultOf("facebook/react");
     await refresh(fakeGitHub({ "facebook/react": {} }).source, "2026-12-27");
     await vault.addEntry({ url: "https://github.com/acme/new", category: "Tool", summary: "New" });
 
     expect(await vault.getEntry("acme/new")).not.toHaveProperty("gitHubFacts");
-    expect(await vault.gitHubFactsProblem()).toBeUndefined();
+    expect(await vault.gitHubFactsWarning()).toBeUndefined();
   });
 
   it("are no part of the Entry's file, also after an edit", async () => {
@@ -258,10 +286,10 @@ describe("GitHub Facts", () => {
     expect(await facts("facebook/react")).toBeUndefined();
     expect(await vault.validate()).toEqual([]);
     expect((await vault.buildSnapshot()).listing.entries).toHaveLength(1);
-    expect(await vault.gitHubFactsProblem()).toMatchObject({ file: FILE, message: expect.stringMatching(/unreadable/) });
+    expect(await vault.gitHubFactsWarning()).toMatchObject({ file: FILE, message: expect.stringMatching(/unreadable/) });
 
     await refresh(fakeGitHub({ "facebook/react": { stars: 5 } }).source, "2026-12-27");
     expect(await facts("facebook/react")).toMatchObject({ stars: 5 });
-    expect(await vault.gitHubFactsProblem()).toBeUndefined();
+    expect(await vault.gitHubFactsWarning()).toBeUndefined();
   });
 });
