@@ -30,4 +30,4 @@ Spec: story 64; "Editor and local server".
 - Checked on 2026-12-27 in headless Chrome, with a temporary clone and a stand-in remote:
   - The editor listed its Entries and accepted an add at both addresses, on port 5199, and opened from a link on another site.
   - A page on another port could not add, delete, read, Sync, read files through Vite, or frame the editor. The data files and the remote were unchanged.
-- Not covered: Vite's live-reload connection, which has its own port and its own checks.
+- Vite's live reload has its own port and its own checks. It listened on every network interface; since ticket 04's review it listens on this machine only.

@@ -249,7 +249,7 @@ export function openSync(dir: string) {
           files: conflicted,
           message:
             `Changed both here and on GitHub: ${conflicted.join(", ")}. Your edits are kept in a local commit; ` +
-            "combine the two versions with git (git pull --rebase), then Sync again.",
+            "combine the two versions with git (git pull --rebase --autostash), then Sync again.",
         });
       }
       throw new SyncStop(failure(result.stderr));
