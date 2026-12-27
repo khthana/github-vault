@@ -8,11 +8,24 @@ Spec: stories 72, 73, 76; "CI".
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Tests, type check and data validation run on every push and pull request
-- [ ] A pull request never deploys
-- [ ] A failing test, type error or Validation Problem stops the deploy
+- [x] Tests, type check and data validation run on every push and pull request
+- [x] A pull request never deploys
+- [x] A failing test, type error or Validation Problem stops the deploy
 - [ ] The test suite passes on the CI runner, including the tests that use real git
 - [ ] A Sync that changes only data still goes through the same checks and is published
 - [ ] Every workflow action is on its current major version (looked up at the time, not assumed), with no deprecation warning in the run
+
+## Comments
+
+- **Waiting for a push** (2026-12-27). The three open items can only be confirmed by a real run on GitHub: the suite on the CI runner, a published data-only push, and no deprecation warnings. Tick them and set the status to done after that run.
+- One workflow does both jobs, so the deploy can depend directly on the checks. It replaces the old deploy workflow and keeps its manual start, which ticket 09 needs.
+- Each check is its own named step and runs even if an earlier one failed, so one run reports everything that is wrong.
+- Runs are one at a time per branch. If several pushes to the default branch wait in line, GitHub keeps only the newest; it contains the others.
+- Only the jobs that need Pages access get it. The checks can only read the repository.
+- Versions looked up on 2026-12-27: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5. All run on Node 24. None of their breaking changes affect this workflow.
+- Tried in a Linux container (Node 22) before any push:
+  - The suite first failed with an unhandled `EPIPE`, although every test passed: git could exit before its input was closed. Windows never showed it. Fixed in Sync's git calls, then six runs in a row passed.
+  - An unknown Category, a type error and a wrong sort order each failed their own check and only that one.
+  - The site built with the project's base path.

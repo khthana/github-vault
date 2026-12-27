@@ -1,0 +1,80 @@
+# Checks every push and pull request. On the default branch (including each Sync), it then publishes
+# the read-only Vault to GitHub Pages. A failed check stops there, so the published site stays up.
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+name: Checks and deploy
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time per branch. On the default branch a started run always finishes, so an older
+# commit can never be published over a newer one; elsewhere a new push replaces the run before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - id: install
+        run: npm ci
+      # Each check runs even if an earlier one failed, so one run reports everything that is wrong.
+      - name: Data validation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run validate
+      - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+
+  build:
+    needs: checks
+    # A pull request's ref is never the default branch, so it never gets here.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build the read-only site
+        run: npm run build:site
+        env:
+          # "/<repository>" for a project site, "" for a user site.
+          VAULT_BASE: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
