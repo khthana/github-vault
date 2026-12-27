@@ -57,6 +57,7 @@ A bookmarklet opens the add form with the URL of the GitHub page you are looking
 Then click it on a repository's page, or on a folder inside one. It only fills in the URL: nothing is saved until you press **Add Entry**. If the repository is already in the Vault, the form says so and links to the Entry.
 
 - **The editor must be running** (`npm run dev`). Otherwise the new tab can't open the page.
+- **Check the URL if you are on another branch.** A folder on a branch with a slash in its name, such as `feature/login`, is misread, because GitHub's address doesn't say where the branch name ends.
 - **It belongs to one address.** If you start the editor on another port, drag the button from there again.
 
 ## Related Entries

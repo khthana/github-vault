@@ -18,9 +18,9 @@ const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const REPO = /^[A-Za-z0-9._-]{1,100}$/;
 /** github.com top-level pages that look like `/<owner>/<repo>` but are not repositories. */
 const RESERVED_OWNERS = new Set([
-  "about", "apps", "collections", "enterprise", "enterprises", "explore", "features", "issues",
-  "login", "marketplace", "notifications", "orgs", "pulls", "search", "settings", "sponsors",
-  "topics", "trending", "users",
+  "about", "apps", "codespaces", "collections", "enterprise", "enterprises", "explore", "features", "issues",
+  "login", "marketplace", "notifications", "organizations", "orgs", "pulls", "search", "settings", "sponsors",
+  "stars", "topics", "trending", "users",
 ]);
 
 /**

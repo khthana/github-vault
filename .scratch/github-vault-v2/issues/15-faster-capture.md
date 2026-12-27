@@ -23,7 +23,9 @@ Spec: stories 60–63; "Editor and local server".
 - Tried in headless Chrome on a copy of the real data. The bookmarklet's code was run on real github.com pages: a repository, two folders inside one, and an issues page. Dragging it to the bookmarks bar and clicking it there can't be done in headless Chrome, and pop-up blocking was off, so that part is still to be seen on the curator's own browser.
 - The form also names the Entries for other parts of the same repository, since a folder may have an Entry of its own.
 - The link to an existing Entry closes the form, unless something besides the URL was typed.
-- A link followed in a tab where an add or edit form is already open is ignored, so that typed text isn't lost.
+- A link followed in a tab where an add or edit form is already open is ignored, even if nothing was typed yet, so that typed text is never lost. The bookmarklet isn't affected, since it opens a new tab.
+- The link is taken out of the address once the form is open, so that Back or a page reload doesn't open the form again.
+- A folder on a branch with a slash in its name is misread, as it always was when pasting such a URL. The README says so.
 - If reloading fails, for example because the editor was stopped, what was loaded stays with a message above it. Before, the page and any open form were replaced by an error.
 - If the same field was changed both in the form and elsewhere, the form's version is saved.
 - Reading the Unsynced Changes and Sync now take turns. Otherwise, returning to the window during a Sync could run two git commands at once.

@@ -198,6 +198,7 @@ export function toSort(text: string | null): Sort | undefined {
 /**
  * Hash routes, so every view has a link that works on GitHub Pages without server rewrites:
  * `#/?q=…&category=…&tag=…&tag=…&sort=newest` for the list, `#/entry/<Repo Slug>?…` for an Entry.
+ * The editor's link to its add form is in `entryForm.ts`, so that the public site doesn't have it.
  */
 export function routeHash(route: Route): string {
   const params = new URLSearchParams();

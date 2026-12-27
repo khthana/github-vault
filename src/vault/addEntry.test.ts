@@ -201,6 +201,7 @@ describe("review follow-ups", () => {
   it.each([
     "https://github.com/a/bhttps://github.com/a/b",
     "https://github.com/orgs/anthropics",
+    "https://github.com/stars/anthropics",
     "https://github.com/settings/profile",
     "https://github.com:8443/a/b",
     "https://user:secret@github.com/a/b",

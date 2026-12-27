@@ -1,4 +1,7 @@
-/** What the editor's add and edit forms work out. Browser-safe, and not part of the public site. */
+/**
+ * What the editor's add and edit forms work out, and the link and bookmarklet that open the add form.
+ * Browser-safe, and not part of the public site.
+ */
 import { readGitHubLink, sameRepository, sameRepoSlug } from "./repoSlug";
 import type { Entry, EntryChanges } from "./shared";
 

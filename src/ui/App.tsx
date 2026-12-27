@@ -64,20 +64,20 @@ export function App() {
   }, [reload]);
 
   useEffect(() => {
-    // A form that is open already may hold unsaved work, so a link doesn't replace it.
-    const followLink = () => setPanel((open) => (open.kind === "add" || open.kind === "edit" ? open : (panelFromLink() ?? open)));
+    forgetAddLink();
+    const followLink = () => {
+      const linked = panelFromLink();
+      if (!linked) return;
+      forgetAddLink();
+      // A form that is open already may hold unsaved work, so a link doesn't replace it.
+      setPanel((open) => (open.kind === "add" || open.kind === "edit" ? open : linked));
+    };
     window.addEventListener("hashchange", followLink);
     return () => window.removeEventListener("hashchange", followLink);
   }, []);
 
-  const close = () => {
-    setPanel({ kind: "none" });
-    // The link has done its work; left there, it would open the form again when the page is reloaded.
-    if (panelFromLink()) history.replaceState(history.state, "", "#/");
-  };
-
   const closeAndReload = () => {
-    close();
+    setPanel({ kind: "none" });
     reload();
   };
 
@@ -106,7 +106,7 @@ export function App() {
         panel={panel}
         onEdit={(entry) => setPanel({ kind: "edit", entry })}
         onDone={closeAndReload}
-        onCancel={close}
+        onCancel={() => setPanel({ kind: "none" })}
         onChanged={reload}
         unsyncedChanges={"changes" in unsynced ? unsynced.changes : []}
       />
@@ -114,10 +114,15 @@ export function App() {
   );
 }
 
-/** The add form, if the page was opened by a link to it. */
+/** The add form, if the page's address is a link to it. */
 function panelFromLink(): Panel | undefined {
   const url = urlToAdd(window.location.hash);
   return url === undefined ? undefined : { kind: "add", url };
+}
+
+/** Once the form is open the link has done its work; left in the address, Back or a page reload would open the form again. */
+function forgetAddLink(): void {
+  if (panelFromLink()) history.replaceState(history.state, "", "#/");
 }
 
 /** The Entries just read, but the same objects for those that didn't change: what was worked out for them is kept by object. */

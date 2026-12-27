@@ -281,8 +281,8 @@ export function openSync(dir: string) {
     }
   }
 
-  /** Two git commands at once can fail on git's lock, and half a Sync is not worth reading. */
   let last: Promise<unknown> = Promise.resolve();
+  /** Waits for the work before it: two git commands at once can fail on git's lock, and half a Sync is not worth reading. */
   function inTurn<T>(work: () => Promise<T>): Promise<T> {
     const result = last.then(work);
     last = result.catch(() => {});

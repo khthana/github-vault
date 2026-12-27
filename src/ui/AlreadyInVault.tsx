@@ -6,7 +6,7 @@ interface Props {
   /** The URL as typed so far. */
   url: string;
   entries: Entry[];
-  /** An Entry is being opened from here. */
+  /** An Entry is being opened from here, in this tab. */
   onOpen: () => void;
 }
 
@@ -14,7 +14,12 @@ interface Props {
 export function AlreadyInVault({ url, entries, onOpen }: Props) {
   const { same, sameRepository } = alreadyInVault(url, entries);
   const linkTo = ({ repoSlug, displayName }: Entry) => (
-    <a href={routeHash({ view: "entry", repoSlug, browse: DEFAULT_BROWSE })} onClick={onOpen}>
+    <a
+      href={routeHash({ view: "entry", repoSlug, browse: DEFAULT_BROWSE })}
+      onClick={(e) => {
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) onOpen();
+      }}
+    >
       {displayName}
     </a>
   );
@@ -23,7 +28,7 @@ export function AlreadyInVault({ url, entries, onOpen }: Props) {
       {same && <p className="error">Already in the Vault as {linkTo(same)}.</p>}
       {sameRepository.length > 0 && (
         <p className="hint">
-          The Vault has {same ? "other" : "these"} Entries for this repository:{" "}
+          {same ? "Also from this repository" : "Already in the Vault from this repository"}:{" "}
           {sameRepository.map((entry, i) => (
             <span key={entry.repoSlug}>
               {i > 0 && ", "}

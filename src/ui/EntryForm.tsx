@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { BLANK_FIELDS, changedFields, type EntryFields } from "../vault/entryForm";
-import { SUMMARY_MAX, type Entry, type VaultErrorCode } from "../vault/shared";
+import { sameCategory, SUMMARY_MAX, type Entry, type VaultErrorCode } from "../vault/shared";
 import { tagsInUse } from "../vault/tags";
 import { AlreadyInVault } from "./AlreadyInVault";
 import { api, ApiError } from "./api";
@@ -22,7 +22,7 @@ interface Props {
   categories: string[];
   /** Every Entry of the Vault. */
   entries: Entry[];
-  /** The Entry being edited, as it was when the form opened; absent when adding a new one. */
+  /** The Entry being edited; absent when adding a new one. */
   entry?: Entry;
   /** For a new Entry, the URL to start with. */
   url?: string;
@@ -34,7 +34,8 @@ interface Props {
 /** The add form and the edit form: same fields, prefilled when editing. */
 export function EntryForm({ categories, entries, entry, url: startUrl = "", onSaved, onDeleted, onCancel }: Props) {
   const editing = entry !== undefined;
-  const before: EntryFields = entry ?? { ...BLANK_FIELDS, url: startUrl };
+  // Kept from when the form opened: the Entry may be passed again after a change made elsewhere, which is not the curator's.
+  const [before] = useState<EntryFields>(() => entry ?? { ...BLANK_FIELDS, url: startUrl });
   const [url, setUrl] = useState(before.url);
   const [displayName, setDisplayName] = useState(before.displayName);
   const [category, setCategory] = useState(before.category);
@@ -84,7 +85,8 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", onSa
   const generalError = error !== undefined && (error.code === undefined || !SHOWN_BY_A_FIELD.has(error.code));
   const allTags = useMemo(() => tagsInUse(entries), [entries]);
   // Renamed or removed elsewhere, the chosen Category still has to show as the chosen one.
-  const categoriesOffered = category === "" || categories.includes(category) ? categories : [category, ...categories];
+  const knownCategory = categories.find((name) => sameCategory(name, category));
+  const categoriesOffered = category === "" || knownCategory ? categories : [category, ...categories];
   const summaryLength = [...summary].length;
 
   return (
@@ -120,7 +122,7 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", onSa
         {categories.length === 0 ? (
           <p className="hint">No Categories yet — add one under Categories first.</p>
         ) : (
-          <select value={category} onChange={(e) => setCategory(e.target.value)} required>
+          <select value={knownCategory ?? category} onChange={(e) => setCategory(e.target.value)} required>
             <option value="" disabled>
               Choose a Category
             </option>
