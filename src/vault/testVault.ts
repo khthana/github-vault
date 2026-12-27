@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { GitHubRepository, GitHubSource } from "./github";
+import type { EntryWithFacts } from "./shared";
 import { openVault } from "./vault";
 
 /** Local git settings for test repos, so the machine's own config (e.g. autocrlf, signing) can't interfere. */
@@ -48,6 +49,21 @@ export function writeFile(dir: string, relPath: string, content: string): void {
   const full = join(dir, relPath);
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content);
+}
+
+/** An Entry without a Vault around it; only what a test is about needs to be given. */
+export function entryLike(repoSlug: string, fields: Partial<EntryWithFacts> = {}): EntryWithFacts {
+  return {
+    repoSlug,
+    url: `https://github.com/${repoSlug}`,
+    displayName: repoSlug.split("/")[1] ?? repoSlug,
+    category: "Tool",
+    tags: [],
+    summary: "",
+    addedDate: "2026-01-01",
+    description: "",
+    ...fields,
+  };
 }
 
 /** A repository as GitHub tells about it; only what a test is about needs to be given. */

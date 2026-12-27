@@ -17,8 +17,11 @@ export function focusCard(repoSlug: string): boolean {
   return link != null;
 }
 
-export function focusEditButton(repoSlug: string): void {
-  shown(repoSlug)?.querySelector<HTMLElement>(".edit-entry")?.focus();
+/** Returns whether the Entry is on the page. */
+export function focusEditButton(repoSlug: string): boolean {
+  const button = shown(repoSlug)?.querySelector<HTMLElement>(".edit-entry");
+  button?.focus();
+  return button != null;
 }
 
 /** The Entry whose card comes after this one's, or before it at the end of the list. */

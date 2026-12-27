@@ -72,13 +72,23 @@ Sharing only a Category doesn't relate two Entries. Claude Code gets the same li
 
 ## GitHub Facts
 
-Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh, and one whose repository GitHub can't find shows none.
+Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh.
 
 A GitHub Actions workflow refreshes the facts every Monday and publishes the site again. On your machine, the next Sync brings them in. They are kept in `github-facts.json`, which is generated: don't edit it. The refresh never changes your Entries, and Sync never publishes this file.
 
 - **Refresh now:** on GitHub, open **Actions → Refresh GitHub Facts → Run workflow**.
 - **If GitHub can't be reached** for a repository, it keeps its previous facts and their date. If that happens for more than a quarter of them, the run fails and writes nothing.
 - **If the dates stop moving,** look at that same page. GitHub pauses scheduled workflows in a public repository after a long time without activity, and shows a button there to turn them on again.
+
+### Repositories that need attention
+
+The facts also tell what became of a repository. An Entry is marked when its repository was **archived** or **renamed**, or when it is **not found on GitHub**: the repository itself, or the folder the Entry is about. "Not found" can mean deleted, moved or private, because GitHub answers the same for all of these. If several apply, only the most serious is shown: not found, then renamed, then archived.
+
+Tick **Needs attention** above the list to see just these Entries. It works together with search and the other filters, and has a link, [`#/?attention=yes`](https://khthana.github.io/github-vault/#/?attention=yes).
+
+For a renamed repository, press **Update URL** in the editor. It puts the new name in the Entry's URL and keeps everything else, the folder and Added Date included. If the new name already has an Entry, nothing is changed and the editor links to that Entry, so that you can decide which one to keep. The rest is up to you too: nothing is ever changed or deleted automatically.
+
+### Try a refresh first
 
 To see what a refresh would change without writing anything, run `npm run refresh:dry-run`. Without a token, GitHub allows 60 requests an hour, which is too few for a Vault of more than about 60 Entries. Set `GITHUB_TOKEN` first; a token with no permissions is enough. `npm run refresh`, which writes the file, runs only in the workflow: a copy made on your machine would get in the way of Sync.
 

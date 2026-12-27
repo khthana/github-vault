@@ -12,7 +12,8 @@ import { repoSlugFrom, sameRepoSlug } from "../vault/repoSlug";
 import { plainLines } from "../vault/searchText";
 import { shortenTo } from "../vault/shared";
 import { normalTag, TAG_MAX } from "../vault/tags";
-import { VaultError, type Entry, type RepositoryLookup, type Vault } from "../vault/vault";
+import { upstreamStatus } from "../vault/upstream";
+import { VaultError, type Entry, type EntryWithFacts, type RepositoryLookup, type Vault } from "../vault/vault";
 import { draftPrompt, fillGapsPrompt } from "./prompts";
 
 const INSTRUCTIONS = `GitHub Vault is the user's own catalogue of GitHub repositories worth remembering, each with their own Description. Each Entry describes one repository, or one folder inside it.
@@ -40,8 +41,9 @@ const README_MAX = 20_000;
 
 const FACTS_FORM =
   "`gitHubFacts` is what GitHub reported about the repository on the date in `checked`: it is refreshed weekly, so say the date when it matters. " +
-  "`notFound` means GitHub did not find the repository, or the Entry's folder in it; it may be deleted, moved or private. " +
-  "`fullName` is the repository's name on that date: if it differs from the `owner/repo` in the Repo Slug by more than letter case, the repository was renamed. Without `gitHubFacts`, it was not checked yet, which is no sign of a problem.";
+  "`upstreamStatus` sums it up: `missing` (GitHub did not find the repository, or the Entry's folder in it; it may be deleted, moved or private), " +
+  "`renamed` (to `fullName`), `archived` or `active`. Mention it when you suggest an Entry that is not active. " +
+  "Without `gitHubFacts`, the repository was not checked yet, which is no sign of a problem.";
 
 const TAG_FORM = `Lowercase, with hyphens for spaces, at most ${TAG_MAX} characters each.`;
 
@@ -85,7 +87,7 @@ export function createVaultServer(vault: Vault): McpServer {
           category: entry.category,
           tags: entry.tags,
           summary: entry.summary,
-          ...(entry.gitHubFacts ? { gitHubFacts: entry.gitHubFacts } : {}),
+          ...upstreamFields(entry),
           ...(passage ? { passage: passage.map(({ text }) => text).join("") } : {}),
         }));
         return [JSON.stringify({ matched: found.length, entries })];
@@ -111,7 +113,7 @@ export function createVaultServer(vault: Vault): McpServer {
         const entry = await vault.existingEntry(repoSlugFrom(repoSlug));
         const { description, ...fields } = entry;
         const related = relatedEntries(entry, await vault.listEntries());
-        return [JSON.stringify({ ...fields, ...(related.length > 0 ? { related } : {}) }), description];
+        return [JSON.stringify({ ...fields, ...upstreamFields(entry), ...(related.length > 0 ? { related } : {}) }), description];
       }),
   );
 
@@ -271,6 +273,11 @@ export function createVaultServer(vault: Vault): McpServer {
   );
 
   return server;
+}
+
+/** The GitHub Facts and Upstream Status, for an Entry that has them. */
+function upstreamFields(entry: EntryWithFacts) {
+  return entry.gitHubFacts ? { gitHubFacts: entry.gitHubFacts, upstreamStatus: upstreamStatus(entry) } : {};
 }
 
 /** Every field but the Description, which is long, and which Claude has seen if it changed. */

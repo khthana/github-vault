@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { browseEntries, routeHash, sortInEffect, sortsOffered, toggleTag, toSort, type BrowseState, type Route, type Sort } from "../vault/browse";
 import { sameRepoSlug } from "../vault/repoSlug";
 import { sameCategory, type CategoryUsage, type ListedEntry } from "../vault/shared";
+import { needsAttention } from "../vault/upstream";
 import { DescriptionsStatus } from "./DescriptionsStatus";
 import { EntryCards } from "./EntryCards";
 import { EntryDetail } from "./EntryDetail";
@@ -31,6 +32,8 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
   // Not while one Entry is shown: searching for a list nobody sees would only delay it.
   const listed = route.view === "list";
   const shown = useMemo(() => (listed ? browseEntries(entries, browse) : []), [listed, entries, browse]);
+
+  const attentionCount = useMemo(() => entries.filter(needsAttention).length, [entries]);
 
   const detailHref = ({ repoSlug }: { repoSlug: string }) => routeHash({ view: "entry", repoSlug, browse });
 
@@ -63,7 +66,7 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
 
   return (
     <>
-      <BrowseControls browse={browse} categories={categories} update={update} />
+      <BrowseControls browse={browse} categories={categories} attentionCount={attentionCount} update={update} />
       <DescriptionsStatus
         descriptions={descriptions}
         loadingText={browse.query.trim() === "" ? undefined : "Descriptions are still loading; search doesn't cover them yet."}
@@ -116,10 +119,12 @@ const SORT_LABELS: Record<Sort, string> = { best: "Best match", name: "Name", ne
 interface BrowseControlsProps {
   browse: BrowseState;
   categories: CategoryUsage[];
+  /** How many Entries of the whole Vault need attention. */
+  attentionCount: number;
   update: UpdateBrowse;
 }
 
-function BrowseControls({ browse, categories, update }: BrowseControlsProps) {
+function BrowseControls({ browse, categories, attentionCount, update }: BrowseControlsProps) {
   const form = useRef<HTMLFormElement>(null);
   const { category, tags = [] } = browse;
   const known = category === undefined ? undefined : categories.find((c) => sameCategory(c.name, category));
@@ -154,6 +159,12 @@ function BrowseControls({ browse, categories, update }: BrowseControlsProps) {
           </option>
         ))}
       </select>
+      {(attentionCount > 0 || browse.attention) && (
+        <label className="attention" title="Missing, renamed or archived on GitHub">
+          <input type="checkbox" checked={browse.attention ?? false} onChange={(e) => update({ attention: e.target.checked || undefined })} />
+          Needs attention ({attentionCount})
+        </label>
+      )}
       {tags.length > 0 && (
         <ul className="tags" aria-label="Filtered by Tags">
           {tags.map((tag) => (

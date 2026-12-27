@@ -174,6 +174,17 @@ describe("reading the Vault", () => {
     expect(entries.map((entry: { gitHubFacts?: unknown }) => entry.gitHubFacts)).toEqual([undefined, known]);
   });
 
+  it("includes the Upstream Status, unless the Entry was not checked yet", async () => {
+    const { json, dir } = await connectedWithEntries();
+    const letta = { checked: "2026-12-27", fullName: "letta-ai/letta-server", stars: 9, topics: [], archived: false };
+    writeFile(dir, "github-facts.json", JSON.stringify({ repositories: { "letta-ai/letta": letta, "acme/memory": { checked: "2026-12-27", missing: true } } }));
+
+    expect(await json("get_entry", { repoSlug: "letta-ai/letta" })).toMatchObject({ upstreamStatus: "renamed", gitHubFacts: { fullName: "letta-ai/letta-server" } });
+    expect(await json("get_entry", { repoSlug: "facebook/react" })).not.toHaveProperty("upstreamStatus");
+    const { entries } = await json("search_entries", {});
+    expect(entries.map((entry: { upstreamStatus?: string }) => entry.upstreamStatus)).toEqual(["renamed", "missing", undefined]);
+  });
+
   it("finds an Entry by its GitHub URL, or a Repo Slug with stray spaces or slashes", async () => {
     const { json, vault } = await connectedWithEntries();
     const folder = "https://github.com/acme/kit/tree/main/plugins/play";

@@ -48,6 +48,10 @@ _Avoid_: Similar Entry, recommendation, see also
 What GitHub reported about an Entry's repository at the last refresh, such as its stars and last push, with the date it was checked. Derived, never edited by the curator. An Entry whose repository was not checked yet has none, which is no sign of a problem.
 _Avoid_: Metadata, stats, live data
 
+**Upstream Status**:
+What became of an Entry's repository, worked out from its GitHub Facts: *missing* (GitHub did not find the repository, or the Entry's folder in it), *renamed*, *archived* or otherwise *active*, the first of these that applies. An Entry without GitHub Facts has none. All but *active* need the curator's attention; nothing is changed or deleted automatically.
+_Avoid_: Dead, broken, deleted (GitHub answers the same for a deleted and a private repository)
+
 **Unsynced Change**:
 A local edit to the Vault (add, edit or delete of an Entry or Category) not yet published to GitHub.
 _Avoid_: Draft, pending change, dirty

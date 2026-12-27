@@ -1,11 +1,12 @@
 /**
- * Browsing the Vault: search, filters (Category and Tags), sort, and the URL that links to each view.
+ * Browsing the Vault: search, filters (Category, Tags and what needs attention), sort, and the URL that links to each view.
  * Browser-safe; the editor and the public site both browse through this, so they behave the same.
  */
 import { repositoryNameOf } from "./repoSlug";
 import { fold, passageAround, plainLines, quotable, type PassagePart, type QuotableLine } from "./searchText";
 import { sameCategory, type ListedEntry } from "./shared";
 import { normalTags } from "./tags";
+import { needsAttention } from "./upstream";
 
 /** In the order offered; the first one offered is used when none is chosen. */
 const SORTS = ["best", "name", "newest", "stars", "active"] as const;
@@ -22,6 +23,8 @@ export interface BrowseState {
   category?: string;
   /** Show only Entries that have all of these Tags. */
   tags?: string[];
+  /** Show only Entries whose repository is missing, renamed or archived. */
+  attention?: boolean;
   /** The chosen sort; undefined leaves it to `sortInEffect`. */
   sort?: Sort;
 }
@@ -47,6 +50,7 @@ export function browseEntries<E extends ListedEntry>(entries: E[], browse: Brows
   return entries
     .filter((entry) => category === undefined || sameCategory(entry.category, category))
     .filter((entry) => tags.every((tag) => entry.tags.includes(tag)))
+    .filter((entry) => !browse.attention || needsAttention(entry))
     .flatMap((entry) => matchOf(entry, search) ?? [])
     .sort(order)
     .map(({ entry, inDescription }) =>
@@ -208,7 +212,7 @@ export function toSort(text: string | null): Sort | undefined {
 
 /**
  * Hash routes, so every view has a link that works on GitHub Pages without server rewrites:
- * `#/?q=…&category=…&tag=…&tag=…&sort=newest` for the list, `#/entry/<Repo Slug>?…` for an Entry.
+ * `#/?q=…&category=…&tag=…&tag=…&attention=yes&sort=newest` for the list, `#/entry/<Repo Slug>?…` for an Entry.
  * The editor's link to its add form is in `entryForm.ts`, so that the public site doesn't have it.
  */
 export function routeHash(route: Route): string {
@@ -216,6 +220,7 @@ export function routeHash(route: Route): string {
   if (route.browse.query) params.set("q", route.browse.query);
   if (route.browse.category !== undefined) params.set("category", route.browse.category);
   for (const tag of route.browse.tags ?? []) params.append("tag", tag);
+  if (route.browse.attention) params.set("attention", "yes");
   if (route.browse.sort !== undefined) params.set("sort", route.browse.sort);
   const query = params.toString() ? `?${params}` : "";
   const path = route.view === "entry" ? ENTRY_PREFIX + route.repoSlug.split("/").map(encodeURIComponent).join("/") : "/";
@@ -233,6 +238,7 @@ export function parseRoute(hash: string): Route {
     query: params.get("q") ?? "",
     ...(category === null ? {} : { category }),
     ...(tags.length === 0 ? {} : { tags }),
+    ...(params.get("attention") === "yes" ? { attention: true } : {}),
     ...(sort === undefined ? {} : { sort }),
   };
 

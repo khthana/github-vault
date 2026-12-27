@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { urlToAdd } from "../vault/entryForm";
-import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
+import type { CategoryUsage, Entry, EntryWithFacts, UnsyncedChange } from "../vault/shared";
+import { sameRepoSlug } from "../vault/repoSlug";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
+import { CorrectUrl } from "./CorrectUrl";
 import { focusEditButton, neighbourOf } from "./entryFocus";
 import { EntryForm } from "./EntryForm";
 import { SyncPanel } from "./SyncPanel";
@@ -13,7 +15,7 @@ type LoadState =
   | { state: "loading" }
   | { state: "error"; message: string }
   /** `problem`: why the last reload failed; what was loaded before it stays. */
-  | { state: "ready"; entries: Entry[]; categories: CategoryUsage[]; problem?: string };
+  | { state: "ready"; entries: EntryWithFacts[]; categories: CategoryUsage[]; problem?: string };
 
 /** The panel open above the cards: none, the add form, the edit form for one Entry, Categories, or Sync. */
 type Panel =
@@ -31,8 +33,11 @@ export function App() {
   const [panel, setPanel] = useState<Panel>(() => panelFromLink() ?? { kind: "none" });
   const [unsynced, setUnsynced] = useState<UnsyncedState>({ changes: [] });
   const editHeading = useRef<HTMLHeadingElement>(null);
-  /** The Entry to go back to once the edit form is closed and, after a change, once `load` is no longer the one `before` it. */
-  const returnTo = useRef<{ repoSlug: string; before?: LoadState }>(undefined);
+  /**
+   * The Entry to go back to once the edit form is closed and, after a change, once `load` is no longer the one `before`
+   * it; `orTo` if the change took it out of the list.
+   */
+  const returnTo = useRef<{ repoSlug: string; before?: LoadState; orTo?: string }>(undefined);
 
   const reloads = useRef(0);
 
@@ -88,7 +93,8 @@ export function App() {
   useEffect(() => {
     if (panel.kind === "edit" || !returnTo.current || returnTo.current.before === load) return;
     // Someone who has gone on to something else in the meantime stays there.
-    if (document.activeElement === document.body) focusEditButton(returnTo.current.repoSlug);
+    const { repoSlug, orTo } = returnTo.current;
+    if (document.activeElement === document.body && !focusEditButton(repoSlug) && orTo !== undefined) focusEditButton(orTo);
     returnTo.current = undefined;
   }, [panel, load]);
 
@@ -96,6 +102,13 @@ export function App() {
   const closeAndReload = (next: string | undefined) => {
     returnTo.current = next === undefined ? undefined : { repoSlug: next, before: load };
     setPanel({ kind: "none" });
+    reload();
+  };
+
+  /** After a corrected URL, which leaves any open panel as it is. */
+  const followCorrection = (from: string, { repoSlug }: Entry) => {
+    returnTo.current = { repoSlug, before: load, orTo: neighbourOf(from) };
+    followEntry(from, repoSlug);
     reload();
   };
 
@@ -132,6 +145,7 @@ export function App() {
         onDone={closeAndReload}
         onCancel={cancel}
         onChanged={reload}
+        onCorrected={followCorrection}
         unsyncedChanges={"changes" in unsynced ? unsynced.changes : []}
       />
     </main>
@@ -150,7 +164,7 @@ function forgetAddLink(): void {
 }
 
 /** The Entries just read, but the same objects for those that didn't change: what was worked out for them is kept by object. */
-function keepingUnchanged(entries: Entry[], shown: LoadState): Entry[] {
+function keepingUnchanged(entries: EntryWithFacts[], shown: LoadState): EntryWithFacts[] {
   if (shown.state !== "ready") return entries;
   const before = new Map(shown.entries.map((entry) => [entry.repoSlug, entry]));
   return entries.map((entry) => {
@@ -167,6 +181,7 @@ function VaultView({
   onDone,
   onCancel,
   onChanged,
+  onCorrected,
   unsyncedChanges,
 }: {
   load: LoadState;
@@ -176,6 +191,7 @@ function VaultView({
   onDone: (next: string | undefined) => void;
   onCancel: () => void;
   onChanged: () => void;
+  onCorrected: (from: string, corrected: Entry) => void;
   unsyncedChanges: UnsyncedChange[];
 }) {
   switch (load.state) {
@@ -216,14 +232,23 @@ function VaultView({
             entries={load.entries}
             categories={load.categories}
             actions={(entry) => (
-              <button
-                type="button"
-                className="secondary edit-entry"
-                onClick={() => onEdit(entry)}
-                aria-label={`Edit ${entry.displayName}`}
-              >
-                Edit
-              </button>
+              <>
+                <CorrectUrl
+                  key={entry.repoSlug}
+                  entry={entry}
+                  entries={load.entries}
+                  disabled={panel.kind === "edit" && sameRepoSlug(panel.entry.repoSlug, entry.repoSlug)}
+                  onCorrected={(corrected) => onCorrected(entry.repoSlug, corrected)}
+                />
+                <button
+                  type="button"
+                  className="secondary edit-entry"
+                  onClick={() => onEdit(entry)}
+                  aria-label={`Edit ${entry.displayName}`}
+                >
+                  Edit
+                </button>
+              </>
             )}
           />
         </>

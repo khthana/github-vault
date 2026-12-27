@@ -170,6 +170,24 @@ button.tag {
   text-decoration: underline;
 }
 
+/* In words, with a border and a sign: colour alone would not do. */
+.upstream-mark {
+  align-self: flex-start;
+  margin: 0;
+  border: 1px solid var(--warning);
+  border-radius: 6px;
+  background: var(--warning-bg);
+  color: var(--text);
+  padding: 1px 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.upstream-mark::before {
+  content: "⚠ " / "";
+}
+
 .facts {
   margin: 0;
   color: var(--muted);
@@ -399,7 +417,22 @@ button.danger.confirm {
 .card .card-actions {
   margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
+}
+
+/* Below the buttons it came from. */
+.action-error {
+  order: 1;
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.action-error a {
+  color: inherit;
 }
 
 .card .card-actions button {
@@ -496,8 +529,15 @@ button.unsynced {
   min-width: 0;
 }
 
-.browse-controls input {
+.browse-controls input[type="search"] {
   flex: 1 1 260px;
+}
+
+.browse-controls .attention {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
 }
 
 .browse-controls select {

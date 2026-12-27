@@ -12,20 +12,7 @@ import {
   type Route,
 } from "./browse";
 import { withDescriptions, type Entry, type ListedEntry } from "./shared";
-
-function entry(repoSlug: string, fields: Partial<Entry> = {}): Entry {
-  return {
-    repoSlug,
-    url: `https://github.com/${repoSlug}`,
-    displayName: repoSlug.split("/")[1] ?? repoSlug,
-    category: "Tool",
-    tags: [],
-    summary: "",
-    addedDate: "2026-01-01",
-    description: "",
-    ...fields,
-  };
-}
+import { entryLike as entry } from "./testVault";
 
 const react = entry("facebook/react", { displayName: "React", summary: "UI library", addedDate: "2026-03-01" });
 const llama = entry("run-llama/llama_index", {
@@ -124,6 +111,35 @@ describe("sorting by GitHub Facts", () => {
       expect(routeHash(route)).toBe(`#/?sort=${sort}`);
       expect(parseRoute(routeHash(route))).toEqual(route);
     }
+  });
+});
+
+describe("filtering to what needs attention", () => {
+  const checked = "2026-12-27";
+  const vault = [
+    entry("a/active", { gitHubFacts: { checked, fullName: "A/Active", stars: 1 } }),
+    entry("b/archived", { gitHubFacts: { checked, fullName: "b/archived", archived: true }, tags: ["mcp"] }),
+    entry("c/missing", { gitHubFacts: { checked, notFound: "repository" }, category: "RAG", tags: ["mcp"] }),
+    entry("d/renamed", { gitHubFacts: { checked, fullName: "e/renamed", stars: 5 }, summary: "Agents" }),
+    entry("f/unchecked"),
+  ];
+
+  it("lists exactly the missing, renamed and archived Entries, together with the other filters", () => {
+    expect(slugs(browseEntries(vault, { query: "", attention: true }))).toEqual(["b/archived", "c/missing", "d/renamed"]);
+    expect(slugs(browseEntries(vault, { query: "", attention: true, tags: ["mcp"] }))).toEqual(["b/archived", "c/missing"]);
+    expect(slugs(browseEntries(vault, { query: "", attention: true, tags: ["mcp"], category: "RAG" }))).toEqual(["c/missing"]);
+    expect(slugs(browseEntries(vault, { query: "agents", attention: true }))).toEqual(["d/renamed"]);
+    expect(browseEntries(vault, { query: "" })).toHaveLength(5);
+  });
+
+  it("has a link, alone and with the other filters", () => {
+    const route: Route = { view: "list", browse: { query: "", attention: true } };
+    expect(routeHash(route)).toBe("#/?attention=yes");
+    expect(parseRoute("#/?attention=yes")).toEqual(route);
+
+    const all: Route = { view: "entry", repoSlug: "a/b", browse: { query: "x", category: "RAG", tags: ["mcp"], attention: true, sort: "stars" } };
+    expect(parseRoute(routeHash(all))).toEqual(all);
+    expect(parseRoute("#/?attention=no")).toEqual({ view: "list", browse: DEFAULT_BROWSE });
   });
 });
 

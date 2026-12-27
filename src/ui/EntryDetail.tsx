@@ -4,6 +4,7 @@ import { DescriptionsStatus } from "./DescriptionsStatus";
 import { FactsLine } from "./FactsLine";
 import { Markdown } from "./Markdown";
 import { TagList } from "./TagList";
+import { UpstreamMark } from "./UpstreamMark";
 import type { DescriptionsState } from "./useSnapshot";
 
 interface Props<E extends ListedEntry> {
@@ -38,6 +39,8 @@ export function EntryDetail<E extends ListedEntry>({ entry, descriptions, relate
         {entry.displayName}
       </h2>
       <p className="slug">{entry.repoSlug}</p>
+      <UpstreamMark entry={entry} />
+      {entry.gitHubFacts?.notFound && <p className="hint">It may be deleted, moved or private: GitHub answers the same for all of these.</p>}
       <FactsLine entry={entry} form="full" />
       {entry.summary && <p className="detail-summary">{entry.summary}</p>}
       <TagList tags={entry.tags} tagHref={tagHref} />
