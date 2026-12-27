@@ -8,16 +8,25 @@ Spec: stories 1–9; "MCP server".
 
 **Blocked by:** 04 — README; 05 — Search everything, best match first
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A search tool takes words, Category and a limit, and returns short results: Display Name, Repo Slug, Category, Summary and matching passage, never whole Descriptions
-- [ ] Search results say how many Entries matched in total when the limit cuts the list
-- [ ] A tool returns one Entry in full; an unknown Repo Slug gives a clear tool error
-- [ ] A tool lists Categories with their Entry counts
-- [ ] The same search gives the same Entries in the same order as the editor
-- [ ] Vault errors arrive as tool errors with their code and message
-- [ ] Nothing but protocol messages is written to standard output
-- [ ] It starts from another project's directory on Windows
-- [ ] The README explains how to register it once for all projects, and how to remove it
-- [ ] Tests use a real MCP client connected in memory to a server on a temporary Vault
-- [ ] Tried in a real Claude Code session from another project. Registering it changes the curator's own settings, so ask first
+- [x] A search tool takes words, Category and a limit, and returns short results: Display Name, Repo Slug, Category, Summary and matching passage, never whole Descriptions
+- [x] Search results say how many Entries matched in total when the limit cuts the list
+- [x] A tool returns one Entry in full; an unknown Repo Slug gives a clear tool error
+- [x] A tool lists Categories with their Entry counts
+- [x] The same search gives the same Entries in the same order as the editor
+- [x] Vault errors arrive as tool errors with their code and message
+- [x] Nothing but protocol messages is written to standard output
+- [x] It starts from another project's directory on Windows
+- [x] The README explains how to register it once for all projects, and how to remove it
+- [x] Tests use a real MCP client connected in memory to a server on a temporary Vault
+- [x] Tried in a real Claude Code session from another project. Registering it changes the curator's own settings, so ask first
+
+## Comments
+
+- Built on version 2 of the official SDK, which has separate server and client packages. The client is used by the tests only.
+- Tried in a real Claude Code session in another folder, with a configuration for that one run, so the curator's settings were not changed. Asked for agent memory tools without naming the Vault, Claude searched in English and Thai, read five Entries and answered from them.
+- The commands to register, check and remove it were tried with a temporary settings folder. Registering it on the curator's machine is left to the curator.
+- One test starts the real process in another folder, beyond the in-memory seam. It covers what the in-memory tests can't: where the server finds the Vault, and what it writes to standard output.
+- An unknown Category is an error here, while the editor shows an empty list, so that Claude can correct itself.
+- One unreadable Entry file makes every tool fail and name the file, as in the editor.

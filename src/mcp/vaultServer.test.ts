@@ -1,0 +1,205 @@
+import { spawn } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
+import { describe, expect, it } from "vitest";
+import { browseEntries } from "../vault/browse";
+import { vaultWith, writeFile } from "../vault/testVault";
+import { createVaultServer } from "./vaultServer";
+
+/** A client connected to a server on a temporary Vault, as Claude Code would be. */
+async function connected() {
+  const { dir, vault } = vaultWith({ categories: ["Tool", "RAG"] });
+  const client = new Client({ name: "test", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await createVaultServer(vault).connect(serverSide);
+  await client.connect(clientSide);
+  /** Calls a tool; `texts` are the text parts of its result. */
+  async function call(name: string, args: Record<string, unknown> = {}) {
+    const result = await client.callTool({ name, arguments: args });
+    const texts = result.content.map((part) => (part.type === "text" ? part.text : ""));
+    return { isError: result.isError ?? false, texts };
+  }
+  const json = async (name: string, args?: Record<string, unknown>) => JSON.parse((await call(name, args)).texts[0]!);
+  return { dir, vault, client, call, json };
+}
+
+async function connectedWithEntries() {
+  const vault = await connected();
+  await vault.vault.addEntry({
+    url: "https://github.com/letta-ai/letta",
+    displayName: "Letta",
+    category: "Tool",
+    summary: "Stateful agents",
+    description: `Agents with long-term **memory**.\n\n${"More about it. ".repeat(100)}`,
+  });
+  await vault.vault.addEntry({ url: "https://github.com/acme/memory", category: "RAG", summary: "Memory for RAG", description: "ระบบความจำ" });
+  await vault.vault.addEntry({ url: "https://github.com/facebook/react", displayName: "React", category: "Tool", summary: "UI library" });
+  return vault;
+}
+
+describe("searching the Vault", () => {
+  it("returns short results with the passage that matched, best match first", async () => {
+    const { json } = await connectedWithEntries();
+
+    expect(await json("search_entries", { words: "memory" })).toEqual({
+      matched: 2,
+      entries: [
+        { displayName: "memory", repoSlug: "acme/memory", category: "RAG", summary: "Memory for RAG" },
+        {
+          displayName: "Letta",
+          repoSlug: "letta-ai/letta",
+          category: "Tool",
+          summary: "Stateful agents",
+          passage: "Agents with long-term memory.",
+        },
+      ],
+    });
+  });
+
+  it("says how many Entries matched when the limit cuts the list", async () => {
+    const { json } = await connectedWithEntries();
+
+    const found = await json("search_entries", { words: "memory", limit: 1 });
+
+    expect(found.matched).toBe(2);
+    expect(found.entries).toHaveLength(1);
+  });
+
+  it("narrows to a Category, ignoring letter case, with or without words", async () => {
+    const { json } = await connectedWithEntries();
+    const slugs = async (args: Record<string, unknown>) =>
+      (await json("search_entries", args)).entries.map((entry: { repoSlug: string }) => entry.repoSlug);
+
+    expect(await slugs({ words: "memory", category: "tool" })).toEqual(["letta-ai/letta"]);
+    expect(await slugs({ category: "Tool" })).toEqual(["letta-ai/letta", "facebook/react"]);
+  });
+
+  it("gives the same Entries in the same order as the editor", async () => {
+    const { json, vault } = await connectedWithEntries();
+
+    for (const words of ["memory", "ความจำ", "a", "agents memory", "e"]) {
+      const inEditor = browseEntries(await vault.listEntries(), { query: words }).map(({ entry }) => entry.repoSlug);
+      const found = await json("search_entries", { words });
+      expect(found.entries.map((entry: { repoSlug: string }) => entry.repoSlug)).toEqual(inEditor);
+    }
+  });
+
+  it("reports nothing found as a normal, empty result", async () => {
+    const { json } = await connectedWithEntries();
+
+    expect(await json("search_entries", { words: "cobol" })).toEqual({ matched: 0, entries: [] });
+  });
+
+  it("refuses an unknown Category with the Vault's own code and message", async () => {
+    const { call } = await connectedWithEntries();
+
+    const { isError, texts } = await call("search_entries", { category: "Nope" });
+
+    expect(isError).toBe(true);
+    expect(texts[0]).toMatch(/^unknown-category: .*Nope/);
+  });
+
+  it("refuses a limit out of range", async () => {
+    const { call } = await connectedWithEntries();
+
+    expect((await call("search_entries", { words: "memory", limit: 0 })).isError).toBe(true);
+    expect((await call("search_entries", { words: "memory", limit: 1000 })).isError).toBe(true);
+  });
+});
+
+describe("reading the Vault", () => {
+  it("returns one Entry in full, its Description as written, ignoring letter case", async () => {
+    const { call, vault } = await connectedWithEntries();
+    const entry = (await vault.getEntry("letta-ai/letta"))!;
+
+    const { texts } = await call("get_entry", { repoSlug: "Letta-AI/letta" });
+
+    expect(JSON.parse(texts[0]!)).toEqual({
+      displayName: "Letta",
+      repoSlug: "letta-ai/letta",
+      url: "https://github.com/letta-ai/letta",
+      category: "Tool",
+      summary: "Stateful agents",
+      addedDate: "2026-11-26",
+    });
+    expect(texts[1]).toBe(entry.description);
+  });
+
+  it("refuses an unknown Repo Slug with the Vault's own code and message", async () => {
+    const { call } = await connectedWithEntries();
+
+    expect(await call("get_entry", { repoSlug: "acme/nothing" })).toEqual({
+      isError: true,
+      texts: ["entry-not-found: acme/nothing is not in the Vault"],
+    });
+  });
+
+  it("lists every Category with its Entry count, in the curator's order", async () => {
+    const { json } = await connectedWithEntries();
+
+    expect(await json("list_categories")).toEqual([
+      { name: "Tool", entryCount: 2 },
+      { name: "RAG", entryCount: 1 },
+    ]);
+  });
+
+  it("sees changes made since it started", async () => {
+    const { json, vault } = await connectedWithEntries();
+    await json("search_entries", { words: "cobol" });
+    await vault.addEntry({ url: "https://github.com/acme/cobol", category: "Tool" });
+
+    expect((await json("search_entries", { words: "cobol" })).matched).toBe(1);
+  });
+
+  it("names the data file that can't be read", async () => {
+    const { call, dir } = await connectedWithEntries();
+    writeFile(dir, "entries/acme__broken.md", "no frontmatter");
+
+    const { isError, texts } = await call("search_entries", { words: "memory" });
+
+    expect(isError).toBe(true);
+    expect(texts[0]).toContain("acme__broken.md");
+  });
+});
+
+describe("the server", () => {
+  it("tells Claude when the Vault is worth checking, and offers only reading", async () => {
+    const { client } = await connected();
+    const { tools } = await client.listTools();
+
+    expect(client.getInstructions()).toMatch(/GitHub Vault/);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["get_entry", "list_categories", "search_entries"]);
+    expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
+  });
+
+  it("starts from another project's directory, writes only protocol messages, and ends with its client", async () => {
+    const elsewhere = mkdtempSync(join(tmpdir(), "other-project-"));
+    writeFile(elsewhere, "tsconfig.json", "not even JSON");
+    const child = spawn(process.execPath, [fileURLToPath(new URL("./start.mjs", import.meta.url))], { cwd: elsewhere });
+    let output = "";
+    let errors = "";
+    child.stderr.on("data", (chunk) => (errors += chunk));
+    const answered = new Promise<void>((resolve) =>
+      child.stdout.on("data", (chunk) => {
+        output += chunk;
+        if (output.includes('"id":2')) resolve();
+      }),
+    );
+    const ended = new Promise<number | null>((resolve) => child.on("exit", resolve));
+    const send = (message: object) => child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+
+    send({ id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1.0.0" } } });
+    send({ method: "notifications/initialized" });
+    send({ id: 2, method: "tools/call", params: { name: "list_categories", arguments: {} } });
+    await Promise.race([answered, ended]);
+    child.stdin.end();
+
+    expect(await ended, errors).toBe(0);
+    const messages = output.trim().split("\n").map((line) => JSON.parse(line));
+    expect(messages.map((message) => message.id)).toEqual([1, 2]);
+    expect(messages[1].result.isError ?? false).toBe(false);
+  }, 20_000);
+});

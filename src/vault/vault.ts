@@ -152,7 +152,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return link;
   }
 
-  /** The curated spelling of a Category, matched case-insensitively. */
+  /** The curated spelling of a Category, matched case-insensitively; an unknown one is refused. */
   async function knownCategory(wanted: unknown): Promise<string> {
     const { names, index } = await findCategory(typeof wanted === "string" ? wanted.trim() : "");
     return names[index]!;
@@ -167,6 +167,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return summary;
   }
 
+  /** Like `getEntry`, but an unknown Repo Slug is refused. */
   async function existingEntry(repoSlug: string): Promise<Entry> {
     const entry = await getEntry(repoSlug);
     if (!entry) throw new VaultError("entry-not-found", `${repoSlug} is not in the Vault`);
@@ -395,10 +396,12 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   return {
     listEntries,
     getEntry,
+    existingEntry,
     addEntry,
     editEntry,
     deleteEntry,
     listCategories,
+    knownCategory,
     addCategory,
     renameCategory,
     removeCategory,
