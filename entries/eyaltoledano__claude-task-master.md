@@ -16,7 +16,6 @@ Taskmaster MCP : เป็น MCP Server ที่ใช้ Claude อยู่�
 ไปที่ Cursor Setting -\> Tools & Integration -\> แล้ว ติดตั้งด้วยการ แปะโค้ดจากในเว็บเลย (อย่าลืมใส่ API Key ก็พอ ตรงนี้แหละที่เสียเงิน
 ![](https://static.xx.fbcdn.net/images/emoji.php/v9/t53/1/16/1f605.png)
 )
-<empty-block/>
 - ---
 เตรียมเสร็จละ
 ![](https://static.xx.fbcdn.net/images/emoji.php/v9/t8c/1/16/1f389.png)

@@ -46,7 +46,6 @@ GitNexus อยู่ในจุดตัดของสามกระแส�
 ในมิติของ **Graph RAG** GitNexus ขยายความสามารถของ RAG แบบดั้งเดิมด้วยการแทนที่ flat vector retrieval ด้วย knowledge graph ที่เข้าใจ relationship เชิงโครงสร้าง เช่น call graph, inheritance hierarchy, และ module dependency โดยผู้พัฒนาเปรียบเทียบตัวเองกับ **DeepWiki** โดยอธิบายว่า DeepWiki ช่วย "เข้าใจ" โค้ด แต่ GitNexus ช่วย "วิเคราะห์" โค้ด เพราะ knowledge graph ติดตาม relationship ทุกอย่าง ไม่ใช่แค่คำอธิบาย
 ในมิติของ **MCP** GitNexus เป็นหนึ่งในตัวอย่างของ MCP server ที่มีความซับซ้อนสูง โดยไม่ได้เพียงแค่ wrapping API ทั่วไป แต่สร้าง intelligence layer ที่มีนัยสำคัญ ผ่านการ precompute relational structure ไว้ล่วงหน้า
 ในมิติของ **Agentic coding** GitNexus แก้ปัญหา context window ที่จำกัดของ LLM โดย "ย่อย" ความซับซ้อนของ codebase ขนาดใหญ่ให้เหลือเป็น structured context ที่ agent สามารถใช้ได้ใน call เดียว ทำให้โมเดลขนาดเล็กสามารถทำงานกับ codebase ขนาดใหญ่ได้อย่างน่าเชื่อถือมากขึ้น
-<empty-block/>
 **ลองนึกภาพดูครับ...**<br> ถ้า AI agent ที่คุณใช้เขียนโค้ดสามารถ "มองเห็น" <br>ทุกความสัมพันธ์ในโปรเจกต์ของคุณ ทุก dependency ทุก call chain ทุก <br>execution flow ก่อนที่มันจะแก้โค้ดแม้แต่บรรทัดเดียว
 .
 นั่นคือสิ่งที่ GitNexus ทำครับ — และมันกำลังระเบิดบน GitHub ด้วย 33,500 ดาว
