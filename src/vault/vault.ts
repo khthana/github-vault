@@ -17,6 +17,7 @@ import {
   type VaultSnapshot,
 } from "./shared";
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
+import { entriesWithGaps, gapsOf, GAP_NAMES, GAPS, type EntryWithGaps, type GapFill } from "./gaps";
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
 import { openSync } from "./sync";
 import { normalTags, tagsInUse, tagTooLong } from "./tags";
@@ -205,8 +206,12 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   /** Like `getEntry`, but an unknown Repo Slug is refused. */
   async function existingEntry(repoSlug: string): Promise<Entry> {
     const entry = await getEntry(repoSlug);
-    if (!entry) throw new VaultError("entry-not-found", `${repoSlug} is not in the Vault`);
+    if (!entry) throw notFoundError(repoSlug);
     return entry;
+  }
+
+  function notFoundError(repoSlug: string): VaultError {
+    return new VaultError("entry-not-found", `${repoSlug} is not in the Vault`);
   }
 
   function entryPath(repoSlug: string): string {
@@ -334,6 +339,49 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       await writeFile(entryPath(edited.repoSlug), serializeEntry(edited));
     }
     return edited;
+  }
+
+  /** The Entries with Gaps. */
+  async function listGaps(): Promise<EntryWithGaps[]> {
+    const [entries, categories] = await Promise.all([listEntries(), categoryNames()]);
+    return entriesWithGaps(entries, categories);
+  }
+
+  /**
+   * Fills empty fields of several Entries. Unlike an edit, it can't replace anything: a field that has
+   * something in it is refused. Everything is checked before anything is written.
+   */
+  async function fillGaps(fills: GapFill[]): Promise<Entry[]> {
+    const inVault = await listEntries();
+    const filled: Entry[] = [];
+    for (const fill of fills) {
+      const current = inVault.find((entry) => sameRepoSlug(entry.repoSlug, fill.repoSlug));
+      if (!current) throw notFoundError(fill.repoSlug);
+      if (filled.some((entry) => entry.repoSlug === current.repoSlug)) {
+        throw new VaultError("duplicate-entry", `${current.repoSlug} is given more than once`);
+      }
+      filled.push(withGapsFilled(current, fill));
+    }
+    for (const entry of filled) await writeFile(entryPath(entry.repoSlug), serializeEntry(entry));
+    return filled;
+  }
+
+  function withGapsFilled(current: Entry, { summary, description, tags }: GapFill): Entry {
+    const given = { summary, description, tags };
+    const empty = gapsOf(current);
+    const taken = GAPS.find((gap) => given[gap] !== undefined && !empty.includes(gap));
+    if (taken) throw new VaultError("field-not-empty", `${current.repoSlug} already has ${GAP_NAMES[taken]}`);
+    try {
+      return {
+        ...current,
+        summary: summary === undefined ? current.summary : checkedSummary(summary),
+        description: description ?? current.description,
+        tags: tags === undefined ? current.tags : checkedTags(tags),
+      };
+    } catch (e) {
+      // With several Entries, the message has to say which one it is about.
+      throw e instanceof VaultError ? new VaultError(e.code, `${current.repoSlug}: ${e.message}`) : e;
+    }
   }
 
   async function deleteEntry(repoSlug: string): Promise<void> {
@@ -485,6 +533,8 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     lookUpRepository,
     addEntry,
     editEntry,
+    listGaps,
+    fillGaps,
     deleteEntry,
     listCategories,
     knownCategory,

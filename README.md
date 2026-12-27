@@ -9,7 +9,7 @@ This repository holds both the app and the data:
 - **The public site** is read-only. Anyone can search, filter and read the Entries.
 - **The local editor** is the same UI with editing turned on. It runs on the curator's machine.
 - **Sync** publishes the curator's changes to GitHub, which then rebuilds the site.
-- **The MCP server** lets [Claude Code](https://code.claude.com/docs) search and read the Vault from any project, and draft new Entries.
+- **The MCP server** lets [Claude Code](https://code.claude.com/docs) search and read the Vault from any project, draft new Entries, and fill in old ones.
 
 [CONTEXT.md](CONTEXT.md) defines the project's terms, such as Entry, Category and Repo Slug.
 
@@ -68,8 +68,17 @@ Claude reads the files on your machine, Unsynced Changes included. It can search
 
 In Claude Code, type `/mcp__github-vault__draft_entry` followed by a GitHub URL, of a repository or of a folder in one. Claude reads the README (for a folder, the folder's own README or `SKILL.md` if it has one), drafts every field in the style of your existing Entries, and shows you the draft. It saves only after you approve, as an Unsynced Change. Review it in the editor before you Sync, because Sync publishes every Unsynced Change.
 
-- **Don't auto-allow the tools `add_entry` and `edit_entry`.** Waiting for your approval is an instruction to Claude, not something the server can enforce. Claude Code's own permission prompt is the real safeguard.
+- **Don't auto-allow the tools `add_entry`, `edit_entry` and `fill_empty_fields`.** Waiting for your approval is an instruction to Claude, not something the server can enforce. Claude Code's own permission prompt is the real safeguard.
 - **GitHub allows 60 requests an hour** without a token, and a draft takes two to four. To raise that, set `GITHUB_TOKEN` in the environment you start Claude Code from. A token with no permissions is enough for public repositories.
+
+### Fill the Gaps in old Entries
+
+Type `/mcp__github-vault__fill_gaps` to go through the Entries that have no Summary, Description or Tags. Claude shows a batch of proposals and waits. Approve them all, correct some, or skip some; it saves what you approved and shows the next batch.
+
+- **One kind at a time:** add `summary`, `description` or `tags` after the command.
+- **Nothing you wrote is replaced.** The tool it saves with, `fill_empty_fields`, refuses a field that already has something in it.
+- **Stop whenever you like.** What you approved is saved, as Unsynced Changes. Run the command again later to go on with what is still missing, the Entries you skipped included.
+- **Tags come from your own text,** without asking GitHub. Only a missing Summary or Description is drafted from the README.
 
 ## Commands
 

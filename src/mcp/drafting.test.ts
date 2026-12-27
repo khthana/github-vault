@@ -346,17 +346,17 @@ describe("what Claude may do", () => {
     const names = (readOnly: boolean) =>
       tools.filter((tool) => (tool.annotations?.readOnlyHint ?? false) === readOnly).map((tool) => tool.name).sort();
 
-    expect(names(true)).toEqual(["get_entry", "list_categories", "list_tags", "look_up_repository", "search_entries"]);
-    expect(names(false)).toEqual(["add_entry", "edit_entry"]);
+    expect(names(true)).toEqual(["get_entry", "list_categories", "list_gaps", "list_tags", "look_up_repository", "search_entries"]);
+    expect(names(false)).toEqual(["add_entry", "edit_entry", "fill_empty_fields"]);
   });
 
-  it("offers one command that drafts an Entry and waits for approval before saving", async () => {
+  it("offers a command that drafts an Entry and waits for approval before saving", async () => {
     const { client } = await connected();
     const { prompts } = await client.listPrompts();
     const { messages } = await client.getPrompt({ name: "draft_entry", arguments: { url: "https://github.com/acme/tool" } });
     const text = messages.map(({ content }) => (content.type === "text" ? content.text : "")).join("\n");
 
-    expect(prompts.map((prompt) => prompt.name)).toEqual(["draft_entry"]);
+    expect(prompts.map((prompt) => prompt.name)).toEqual(["draft_entry", "fill_gaps"]);
     expect(text).toContain("https://github.com/acme/tool");
     for (const rule of [/already in the Vault.*stop/is, /language/i, /star/i, /list_tags.*Tags:.*already in use/is, /approv/i, /Unsynced Change/]) expect(text).toMatch(rule);
   });

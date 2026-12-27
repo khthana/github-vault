@@ -36,6 +36,10 @@ _Avoid_: Type, tag, group, subcategory
 A free-form word or phrase on an Entry that says what it is about, such as `agent-memory`; an Entry has any number of them, or none. Unlike a Category, it is not picked from a curated list: it exists for as long as an Entry has it, and it cuts across Categories. `Agent Memory`, `#agent-memory` and `agent-memory` are the same Tag: it is saved in lowercase, with hyphens for spaces and without a leading `#`.
 _Avoid_: Label, keyword, topic (GitHub's own "topics" are not Tags), Category
 
+**Gap**:
+A Summary, Description or Tags that an Entry doesn't have yet. An Entry with Gaps is still valid.
+_Avoid_: Missing field, Validation Problem (which stops a deploy)
+
 **Unsynced Change**:
 A local edit to the Vault (add, edit or delete of an Entry or Category) not yet published to GitHub.
 _Avoid_: Draft, pending change, dirty

@@ -6,13 +6,21 @@ Spec: story 20; "MCP server".
 
 **Blocked by:** 08 — Tags
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A tool lists Entries with gaps, by kind of gap, with a limit and the total remaining
-- [ ] A prompt runs the batches: it shows every proposed change, waits for approval, and saves only what was approved
-- [ ] Tags are proposed from the Entry's own Description first, without calling GitHub, and prefer Tags already in use
-- [ ] Missing Descriptions and Summaries are drafted from the README, as in ticket 07
-- [ ] It only fills gaps and never replaces text the curator wrote
-- [ ] It can be stopped at any point and picked up later
-- [ ] The README documents the command
-- [ ] One batch is tried in a temporary clone
+- [x] A tool lists Entries with gaps, by kind of gap, with a limit and the total remaining
+- [x] A prompt runs the batches: it shows every proposed change, waits for approval, and saves only what was approved
+- [x] Tags are proposed from the Entry's own Description first, without calling GitHub, and prefer Tags already in use
+- [x] Missing Descriptions and Summaries are drafted from the README, as in ticket 07
+- [x] It only fills gaps and never replaces text the curator wrote
+- [x] It can be stopped at any point and picked up later
+- [x] The README documents the command
+- [x] One batch is tried in a temporary clone
+
+## Comments
+
+- The command is `/mcp__github-vault__fill_gaps`, optionally followed by `summary`, `description` or `tags`. The tools are `list_gaps` and `fill_empty_fields`.
+- "Never replaces text the curator wrote" is enforced, not only asked for: `fill_empty_fields` refuses a field that has something in it, and then saves nothing of the batch. ADR-0003 records why this is a tool of its own.
+- Nothing remembers which Entries were skipped. Within a session Claude passes them to `list_gaps`; a later run offers them again.
+- **Gap** is a new term in the glossary.
+- Tried with real Claude Code sessions in temporary clones. One batch of Tags: skipping one Entry and correcting another were followed, 8 Entries were saved, the next batch left out the skipped one, and stopping saved nothing more.

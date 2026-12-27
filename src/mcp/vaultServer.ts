@@ -6,10 +6,13 @@ import { randomUUID } from "node:crypto";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { browseEntries } from "../vault/browse";
-import { repoSlugFrom } from "../vault/repoSlug";
+import { GAPS, type EntryWithGaps } from "../vault/gaps";
+import { repoSlugFrom, sameRepoSlug } from "../vault/repoSlug";
+import { plainLines } from "../vault/searchText";
+import { shortenTo } from "../vault/shared";
 import { normalTag, TAG_MAX } from "../vault/tags";
 import { VaultError, type Entry, type RepositoryLookup, type Vault } from "../vault/vault";
-import { draftPrompt } from "./draftPrompt";
+import { draftPrompt, fillGapsPrompt } from "./prompts";
 
 const INSTRUCTIONS = `GitHub Vault is the user's own catalogue of GitHub repositories worth remembering, each with their own Description. Each Entry describes one repository, or one folder inside it.
 
@@ -25,6 +28,12 @@ Save or change an Entry only after the user has seen the exact text and approved
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 
+/** Tags for more Entries than this at once are hard to judge. */
+const MAX_BATCH = 20;
+
+/** How much of a Description is enough to propose Tags from, in characters. */
+const DESCRIPTION_START = 800;
+
 /** The most of a README that is passed on, in characters. */
 const README_MAX = 20_000;
 
@@ -32,6 +41,8 @@ const TAG_FORM = `Lowercase, with hyphens for spaces, at most ${TAG_MAX} charact
 
 /** A blank Tag is refused: it would filter nothing in a search, and silently vanish when saved. */
 const TAG = z.string().refine((tag) => normalTag(tag) !== "", "A Tag must not be blank");
+
+const NOT_BLANK = z.string().regex(/\S/, "Must not be blank");
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 
@@ -111,6 +122,31 @@ export function createVaultServer(vault: Vault): McpServer {
   );
 
   server.registerTool(
+    "list_gaps",
+    {
+      title: "List Entries with Gaps",
+      description:
+        "Lists Entries that lack a Summary, a Description or Tags, Category by Category. `missing` says what each one lacks. " +
+        `\`descriptionStart\` is the first ${DESCRIPTION_START} characters of its Description; get_entry returns all of it. ` +
+        "`remaining` counts every Entry with a Gap, and those with each kind; the ones given as `skip` are not counted.",
+      inputSchema: z.strictObject({
+        gap: z.enum(GAPS).optional().describe("Only Entries that lack this."),
+        skip: z.array(z.string()).default([]).describe("Entries to leave out, by Repo Slug or GitHub URL."),
+        limit: z.number().int().min(1).max(MAX_BATCH).default(DEFAULT_LIMIT).describe("The most Entries to return."),
+      }),
+      annotations: READ_ONLY,
+    },
+    ({ gap, skip, limit }) =>
+      answer(async () => {
+        const skipped = skip.map(repoSlugFrom);
+        const left = (await vault.listGaps()).filter(({ entry }) => !skipped.some((slug) => sameRepoSlug(slug, entry.repoSlug)));
+        const counts = GAPS.map((kind) => [kind, left.filter(({ missing }) => missing.includes(kind)).length]);
+        const wanted = left.filter(({ missing }) => gap === undefined || missing.includes(gap));
+        return [JSON.stringify({ remaining: { entries: left.length, ...Object.fromEntries(counts) }, entries: wanted.slice(0, limit).map(gapFacts) })];
+      }),
+  );
+
+  server.registerTool(
     "look_up_repository",
     {
       title: "Look up a repository",
@@ -133,15 +169,15 @@ export function createVaultServer(vault: Vault): McpServer {
         "Nothing is published until the user presses Sync in the editor.",
       inputSchema: z.strictObject({
         url: z.string().describe("The GitHub URL of the repository, or of a folder in it."),
-        displayName: z.string().regex(/\S/, "Display Name must not be blank"),
+        displayName: NOT_BLANK,
         category: z.string().describe("One of the names list_categories gives."),
         tags: z.array(TAG).optional().describe(`Preferably ones list_tags gives. ${TAG_FORM}`),
-        summary: z.string().regex(/\S/, "Summary must not be blank").describe("One line of plain text."),
+        summary: NOT_BLANK.describe("One line of plain text."),
         description: z.string().describe("Markdown."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
-    (draft) => answer(async () => [savedText(await vault.addEntry(draft))]),
+    (draft) => answer(async () => [JSON.stringify(savedFields(await vault.addEntry(draft)))]),
   );
 
   server.registerTool(
@@ -164,7 +200,39 @@ export function createVaultServer(vault: Vault): McpServer {
         .refine((given) => Object.values(given).filter((value) => value !== undefined).length > 1, "Give at least one field to change"),
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
-    ({ repoSlug, ...changes }) => answer(async () => [savedText(await vault.editEntry(repoSlugFrom(repoSlug), changes))]),
+    ({ repoSlug, ...changes }) => answer(async () => [JSON.stringify(savedFields(await vault.editEntry(repoSlugFrom(repoSlug), changes)))]),
+  );
+
+  server.registerTool(
+    "fill_empty_fields",
+    {
+      title: "Fill empty fields",
+      description:
+        "Saves a Summary, Description or Tags for Entries that have none, several Entries at once, as Unsynced Changes. " +
+        "It can't replace anything: if a field is not empty, or anything else is wrong, nothing is saved for any of the Entries. " +
+        "Call it only after the user has seen every text in full and approved it.",
+      inputSchema: z.strictObject({
+        entries: z
+          .array(
+            z
+              .strictObject({
+                repoSlug: z.string().describe("The Entry: its Repo Slug or GitHub URL."),
+                summary: NOT_BLANK.optional().describe("One line of plain text."),
+                description: NOT_BLANK.optional().describe("Markdown."),
+                tags: z.array(TAG).min(1).optional().describe(`Preferably ones list_tags gives. ${TAG_FORM}`),
+              })
+              .refine(({ summary, description, tags }) => summary ?? description ?? tags, "Give at least one field to fill"),
+          )
+          .min(1)
+          .max(MAX_BATCH),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ entries }) =>
+      answer(async () => {
+        const saved = await vault.fillGaps(entries.map((fill) => ({ ...fill, repoSlug: repoSlugFrom(fill.repoSlug) })));
+        return [JSON.stringify(saved.map(savedFields))];
+      }),
   );
 
   server.registerPrompt(
@@ -177,12 +245,29 @@ export function createVaultServer(vault: Vault): McpServer {
     ({ url }) => ({ messages: [{ role: "user", content: { type: "text", text: draftPrompt(url) } }] }),
   );
 
+  server.registerPrompt(
+    "fill_gaps",
+    {
+      title: "Fill Gaps",
+      description: "Goes through Entries without a Summary, Description or Tags, a batch at a time, and saves what you approve.",
+      argsSchema: z.object({ gap: z.enum(GAPS).optional().describe("Only this kind: summary, description or tags") }),
+    },
+    ({ gap }) => ({ messages: [{ role: "user", content: { type: "text", text: fillGapsPrompt(gap) } }] }),
+  );
+
   return server;
 }
 
 /** Every field but the Description, which is long, and which Claude has seen if it changed. */
-function savedText({ description: _, ...fields }: Entry): string {
-  return JSON.stringify(fields);
+function savedFields({ description: _, ...fields }: Entry): Omit<Entry, "description"> {
+  return fields;
+}
+
+/** What an Entry lacks, and what it has that a proposal can be based on. */
+function gapFacts({ entry, missing }: EntryWithGaps) {
+  const { displayName, repoSlug, url, category, summary, description } = entry;
+  const start = shortenTo(DESCRIPTION_START, plainLines(description).join("\n"));
+  return { displayName, repoSlug, url, category, missing, summary, ...(start ? { descriptionStart: start } : {}) };
 }
 
 /** The Vault's own facts first; then, apart from them, what other people wrote on GitHub, file names included. */
