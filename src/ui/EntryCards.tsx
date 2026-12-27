@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import type { FoundEntry } from "../vault/browse";
 import type { Entry } from "../vault/shared";
 
 interface Props {
-  entries: Entry[];
+  found: FoundEntry[];
   emptyText: string;
   /** The link that opens an Entry's detail view. */
   detailHref: (entry: Entry) => string;
@@ -11,11 +12,11 @@ interface Props {
 }
 
 /** The card list both the editor and the public site show. */
-export function EntryCards({ entries, emptyText, detailHref, actions }: Props) {
-  if (entries.length === 0) return <p className="status">{emptyText}</p>;
+export function EntryCards({ found, emptyText, detailHref, actions }: Props) {
+  if (found.length === 0) return <p className="status">{emptyText}</p>;
   return (
     <ul className="cards">
-      {entries.map((entry) => (
+      {found.map(({ entry, passage }) => (
         <li className="card" key={entry.repoSlug.toLowerCase()}>
           <span className="category">{entry.category}</span>
           <h2>
@@ -27,6 +28,11 @@ export function EntryCards({ entries, emptyText, detailHref, actions }: Props) {
             {entry.repoSlug}
           </a>
           {entry.summary && <p className="summary">{entry.summary}</p>}
+          {passage && (
+            <p className="passage">
+              {passage.map(({ text, matched }, i) => (matched ? <mark key={i}>{text}</mark> : text))}
+            </p>
+          )}
           {actions && <div className="card-actions">{actions(entry)}</div>}
         </li>
       ))}

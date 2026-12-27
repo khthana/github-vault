@@ -122,6 +122,21 @@ body {
   overflow: hidden;
 }
 
+.passage {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--line);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.passage mark {
+  background: var(--warning-bg);
+  color: inherit;
+  border-radius: 3px;
+}
+
 button {
   font: inherit;
   border: 1px solid var(--accent);
