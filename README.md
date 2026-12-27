@@ -40,6 +40,8 @@ The editor answers only your own machine, and refuses requests from other websit
 
 ## Edit and Sync
 
+Coming back to the editor's window reloads the Vault, so what Claude Code or another program changed in the meantime shows up. A form you have open is left as it is, and saving an edit changes only the fields you changed.
+
 Saving in the editor writes files on your machine and publishes nothing. The button at the top right counts your **Unsynced Changes**. Click it to see them, then press **Sync**.
 
 Sync commits the changed data files, brings in changes made elsewhere, and sends everything to GitHub. Three things to know:
@@ -47,6 +49,15 @@ Sync commits the changed data files, brings in changes made elsewhere, and sends
 - **Other work is left alone, but commits are not held back.** Uncommitted changes to code are never included. Commits you already made on the branch are sent along with your Unsynced Changes.
 - **It never overwrites.** If the same part of an Entry, or of the Category list, changed in two places, Sync stops and names the file. Your version is kept in a local commit. Run `git pull --rebase --autostash`, combine the two versions, finish the rebase, then Sync again. Edits to different parts are combined automatically.
 - **Publishing is not instant.** The site changes once the checks on GitHub have passed.
+
+### Add from a GitHub page
+
+A bookmarklet opens the add form with the URL of the GitHub page you are looking at. To set it up, press **Add Entry** in the editor, open **Add from any GitHub page** at the bottom of the form, and drag the button to your bookmarks bar.
+
+Then click it on a repository's page, or on a folder inside one. It only fills in the URL: nothing is saved until you press **Add Entry**. If the repository is already in the Vault, the form says so and links to the Entry.
+
+- **The editor must be running** (`npm run dev`). Otherwise the new tab can't open the page.
+- **It belongs to one address.** If you start the editor on another port, drag the button from there again.
 
 ## Related Entries
 

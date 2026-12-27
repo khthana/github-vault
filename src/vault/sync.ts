@@ -281,7 +281,15 @@ export function openSync(dir: string) {
     }
   }
 
-  return { unsyncedChanges, sync };
+  /** Two git commands at once can fail on git's lock, and half a Sync is not worth reading. */
+  let last: Promise<unknown> = Promise.resolve();
+  function inTurn<T>(work: () => Promise<T>): Promise<T> {
+    const result = last.then(work);
+    last = result.catch(() => {});
+    return result;
+  }
+
+  return { unsyncedChanges: () => inTurn(unsyncedChanges), sync: () => inTurn(sync) };
 }
 
 function nulSeparated(output: string): string[] {

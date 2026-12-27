@@ -60,6 +60,17 @@ describe("Unsynced Changes", () => {
     expect(await vault.unsyncedChanges()).toHaveLength(5);
   });
 
+  it("wait for a Sync that is running, so that reading them can't get in its way", async () => {
+    const { vault } = await publishedVault();
+    await vault.editEntry("facebook/react", { summary: "A UI library" });
+
+    const syncing = vault.sync();
+    const seen = await vault.unsyncedChanges();
+
+    expect(seen).toEqual([]);
+    expect(await syncing).toMatchObject({ status: "synced", published: 1 });
+  });
+
   it("show a URL correction as the old Repo Slug deleted and the new one added", async () => {
     const { vault } = await publishedVault();
 

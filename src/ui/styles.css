@@ -286,6 +286,28 @@ button:disabled {
   margin: 0;
 }
 
+/* Belongs to the field above it, and takes no room while it has nothing to say. */
+.already-in-vault {
+  margin-top: -8px;
+  overflow-wrap: anywhere;
+}
+
+.already-in-vault:empty {
+  margin-top: -14px;
+}
+
+.already-in-vault p {
+  margin: 0;
+}
+
+.bookmarklet {
+  font-size: 0.85rem;
+}
+
+.bookmarklet summary {
+  cursor: pointer;
+}
+
 .panel .error {
   font-size: 0.82rem;
 }

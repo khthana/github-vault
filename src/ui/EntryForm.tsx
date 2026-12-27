@@ -1,6 +1,10 @@
-import { useState, type FormEvent } from "react";
-import { SUMMARY_MAX, type Entry, type TagUsage, type VaultErrorCode } from "../vault/shared";
+import { useMemo, useState, type FormEvent } from "react";
+import { BLANK_FIELDS, changedFields, type EntryFields } from "../vault/entryForm";
+import { SUMMARY_MAX, type Entry, type VaultErrorCode } from "../vault/shared";
+import { tagsInUse } from "../vault/tags";
+import { AlreadyInVault } from "./AlreadyInVault";
 import { api, ApiError } from "./api";
+import { Bookmarklet } from "./Bookmarklet";
 import { FieldError } from "./FieldError";
 import { Markdown } from "./Markdown";
 import { TagsField, tagsIn, type TagsDraft } from "./TagsField";
@@ -16,24 +20,27 @@ const SHOWN_BY_A_FIELD = new Set<VaultErrorCode>([
 
 interface Props {
   categories: string[];
-  /** Every Tag in the Vault, most used first. */
-  tagsInUse: TagUsage[];
-  /** The Entry being edited; absent when adding a new one. */
+  /** Every Entry of the Vault. */
+  entries: Entry[];
+  /** The Entry being edited, as it was when the form opened; absent when adding a new one. */
   entry?: Entry;
+  /** For a new Entry, the URL to start with. */
+  url?: string;
   onSaved: (saved: Entry) => void;
   onDeleted: () => void;
   onCancel: () => void;
 }
 
 /** The add form and the edit form: same fields, prefilled when editing. */
-export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, onCancel }: Props) {
+export function EntryForm({ categories, entries, entry, url: startUrl = "", onSaved, onDeleted, onCancel }: Props) {
   const editing = entry !== undefined;
-  const [url, setUrl] = useState(entry?.url ?? "");
-  const [displayName, setDisplayName] = useState(entry?.displayName ?? "");
-  const [category, setCategory] = useState(entry?.category ?? "");
-  const [tags, setTags] = useState<TagsDraft>({ tags: entry?.tags ?? [], typed: "" });
-  const [summary, setSummary] = useState(entry?.summary ?? "");
-  const [description, setDescription] = useState(entry?.description ?? "");
+  const before: EntryFields = entry ?? { ...BLANK_FIELDS, url: startUrl };
+  const [url, setUrl] = useState(before.url);
+  const [displayName, setDisplayName] = useState(before.displayName);
+  const [category, setCategory] = useState(before.category);
+  const [tags, setTags] = useState<TagsDraft>({ tags: before.tags, typed: "" });
+  const [summary, setSummary] = useState(before.summary);
+  const [description, setDescription] = useState(before.description);
   const [error, setError] = useState<ApiError | undefined>();
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -50,12 +57,19 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
     }
   }
 
+  const fields: EntryFields = { url, displayName, category, tags: tagsIn(tags), summary, description };
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    const fields = { url, displayName, category, tags: tagsIn(tags), summary, description };
     void callApi(async () => {
-      onSaved(await (editing ? api.editEntry(entry.repoSlug, fields) : api.addEntry(fields)));
+      onSaved(await (editing ? api.editEntry(entry.repoSlug, changedFields(before, fields)) : api.addEntry(fields)));
     });
+  }
+
+  /** The form makes way for the Entry, unless that would lose something typed. */
+  function leaveForEntry() {
+    const { url: _, ...typed } = changedFields(before, fields);
+    if (Object.keys(typed).length === 0) onCancel();
   }
 
   function remove() {
@@ -68,6 +82,9 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
 
   const fieldError = (code: ApiError["code"]) => (error && error.code === code ? error.message : undefined);
   const generalError = error !== undefined && (error.code === undefined || !SHOWN_BY_A_FIELD.has(error.code));
+  const allTags = useMemo(() => tagsInUse(entries), [entries]);
+  // Renamed or removed elsewhere, the chosen Category still has to show as the chosen one.
+  const categoriesOffered = category === "" || categories.includes(category) ? categories : [category, ...categories];
   const summaryLength = [...summary].length;
 
   return (
@@ -81,15 +98,21 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://github.com/owner/repo"
           required
-          autoFocus={!editing}
+          autoFocus={!editing && startUrl === ""}
         />
         {editing && <span className="hint">Change this if the repository was renamed or moved.</span>}
         <FieldError message={fieldError("invalid-url") ?? fieldError("duplicate-entry")} />
       </label>
+      {!editing && <AlreadyInVault url={url} entries={entries} onOpen={leaveForEntry} />}
 
       <label>
         Display Name
-        <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Defaults to the repository name" />
+        <input
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          placeholder="Defaults to the repository name"
+          autoFocus={startUrl !== ""}
+        />
       </label>
 
       <label>
@@ -101,7 +124,7 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
             <option value="" disabled>
               Choose a Category
             </option>
-            {categories.map((name) => (
+            {categoriesOffered.map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
@@ -109,7 +132,7 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
         <FieldError message={fieldError("unknown-category")} />
       </label>
 
-      <TagsField draft={tags} onChange={setTags} inUse={tagsInUse} error={fieldError("tag-too-long")} />
+      <TagsField draft={tags} onChange={setTags} inUse={allTags} error={fieldError("tag-too-long")} />
 
       <label>
         Summary
@@ -164,6 +187,7 @@ export function EntryForm({ categories, tagsInUse, entry, onSaved, onDeleted, on
           )}
         </div>
       )}
+      {!editing && <Bookmarklet />}
     </form>
   );
 }

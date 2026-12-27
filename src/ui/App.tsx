@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { urlToAdd } from "../vault/entryForm";
 import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
-import { tagsInUse } from "../vault/tags";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
 import { EntryForm } from "./EntryForm";
@@ -11,12 +11,13 @@ import { VaultBrowser } from "./VaultBrowser";
 type LoadState =
   | { state: "loading" }
   | { state: "error"; message: string }
-  | { state: "ready"; entries: Entry[]; categories: CategoryUsage[] };
+  /** `problem`: why the last reload failed; what was loaded before it stays. */
+  | { state: "ready"; entries: Entry[]; categories: CategoryUsage[]; problem?: string };
 
 /** The panel open above the cards: none, the add form, the edit form for one Entry, Categories, or Sync. */
 type Panel =
   | { kind: "none" }
-  | { kind: "add" }
+  | { kind: "add"; url: string }
   | { kind: "edit"; entry: Entry }
   | { kind: "categories" }
   | { kind: "sync" };
@@ -26,24 +27,57 @@ type UnsyncedState = { changes: UnsyncedChange[] } | { problem: string };
 
 export function App() {
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
-  const [panel, setPanel] = useState<Panel>({ kind: "none" });
+  const [panel, setPanel] = useState<Panel>(() => panelFromLink() ?? { kind: "none" });
   const [unsynced, setUnsynced] = useState<UnsyncedState>({ changes: [] });
 
+  const reloads = useRef(0);
+
   const reload = useCallback(() => {
+    // Reloads can overlap, and an older answer must not replace a newer one.
+    const reloadNumber = ++reloads.current;
+    const ifNewest = (show: () => void) => {
+      if (reloadNumber === reloads.current) show();
+    };
     Promise.all([api.listEntries(), api.listCategories()])
-      .then(([entries, categories]) => setLoad({ state: "ready", entries, categories }))
-      .catch((e: Error) => setLoad({ state: "error", message: e.message }));
+      .then(([entries, categories]) =>
+        ifNewest(() => setLoad((shown) => ({ state: "ready", entries: keepingUnchanged(entries, shown), categories }))),
+      )
+      .catch((e: Error) =>
+        ifNewest(() =>
+          // An open form is part of what is shown, so what was loaded stays.
+          setLoad((shown) => (shown.state === "ready" ? { ...shown, problem: e.message } : { state: "error", message: e.message })),
+        ),
+      );
     // Browsing and editing still work when git can't be read; only Sync is unavailable.
     api
       .unsyncedChanges()
-      .then((changes) => setUnsynced({ changes }))
-      .catch((e: Error) => setUnsynced({ problem: e.message }));
+      .then((changes) => ifNewest(() => setUnsynced({ changes })))
+      .catch((e: Error) => ifNewest(() => setUnsynced({ problem: e.message })));
   }, []);
 
   useEffect(reload, [reload]);
 
-  const closeAndReload = () => {
+  // Claude Code, or a hand edit, may have changed the Vault while the curator was elsewhere.
+  useEffect(() => {
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, [reload]);
+
+  useEffect(() => {
+    // A form that is open already may hold unsaved work, so a link doesn't replace it.
+    const followLink = () => setPanel((open) => (open.kind === "add" || open.kind === "edit" ? open : (panelFromLink() ?? open)));
+    window.addEventListener("hashchange", followLink);
+    return () => window.removeEventListener("hashchange", followLink);
+  }, []);
+
+  const close = () => {
     setPanel({ kind: "none" });
+    // The link has done its work; left there, it would open the form again when the page is reloaded.
+    if (panelFromLink()) history.replaceState(history.state, "", "#/");
+  };
+
+  const closeAndReload = () => {
+    close();
     reload();
   };
 
@@ -58,21 +92,42 @@ export function App() {
             <button className="secondary" onClick={() => setPanel({ kind: "categories" })}>
               Categories
             </button>
-            <button onClick={() => setPanel({ kind: "add" })}>Add Entry</button>
+            <button onClick={() => setPanel({ kind: "add", url: "" })}>Add Entry</button>
           </span>
         )}
       </header>
+      {load.state === "ready" && load.problem !== undefined && (
+        <p className="error" role="alert">
+          Could not reload the Vault, so this may be out of date: {load.problem}
+        </p>
+      )}
       <VaultView
         load={load}
         panel={panel}
         onEdit={(entry) => setPanel({ kind: "edit", entry })}
         onDone={closeAndReload}
-        onCancel={() => setPanel({ kind: "none" })}
+        onCancel={close}
         onChanged={reload}
         unsyncedChanges={"changes" in unsynced ? unsynced.changes : []}
       />
     </main>
   );
+}
+
+/** The add form, if the page was opened by a link to it. */
+function panelFromLink(): Panel | undefined {
+  const url = urlToAdd(window.location.hash);
+  return url === undefined ? undefined : { kind: "add", url };
+}
+
+/** The Entries just read, but the same objects for those that didn't change: what was worked out for them is kept by object. */
+function keepingUnchanged(entries: Entry[], shown: LoadState): Entry[] {
+  if (shown.state !== "ready") return entries;
+  const before = new Map(shown.entries.map((entry) => [entry.repoSlug, entry]));
+  return entries.map((entry) => {
+    const known = before.get(entry.repoSlug);
+    return known && JSON.stringify(known) === JSON.stringify(entry) ? known : entry;
+  });
 }
 
 function VaultView({
@@ -109,8 +164,9 @@ function VaultView({
               // A fresh form per Entry, so switching Entries resets the fields.
               key={panel.kind === "edit" ? panel.entry.repoSlug.toLowerCase() : "add"}
               categories={load.categories.map((category) => category.name)}
-              tagsInUse={tagsInUse(load.entries)}
+              entries={load.entries}
               entry={panel.kind === "edit" ? panel.entry : undefined}
+              url={panel.kind === "add" ? panel.url : undefined}
               onSaved={(saved) => {
                 if (panel.kind === "edit") followEntry(panel.entry.repoSlug, saved.repoSlug);
                 onDone();
