@@ -56,7 +56,7 @@ Register the MCP server once and it works in every project on your machine. In t
 claude mcp add --scope user github-vault -- node "$PWD/src/mcp/start.mjs"
 ```
 
-This works in PowerShell and in other shells. New Claude Code sessions can then answer questions such as "what have I saved about agent memory?", and check the Vault by themselves when you ask for a recommendation. The editor doesn't need to be running.
+This works in PowerShell, Git Bash, and macOS and Linux shells, but not in the older Command Prompt. New Claude Code sessions can then answer questions such as "what have I saved about agent memory?", and check the Vault by themselves when you ask for a recommendation. The editor doesn't need to be running.
 
 Claude can search, read an Entry and list the Categories. It can't change anything. It reads the files on your machine, Unsynced Changes included.
 

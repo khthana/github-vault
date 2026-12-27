@@ -27,17 +27,17 @@ async function connected() {
 }
 
 async function connectedWithEntries() {
-  const vault = await connected();
-  await vault.vault.addEntry({
+  const connection = await connected();
+  await connection.vault.addEntry({
     url: "https://github.com/letta-ai/letta",
     displayName: "Letta",
     category: "Tool",
     summary: "Stateful agents",
     description: `Agents with long-term **memory**.\n\n${"More about it. ".repeat(100)}`,
   });
-  await vault.vault.addEntry({ url: "https://github.com/acme/memory", category: "RAG", summary: "Memory for RAG", description: "ระบบความจำ" });
-  await vault.vault.addEntry({ url: "https://github.com/facebook/react", displayName: "React", category: "Tool", summary: "UI library" });
-  return vault;
+  await connection.vault.addEntry({ url: "https://github.com/acme/memory", category: "RAG", summary: "Memory for RAG", description: "ระบบความจำ" });
+  await connection.vault.addEntry({ url: "https://github.com/facebook/react", displayName: "React", category: "Tool", summary: "UI library" });
+  return connection;
 }
 
 describe("searching the Vault", () => {
@@ -102,6 +102,15 @@ describe("searching the Vault", () => {
     expect(texts[0]).toMatch(/^unknown-category: .*Nope/);
   });
 
+  it("refuses an argument it doesn't know, instead of ignoring it and listing everything", async () => {
+    const { call } = await connectedWithEntries();
+
+    const { isError, texts } = await call("search_entries", { query: "memory" });
+
+    expect(isError).toBe(true);
+    expect(texts[0]).toContain("query");
+  });
+
   it("refuses a limit out of range", async () => {
     const { call } = await connectedWithEntries();
 
@@ -126,6 +135,19 @@ describe("reading the Vault", () => {
       addedDate: "2026-11-26",
     });
     expect(texts[1]).toBe(entry.description);
+  });
+
+  it("finds an Entry by its GitHub URL, or a Repo Slug with stray spaces or slashes", async () => {
+    const { json, vault } = await connectedWithEntries();
+    const folder = "https://github.com/acme/kit/tree/main/plugins/play";
+    await vault.addEntry({ url: folder, category: "Tool" });
+    const slugFor = async (repoSlug: string) => (await json("get_entry", { repoSlug })).repoSlug;
+
+    expect(await slugFor("https://github.com/letta-ai/letta")).toBe("letta-ai/letta");
+    expect(await slugFor("github.com/Letta-AI/letta/issues")).toBe("letta-ai/letta");
+    expect(await slugFor(" letta-ai/letta/ ")).toBe("letta-ai/letta");
+    expect(await slugFor(folder)).toBe("acme/kit/plugins/play");
+    expect(await slugFor("acme/kit/plugins/play")).toBe("acme/kit/plugins/play");
   });
 
   it("refuses an unknown Repo Slug with the Vault's own code and message", async () => {
@@ -156,12 +178,14 @@ describe("reading the Vault", () => {
 
   it("names the data file that can't be read", async () => {
     const { call, dir } = await connectedWithEntries();
-    writeFile(dir, "entries/acme__broken.md", "no frontmatter");
+    for (const content of ["no frontmatter", "---\nurl: [\n---\n"]) {
+      writeFile(dir, "entries/acme__broken.md", content);
 
-    const { isError, texts } = await call("search_entries", { words: "memory" });
+      const { isError, texts } = await call("search_entries", { words: "memory" });
 
-    expect(isError).toBe(true);
-    expect(texts[0]).toContain("acme__broken.md");
+      expect(isError).toBe(true);
+      expect(texts[0]).toContain("acme__broken.md");
+    }
   });
 });
 
@@ -170,7 +194,8 @@ describe("the server", () => {
     const { client } = await connected();
     const { tools } = await client.listTools();
 
-    expect(client.getInstructions()).toMatch(/GitHub Vault/);
+    const instructions = client.getInstructions();
+    for (const occasion of ["have saved", "recommendation", "mentions a GitHub repository"]) expect(instructions).toContain(occasion);
     expect(tools.map((tool) => tool.name).sort()).toEqual(["get_entry", "list_categories", "search_entries"]);
     expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
   });

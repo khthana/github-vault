@@ -12,11 +12,20 @@ export const CATEGORIES_FILE = "categories.yml";
 const BOM = String.fromCharCode(0xfeff);
 const FRONTMATTER = new RegExp(`^${BOM}?---\\r?\\n([\\s\\S]*?)\\r?\\n---[ \\t]*(?:\\r?\\n|$)([\\s\\S]*)$`);
 
+/** YAML's own errors say what is wrong but not in which file. */
+function readYaml(file: string, text: string): unknown {
+  try {
+    return parse(text);
+  } catch (e) {
+    throw new Error(`${file}: ${(e as Error).message}`);
+  }
+}
+
 /** Reads an Entry file; errors name the file (`entries/<fileName>`) and what is wrong. */
 export function parseEntry(fileName: string, text: string): Entry {
   const match = FRONTMATTER.exec(text);
   if (!match) throw new Error(`${ENTRIES_DIR}/${fileName}: no frontmatter block (--- … ---) at the top`);
-  const frontmatter = (parse(match[1]!) ?? {}) as Record<string, unknown>;
+  const frontmatter = (readYaml(`${ENTRIES_DIR}/${fileName}`, match[1]!) ?? {}) as Record<string, unknown>;
 
   const required = (field: string): string => {
     const value = frontmatter[field];
@@ -56,7 +65,7 @@ export function serializeEntry(entry: Entry): string {
 
 /** Reads the Category list. A hand edit that YAML does not read as a list of strings is refused. */
 export function parseCategories(text: string): string[] {
-  const parsed: unknown = parse(text) ?? [];
+  const parsed = readYaml(CATEGORIES_FILE, text) ?? [];
   if (!Array.isArray(parsed)) {
     throw new Error(`${CATEGORIES_FILE}: must be a list of Category names, one "- " line each`);
   }

@@ -30,3 +30,5 @@ Spec: stories 1–9; "MCP server".
 - One test starts the real process in another folder, beyond the in-memory seam. It covers what the in-memory tests can't: where the server finds the Vault, and what it writes to standard output.
 - An unknown Category is an error here, while the editor shows an empty list, so that Claude can correct itself.
 - One unreadable Entry file makes every tool fail and name the file, as in the editor.
+- Review found three defects, all fixed: an Entry couldn't be read by its GitHub URL; a misspelt argument was ignored, which listed the whole Vault as if the search had worked; and a file with broken YAML was not named (also in the editor).
+- With the real Vault, the longest Entry and the largest search are estimated at 8,000 to 13,000 tokens, under Claude Code's limit of 25,000 for one result.

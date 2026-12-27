@@ -61,6 +61,11 @@ export function readGitHubLink(pasted: string): GitHubLink | undefined {
   return { repoSlug, url };
 }
 
+/** The Repo Slug meant by a Repo Slug or a GitHub link, as someone may type or paste it. */
+export function repoSlugFrom(typed: string): string {
+  return readGitHubLink(typed)?.repoSlug ?? typed.trim().replace(/\/+$/, "");
+}
+
 export function sameRepoSlug(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
 }
