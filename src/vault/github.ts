@@ -9,6 +9,8 @@ export interface GitHubSource {
   repository(name: string): Promise<GitHubRepository | undefined>;
   /** The README GitHub shows for the repository, or for one folder in it. */
   readme(name: string, folder?: GitHubFolder): Promise<GitHubFile | undefined>;
+  /** The names of the files and folders directly in a folder. */
+  fileNames(name: string, folder: GitHubFolder): Promise<string[] | undefined>;
   file(name: string, folder: GitHubFolder, fileName: string): Promise<GitHubFile | undefined>;
 }
 
@@ -59,7 +61,7 @@ export function openGitHub(options: GitHubOptions = {}): GitHubSource {
     }
     if (response.ok) return response;
     if (response.status === 404) return undefined;
-    if (isRateLimit(response)) throw rateLimitError(response, token !== undefined);
+    if (await isRateLimit(response)) throw rateLimitError(response, token !== undefined);
     if (response.status === 401) {
       throw new VaultError("github-unavailable", "GitHub refused the token in GITHUB_TOKEN. Replace it, or remove it to go on without one.");
     }
@@ -68,20 +70,16 @@ export function openGitHub(options: GitHubOptions = {}): GitHubSource {
 
   async function getJson<T>(path: string): Promise<T | undefined> {
     const response = await get(path, "application/vnd.github+json");
-    try {
-      return (await response?.json()) as T | undefined;
-    } catch {
-      throw new VaultError("github-unavailable", "GitHub's answer could not be read. Try again later.");
-    }
+    return response && readBody(() => response.json() as Promise<T>);
   }
 
   async function getFile(path: string): Promise<GitHubFile | undefined> {
     const file = await getJson<{ path: string; content?: string; encoding?: string }>(path);
     if (!file) return undefined;
-    if (file.encoding === "base64") return { path: file.path, text: Buffer.from(file.content ?? "", "base64").toString("utf8") };
+    if (file.encoding === "base64") return { path: file.path, text: decoded(Buffer.from(file.content ?? "", "base64")) };
     // Over 1 MB, GitHub leaves the content out unless asked for the file itself.
     const raw = await get(path, "application/vnd.github.raw+json");
-    return raw && { path: file.path, text: await raw.text() };
+    return raw && { path: file.path, text: decoded(await readBody(() => raw.arrayBuffer())) };
   }
 
   return {
@@ -90,6 +88,11 @@ export function openGitHub(options: GitHubOptions = {}): GitHubSource {
       return found && { name: found.full_name, about: found.description ?? "", topics: found.topics ?? [] };
     },
     readme: (name, folder) => getFile(folder ? `${name}/readme/${encoded(folder.path)}?${onBranch(folder)}` : `${name}/readme`),
+    async fileNames(name, folder) {
+      const found = await getJson<{ name: string }[] | object>(`${name}/contents/${encoded(folder.path)}?${onBranch(folder)}`);
+      // Anything but a list is a link to a folder elsewhere, which GitHub doesn't look into.
+      return found && (Array.isArray(found) ? found.map((file) => file.name) : []);
+    },
     file: (name, folder, fileName) => getFile(`${name}/contents/${encoded(`${folder.path}/${fileName}`)}?${onBranch(folder)}`),
   };
 }
@@ -102,13 +105,40 @@ function onBranch({ branch }: GitHubFolder): string {
   return new URLSearchParams({ ref: branch }).toString();
 }
 
-function isRateLimit({ status, headers }: Response): boolean {
-  return status === 429 || (status === 403 && (headers.get("x-ratelimit-remaining") === "0" || headers.has("retry-after")));
+/** The connection can still be lost while the body comes in. */
+async function readBody<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch {
+    throw new VaultError("github-unavailable", "GitHub's answer could not be read. Try again later.");
+  }
 }
 
-function rateLimitError({ headers }: Response, hasToken: boolean): VaultError {
-  const reset = Number(headers.get("x-ratelimit-reset")) * 1000 - Date.now();
-  const when = reset > 0 ? `in about ${Math.ceil(reset / 60_000)} minutes` : "later";
-  const hint = hasToken ? "" : " Setting GITHUB_TOKEN raises the limit.";
-  return new VaultError("github-rate-limited", `GitHub's request limit is used up. Try again ${when}.${hint}`);
+/** UTF-8, unless the file starts by saying it is UTF-16, as some Windows tools save it. */
+function decoded(bytes: ArrayBuffer | Uint8Array): string {
+  const [first, second] = new Uint8Array(bytes);
+  const encoding = first === 0xff && second === 0xfe ? "utf-16le" : first === 0xfe && second === 0xff ? "utf-16be" : "utf-8";
+  return new TextDecoder(encoding).decode(bytes);
+}
+
+/** GitHub limits requests per hour, and also bursts; the latter may show only in the text of a 403. */
+async function isRateLimit(response: Response): Promise<boolean> {
+  if (response.status === 429) return true;
+  if (response.status !== 403) return false;
+  if (isUsedUp(response) || response.headers.has("retry-after")) return true;
+  return /rate limit/i.test(await response.text().catch(() => ""));
+}
+
+function isUsedUp({ headers }: Response): boolean {
+  return headers.get("x-ratelimit-remaining") === "0";
+}
+
+function rateLimitError(response: Response, hasToken: boolean): VaultError {
+  const usedUp = isUsedUp(response);
+  const untilReset = usedUp ? Number(response.headers.get("x-ratelimit-reset")) - Date.now() / 1000 : 0;
+  const minutes = Math.ceil((Number(response.headers.get("retry-after")) || untilReset) / 60);
+  const when = minutes > 0 ? `in about ${minutes} minute${minutes === 1 ? "" : "s"}` : "in a few minutes";
+  const what = usedUp ? "GitHub's request limit is used up." : "GitHub is limiting requests for the moment.";
+  const hint = usedUp && !hasToken ? " Setting GITHUB_TOKEN raises the limit." : "";
+  return new VaultError("github-rate-limited", `${what} Try again ${when}.${hint}`);
 }

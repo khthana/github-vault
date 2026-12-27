@@ -99,7 +99,7 @@ export function createVaultServer(vault: Vault): McpServer {
       description:
         "Tells whether a GitHub repository, or a folder in one, is already in the Vault, and returns its About text, topics and README " +
         `from GitHub. The README is cut to ${README_MAX} characters; \`readme.cutTo\` is there when that happened. ` +
-        "`readme.path` shows whose README it is: for a folder without its own README or SKILL.md, it is the repository's.",
+        "`readme.of` says whose README it is: for a folder without its own README or SKILL.md, it is the repository's.",
       inputSchema: z.strictObject({ url: z.string().describe("The GitHub URL of the repository, or of a folder in it.") }),
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
@@ -115,7 +115,7 @@ export function createVaultServer(vault: Vault): McpServer {
         "Nothing is published until the user presses Sync in the editor.",
       inputSchema: z.strictObject({
         url: z.string().describe("The GitHub URL of the repository, or of a folder in it."),
-        displayName: z.string(),
+        displayName: z.string().regex(/\S/, "Display Name must not be blank"),
         category: z.string().describe("One of the names list_categories gives."),
         summary: z.string().regex(/\S/, "Summary must not be blank").describe("One line of plain text."),
         description: z.string().describe("Markdown."),
@@ -160,12 +160,12 @@ export function createVaultServer(vault: Vault): McpServer {
   return server;
 }
 
-/** Every field but the Description, which Claude has just written itself. */
+/** Every field but the Description, which is long, and which Claude has seen if it changed. */
 function savedText({ description: _, ...fields }: Entry): string {
   return JSON.stringify(fields);
 }
 
-/** The Vault's own facts first; then, apart from them, what other people wrote on GitHub. */
+/** The Vault's own facts first; then, apart from them, what other people wrote on GitHub, file names included. */
 function lookupTexts({ repoSlug, url, renamedFrom, existing, gitHub }: RepositoryLookup): string[] {
   const facts = {
     repoSlug,
@@ -182,10 +182,10 @@ function lookupTexts({ repoSlug, url, renamedFrom, existing, gitHub }: Repositor
   const written = [
     `About: ${about || "(none)"}`,
     `Topics: ${topics.join(", ") || "(none)"}`,
-    readme ? `README:\n${characters.slice(0, README_MAX).join("")}` : "README: (none)",
+    readme ? `README (${readme.path}):\n${characters.slice(0, README_MAX).join("")}` : "README: (none)",
   ];
   return [
-    JSON.stringify({ ...facts, ...(readme ? { readme: { path: readme.path, characters: characters.length, ...cut } } : {}) }),
+    JSON.stringify({ ...facts, ...(readme ? { readme: { of: readme.of, characters: characters.length, ...cut } } : {}) }),
     untrusted(written.join("\n\n")),
   ];
 }

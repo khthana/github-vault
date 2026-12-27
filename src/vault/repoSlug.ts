@@ -3,13 +3,15 @@
  * repository, compared case-insensitively.
  */
 
+import type { GitHubFolder } from "./github";
+
 export interface GitHubLink {
   /** `owner/repo[/folder…]` in the casing the curator pasted. */
   repoSlug: string;
   /** The pasted link cleaned up: https, no `www.`, `.git`, query, fragment or unrelated sub-page. */
   url: string;
   /** The folder inside the repository, when the link is to one. */
-  folder?: { path: string; branch: string };
+  folder?: GitHubFolder;
 }
 
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;

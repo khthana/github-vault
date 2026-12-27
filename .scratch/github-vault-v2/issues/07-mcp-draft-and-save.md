@@ -27,6 +27,9 @@ Spec: stories 9–19; "Vault module", "MCP server", "GitHub authentication".
 - GitHub is faked at the HTTP level in the tests, so the wording of failures and the handling of the token are tested through the MCP client too.
 - The README is cut to 20,000 characters. The result says so, and says whose README it is.
 - A renamed repository is looked up in the Vault under both names, and the draft gets the new URL.
-- `add_entry` needs a Summary. The editor fills a blank one from the About text, but here that would save something the curator had not seen.
+- `add_entry` needs a Summary and a Display Name. The editor fills in blank ones, but here that would save something the curator had not seen.
 - If the repository is already in the Vault and GitHub can't be reached, the answer still says that it is in the Vault.
+- A folder that doesn't exist is refused as `folder-not-found`. Branch names with a slash can't be read from a link, so those are refused too unless the shorter reading happens to exist.
+- The editor never sends the token, so adding there works as before even if `GITHUB_TOKEN` is wrong.
+- Not tried for real: a token, a README over 1 MB, and private or empty repositories.
 - Tried in real Claude Code sessions, saving into a temporary clone: `modelcontextprotocol/servers/src/memory` was drafted in the style of the existing Entries, approved, and saved; the data then passed validation. For a repository already in the Vault, Claude stopped without drafting.

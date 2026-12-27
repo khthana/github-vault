@@ -55,6 +55,7 @@ function gitHubWithAbout(about: (repo: string) => Promise<string | undefined>): 
   return {
     repository: async (name) => ({ name, about: (await about(name)) ?? "", topics: [] }),
     readme: async () => undefined,
+    fileNames: async () => undefined,
     file: async () => undefined,
   };
 }

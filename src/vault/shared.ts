@@ -47,6 +47,7 @@ export const VAULT_ERROR_CODES = [
   "invalid-vault",
   "invalid-date",
   "repository-not-found",
+  "folder-not-found",
   "github-rate-limited",
   "github-unavailable",
 ] as const;

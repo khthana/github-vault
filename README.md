@@ -66,7 +66,7 @@ Claude reads the files on your machine, Unsynced Changes included. It can search
 
 ### Draft an Entry
 
-In Claude Code, type `/mcp__github-vault__draft_entry` followed by a GitHub URL, of a repository or of a folder in one. Claude reads the repository's README, drafts every field in the style of your existing Entries, and shows you the draft. It saves only after you approve, as an Unsynced Change to review in the editor.
+In Claude Code, type `/mcp__github-vault__draft_entry` followed by a GitHub URL, of a repository or of a folder in one. Claude reads the README (for a folder, the folder's own README or `SKILL.md` if it has one), drafts every field in the style of your existing Entries, and shows you the draft. It saves only after you approve, as an Unsynced Change. Review it in the editor before you Sync, because Sync publishes every Unsynced Change.
 
 - **Don't auto-allow the tools `add_entry` and `edit_entry`.** Waiting for your approval is an instruction to Claude, not something the server can enforce. Claude Code's own permission prompt is the real safeguard.
 - **GitHub allows 60 requests an hour** without a token, and a draft takes two to four. To raise that, set `GITHUB_TOKEN` in the environment you start Claude Code from. A token with no permissions is enough for public repositories.
