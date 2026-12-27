@@ -6,7 +6,8 @@ import { repositoryNameOf } from "./repoSlug";
 import { fold, passageAround, plainLines, quotable, type PassagePart, type QuotableLine } from "./searchText";
 import { sameCategory, type Entry } from "./shared";
 
-export const SORTS = ["best", "name", "newest"] as const;
+/** In the order offered; the first one offered is used when none is chosen. */
+const SORTS = ["best", "name", "newest"] as const;
 /** `best`: best match first, only while searching. `name`: by Display Name. `newest`: by Added Date, newest first. */
 export type Sort = (typeof SORTS)[number];
 
@@ -15,7 +16,7 @@ export interface BrowseState {
   query: string;
   /** Show only this Category; undefined shows all. */
   category?: string;
-  /** The sort the curator chose; undefined leaves it to `sortInEffect`. */
+  /** The chosen sort; undefined leaves it to `sortInEffect`. */
   sort?: Sort;
 }
 
@@ -44,22 +45,21 @@ export function browseEntries(entries: Entry[], browse: BrowseState): FoundEntry
     );
 }
 
-/** Whether there is anything to search for. */
-export function isSearching({ query }: BrowseState): boolean {
-  return query.trim() !== "";
+/** The sorts that make sense now: there is a best match only while searching. */
+export function sortsOffered({ query }: BrowseState): Sort[] {
+  return SORTS.filter((sort) => sort !== "best" || query.trim() !== "");
 }
 
-/** The sort the list uses: the chosen one, else best match while searching and name otherwise. */
+/** The sort the list uses: the chosen one if offered, else best match while searching and name otherwise. */
 export function sortInEffect(browse: BrowseState): Sort {
-  const { sort } = browse;
-  if (sort === undefined || (sort === "best" && !isSearching(browse))) return isSearching(browse) ? "best" : "name";
-  return sort;
+  const offered = sortsOffered(browse);
+  return offered.find((sort) => sort === browse.sort) ?? offered[0]!;
 }
 
 interface Search {
   /** Folded and without repeats. */
   words: string[];
-  /** The words as typed, together: a name that holds all of them in order is the most obvious match. */
+  /** The words in the order typed: a name that holds them together is the most obvious match. */
   phrase: string;
 }
 
@@ -68,14 +68,15 @@ function readQuery(query: string): Search {
   return { words: [...new Set(words)], phrase: words.join(" ") };
 }
 
-/** Where a word was found, best place first. The gap is for Tags. */
-const PLACE = { nameExact: 0, namePrefix: 1, name: 2, summary: 4, description: 5 } as const;
+/** Where something was found, best place first. The gap is for Tags. */
+const PLACE = { nameExact: 0, namePrefix: 1, name: 2, repoSlug: 3, summary: 5, description: 6 } as const;
 type Place = (typeof PLACE)[keyof typeof PLACE];
 
-/** An Entry's text, folded for searching. */
+/** An Entry's text, prepared for searching (folded) and for quoting. */
 interface Searchable {
-  /** Display Name, repository name and whole Repo Slug. */
+  /** Display Name and repository name. */
   names: string[];
+  repoSlug: string;
   summary: string;
   description: string;
   /** The Description as it reads, not folded, line for line with `description`. */
@@ -92,7 +93,8 @@ function searchable(entry: Entry): Searchable {
   if (!found) {
     const lines = plainLines(entry.description);
     found = {
-      names: [fold(entry.displayName), fold(repositoryNameOf(entry.repoSlug)), fold(entry.repoSlug)],
+      names: [fold(entry.displayName), fold(repositoryNameOf(entry.repoSlug))],
+      repoSlug: fold(entry.repoSlug),
       summary: fold(entry.summary),
       description: fold(lines.join("\n")),
       lines,
@@ -103,10 +105,12 @@ function searchable(entry: Entry): Searchable {
   return found;
 }
 
-function placeInNames(text: string, { names }: Searchable): Place | undefined {
-  if (names.includes(text)) return PLACE.nameExact;
+/** A Repo Slug counts as a name only when typed in full; otherwise its owner would outrank real names. */
+function placeInNames(text: string, { names, repoSlug }: Searchable): Place | undefined {
+  if (names.includes(text) || repoSlug === text) return PLACE.nameExact;
   if (names.some((name) => name.startsWith(text))) return PLACE.namePrefix;
   if (names.some((name) => name.includes(text))) return PLACE.name;
+  if (repoSlug.includes(text)) return PLACE.repoSlug;
   return undefined;
 }
 
@@ -118,29 +122,29 @@ function placeOf(word: string, text: Searchable): Place | undefined {
   return undefined;
 }
 
-/** An Entry that has every word searched for. */
+/** An Entry that has every word searched for. Lower distances are better matches. */
 interface Match {
   entry: Entry;
-  /** How far the Entry is from what was searched for; the lowest is the best match. */
-  distance: number;
+  /** How well a name holds the whole phrase; compared first, so names that hold its words apart come later. */
+  phraseDistance: number;
+  /** How well the words are placed, added up. */
+  wordsDistance: number;
   /** The words found only in the Description. */
   inDescription: string[];
 }
 
 function matchOf(entry: Entry, { words, phrase }: Search): Match | undefined {
-  if (words.length === 0) return { entry, distance: 0, inDescription: [] };
+  if (words.length === 0) return { entry, phraseDistance: 0, wordsDistance: 0, inDescription: [] };
   const text = searchable(entry);
-  let distance = 0;
+  let wordsDistance = 0;
   const inDescription: string[] = [];
   for (const word of words) {
     const place = placeOf(word, text);
     if (place === undefined) return undefined;
     if (place === PLACE.description) inDescription.push(word);
-    distance += place;
+    wordsDistance += place;
   }
-  // A name that holds the whole phrase comes before names that hold its words apart.
-  const whole = words.length > 1 ? placeInNames(phrase, text) : undefined;
-  return { entry, distance: whole === undefined ? distance : whole - PLACE.summary, inDescription };
+  return { entry, phraseDistance: placeInNames(phrase, text) ?? Infinity, wordsDistance, inDescription };
 }
 
 /** The first line of the Description with one of the words that brought it here, with all `words` marked. */
@@ -150,7 +154,7 @@ function passageOf(entry: Entry, inDescription: string[], words: string[]): Pass
   const position = description.slice(0, first).split("\n").length - 1;
   const line = quoted.get(position) ?? quotable(lines[position]!);
   quoted.set(position, line);
-  return passageAround(line, words);
+  return passageAround(line, inDescription, words);
 }
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
@@ -164,7 +168,8 @@ function byNewest(a: Match, b: Match): number {
 }
 
 function byBestMatch(a: Match, b: Match): number {
-  return a.distance - b.distance || byName(a, b);
+  if (a.phraseDistance !== b.phraseDistance) return a.phraseDistance - b.phraseDistance;
+  return a.wordsDistance - b.wordsDistance || byName(a, b);
 }
 
 const ENTRY_PREFIX = "/entry/";

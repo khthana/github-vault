@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browseEntries, DEFAULT_BROWSE, parseRoute, routeHash, sortInEffect, type FoundEntry, type Route } from "./browse";
+import { browseEntries, DEFAULT_BROWSE, parseRoute, routeHash, sortInEffect, sortsOffered, type FoundEntry, type Route } from "./browse";
 import type { Entry } from "./shared";
 
 function entry(repoSlug: string, fields: Partial<Entry> = {}): Entry {
@@ -104,9 +104,21 @@ describe("searching everything written about an Entry", () => {
     expect(search("ระบบความจำ")).toEqual(["acme/thai"]);
   });
 
-  it("finds a repository by an address linked from the Description", () => {
+  it("finds an Entry by an address linked from its Description", () => {
     const linking = entry("acme/linking", { description: "See [the original](https://github.com/other/tool)." });
     expect(slugs(browseEntries([linking, mem], { query: "github.com/other/tool" }))).toEqual(["acme/linking"]);
+  });
+
+  it("keeps asterisks that are part of the text, and reads HTML entities", () => {
+    const code = entry("acme/code", { description: "Pass **kwargs on.\n\nSo 2**3 is 8.\n\nFrom AT&amp;T &#3585;." });
+    const found = (query: string) => browseEntries([code], { query }).length;
+    expect(["**kwargs", "2**3", "AT&T", "ก"].map(found)).toEqual([1, 1, 1, 1]);
+    expect(found("amp")).toBe(0);
+  });
+
+  it("matches Thai with the tone mark typed after NIKHAHIT", () => {
+    const water = entry("acme/water", { description: "ใช้น้ำมัน" });
+    expect(slugs(browseEntries([water], { query: "น\u0e4d\u0e49\u0e32มัน" }))).toEqual(["acme/water"]);
   });
 
   it("needs every word, in any order and in any field", () => {
@@ -144,11 +156,18 @@ describe("the passage that matched", () => {
     expect(text.length).toBeLessThan(200);
   });
 
+  it("shows the word that was found only in the Description, not just the first word searched for", () => {
+    const description = `An agent ${"does things ".repeat(40)}with memory.`;
+    const text = passage(description, "agent memory", { displayName: "My agent" });
+    expect(text).toMatch(/^….*with \[memory\]\.$/);
+  });
+
   it("is in the right place when folding changes the length of the text", () => {
     // Folding makes each "ำ" two characters and "ﬁ" two letters.
     expect(passage(`${"ำ".repeat(30)} เป้าหมาย`, "เป้าหมาย")).toBe(`${"ำ".repeat(30)} [เป้าหมาย]`);
     expect(passage(`${"จำนำ".repeat(100)}เป้าหมาย${"จำนำ".repeat(100)}`, "เป้าหมาย")).toMatch(/^….*ำ\[เป้าหมาย\]จำ.*…$/);
     expect(passage("ﬁne ﬁx", "x")).toBe("ﬁne ﬁ[x]");
+    expect(passage("By ΣΟΦΟΣ here", "ΣΟΦΟΣ")).toBe("By [ΣΟΦΟΣ] here");
   });
 
   it("never cuts a character in half", () => {
@@ -204,6 +223,20 @@ describe("best match first", () => {
     expect(slugs(browseEntries(names, { query: "claude code" }))).toEqual(["x/b", "x/a"]);
   });
 
+  it("ranks a match in the owner's name after matches in names, before Summary", () => {
+    const owners = [
+      entry("x/summary", { displayName: "A", summary: "Learning" }),
+      entry("LearningCircuit/research", { displayName: "B" }),
+      entry("x/edurag", { displayName: "EduRAG, a Learning Assistant" }),
+    ];
+    expect(slugs(browseEntries(owners, { query: "learning" }))).toEqual(["x/edurag", "LearningCircuit/research", "x/summary"]);
+  });
+
+  it("puts the Entry whose whole Repo Slug was typed first", () => {
+    const pair = [entry("facebook/react-native", { displayName: "A" }), entry("facebook/react", { displayName: "React" })];
+    expect(slugs(browseEntries(pair, { query: "Facebook/React" }))).toEqual(["facebook/react", "facebook/react-native"]);
+  });
+
   it("gives way to a chosen sort", () => {
     const byName = slugs(browseEntries(ranked, { query: "agent", sort: "name" }));
     expect(byName.slice(0, 2)).toEqual(["x/in-description", "x/in-summary"]);
@@ -214,6 +247,8 @@ describe("best match first", () => {
     expect(sortInEffect({ query: "  " })).toBe("name");
     expect(sortInEffect({ query: "", sort: "best" })).toBe("name");
     expect(sortInEffect({ query: "agent", sort: "newest" })).toBe("newest");
+    expect(sortsOffered({ query: "agent" })).toEqual(["best", "name", "newest"]);
+    expect(sortsOffered({ query: " " })).toEqual(["name", "newest"]);
   });
 });
 

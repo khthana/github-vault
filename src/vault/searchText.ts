@@ -3,16 +3,17 @@ import { marked, type Token, type Tokens } from "marked";
 
 /**
  * Case-insensitive, and one form per character: Thai SARA AM (ำ) may be typed as one code point or as
- * NIKHAHIT + SARA AA, and NFKC turns both into the same sequence. The result can be longer or shorter
- * than the text.
+ * NIKHAHIT + SARA AA, and NFKC turns both into the same sequence; a tone mark may be typed on either
+ * side of NIKHAHIT. Greek sigma has one form, since lowercasing picks another at the end of a word.
+ * The result can be longer or shorter than the text.
  */
 export function fold(text: string): string {
-  return text.normalize("NFKC").toLowerCase();
+  return text.normalize("NFKC").toLowerCase().replace(/\u0e4d([\u0e48-\u0e4b])/g, "$1\u0e4d").replaceAll("ς", "σ");
 }
 
 /**
  * A Description as plain text, one line per block, followed by the addresses it links to. Read with the
- * parser that displays it, so what can be found is what can be seen.
+ * parser that displays it, so the two agree on what is Markdown and what is text.
  */
 export function plainLines(markdown: string): string[] {
   const tokens = readBlocks(markdown);
@@ -23,7 +24,7 @@ export function plainLines(markdown: string): string[] {
   return [...textOf(tokens).split("\n"), ...addresses].map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 
-/** An HTML block hides all Markdown up to the next blank line, so its tags are dropped and the rest is read again. */
+/** An HTML block can hide the Markdown that follows it, so its tags are dropped and the rest is read again. */
 function readBlocks(markdown: string): Token[] {
   return marked.lexer(markdown).flatMap((token) => {
     if (token.type !== "html") return [token];
@@ -64,7 +65,7 @@ function textOfToken(token: Token): string {
     case "image":
       return onOneLine(token.text);
     case "text":
-      return token.tokens ? textOf(token.tokens) : withoutEmphasis(onOneLine(token.text));
+      return token.tokens ? textOf(token.tokens) : readEntities(withoutEmphasis(onOneLine(token.text)));
     default:
       return "tokens" in token && token.tokens ? textOf(token.tokens) : "";
   }
@@ -75,9 +76,19 @@ function onOneLine(text: string): string {
   return text.replaceAll("\n", " ");
 }
 
-/** Markdown leaves `**` unread next to some punctuation, common in Thai where no space follows a word. */
+/** Markdown leaves a pair of `**` unread next to some punctuation, common in Thai where no space follows a word. */
 function withoutEmphasis(text: string): string {
-  return text.replaceAll("**", "");
+  return text.replace(/\*\*(?=\S)([^*]*[^*\s])\*\*/g, "$1");
+}
+
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+/** The parser leaves entities for the browser to read. The common ones are enough here. */
+function readEntities(text: string): string {
+  return text.replace(/&(?:#(\d{1,6})|#x([\da-f]{1,5})|([a-z]+));/gi, (entity, decimal?: string, hex?: string, name?: string) => {
+    if (name) return NAMED_ENTITIES[name] ?? entity;
+    return String.fromCodePoint(decimal ? Number(decimal) : parseInt(hex!, 16));
+  });
 }
 
 /** A piece of a passage; `matched` pieces are what was searched for. */
@@ -101,18 +112,18 @@ export interface QuotableLine {
   source: number[];
 }
 
-/** Folds each character on its own, so that a match in the folded text leads back to the right place. */
+/** Folds each character on its own, to know which one each part of the folded text came from. */
 export function quotable(line: string): QuotableLine {
   const shown = Array.from(characters.segment(line), ({ segment }) => segment);
   const pieces = shown.map(fold);
   return { shown, folded: pieces.join(""), source: pieces.flatMap((piece, i) => Array<number>(piece.length).fill(i)) };
 }
 
-/** The part of a line around the first of the (folded) words, with all of them marked. */
-export function passageAround(line: QuotableLine, words: string[]): PassagePart[] {
+/** The part of a line around the first match of `sought`, with every match of `words` marked. All are folded. */
+export function passageAround(line: QuotableLine, sought: string[], words: string[]): PassagePart[] {
   const { shown } = line;
   const matched = markMatches(line, words);
-  const first = Math.max(0, matched.indexOf(true));
+  const first = Math.max(0, markMatches(line, sought).indexOf(true));
   const firstEnd = matched.indexOf(false, first);
   const start = cutBefore(shown, first);
   const end = cutAfter(shown, firstEnd === -1 ? shown.length : firstEnd, start + PASSAGE_LENGTH);

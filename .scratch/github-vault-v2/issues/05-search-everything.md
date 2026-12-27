@@ -30,3 +30,4 @@ Spec: stories 21–28; "Search and browsing".
 - Descriptions are read with the same Markdown parser that displays them. One Description starts with a leftover `<empty-block/>` from Notion, which makes its page show raw Markdown; search reads past the tag, the page is unchanged.
 - Measured in Chrome with the real Vault (158 Entries, development build): about 160 ms for the first letter typed, when Descriptions are read once, then 17 to 63 ms a letter.
 - Thai has no spaces between words, so a search for "ความจำ" also finds "ความจำเป็น".
+- Review found two defects, both fixed: a passage could leave out the word that brought the Entry up, and a match in the owner's name ranked as a match in the repository's name. An owner match now ranks between names and Summary; a Repo Slug typed in full still comes first.

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { browseEntries, isSearching, routeHash, SORTS, sortInEffect, toSort, type BrowseState, type Sort } from "../vault/browse";
+import { browseEntries, routeHash, sortInEffect, sortsOffered, toSort, type BrowseState, type Sort } from "../vault/browse";
 import { sameRepoSlug } from "../vault/repoSlug";
 import { sameCategory, type CategoryUsage, type Entry } from "../vault/shared";
 import { EntryCards } from "./EntryCards";
@@ -69,7 +69,6 @@ function BrowseControls({ browse, categories, update }: BrowseControlsProps) {
   const known = category === undefined ? undefined : categories.find((c) => sameCategory(c.name, category));
   // A link may name a Category that no longer exists; keep it listed so the filter stays visible.
   const missing = category !== undefined && known === undefined;
-  const sorts = SORTS.filter((sort) => sort !== "best" || isSearching(browse));
   return (
     <form className="browse-controls" role="search" onSubmit={(e) => e.preventDefault()}>
       <input
@@ -93,7 +92,7 @@ function BrowseControls({ browse, categories, update }: BrowseControlsProps) {
         {missing && <option value={category}>{category} (0)</option>}
       </select>
       <select aria-label="Sort" value={sortInEffect(browse)} onChange={(e) => update({ sort: toSort(e.target.value) ?? browse.sort })}>
-        {sorts.map((sort) => (
+        {sortsOffered(browse).map((sort) => (
           <option key={sort} value={sort}>
             {SORT_LABELS[sort]}
           </option>
