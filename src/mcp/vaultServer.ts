@@ -38,6 +38,11 @@ const DESCRIPTION_START = 800;
 /** The most of a README that is passed on, in characters. */
 const README_MAX = 20_000;
 
+const FACTS_FORM =
+  "`gitHubFacts` is what GitHub reported about the repository on the date in `checked`: it is refreshed weekly, so say the date when it matters. " +
+  "`notFound` means GitHub did not find the repository, or the Entry's folder in it; it may be deleted, moved or private. " +
+  "A `fullName` other than the Entry's means it was renamed. Without `gitHubFacts`, it was not checked yet, which is no sign of a problem.";
+
 const TAG_FORM = `Lowercase, with hyphens for spaces, at most ${TAG_MAX} characters each.`;
 
 /** A blank Tag is refused: it would filter nothing in a search, and silently vanish when saved. */
@@ -60,7 +65,8 @@ export function createVaultServer(vault: Vault): McpServer {
         "Summaries and Descriptions mix Thai and English: try both. Matches parts of words, ignoring letter case. " +
         "`matched` is the total found, which can be more than the Entries returned. " +
         "`passage` is the part of the Description that matched, given only when a word was found nowhere else; " +
-        "without one, the Description may still mention the words. get_entry returns the whole Description.",
+        "without one, the Description may still mention the words. get_entry returns the whole Description. " +
+        FACTS_FORM,
       inputSchema: z.strictObject({
         words: z.string().default("").describe("Words to look for, separated by spaces. Leave out to list Entries by name."),
         category: z.string().optional().describe("Only this Category; see list_categories."),
@@ -79,6 +85,7 @@ export function createVaultServer(vault: Vault): McpServer {
           category: entry.category,
           tags: entry.tags,
           summary: entry.summary,
+          ...(entry.gitHubFacts ? { gitHubFacts: entry.gitHubFacts } : {}),
           ...(passage ? { passage: passage.map(({ text }) => text).join("") } : {}),
         }));
         return [JSON.stringify({ matched: found.length, entries })];
@@ -92,7 +99,8 @@ export function createVaultServer(vault: Vault): McpServer {
       description:
         "Returns one Entry in full: its fields, then its Description (the user's notes, in Markdown). " +
         `\`related\` lists its Related Entries, the other Entries closest to it, at most ${RELATED_MAX}, strongest first, each with the reasons. ` +
-        "Read those to compare alternatives. It is left out when there are none.",
+        "Read those to compare alternatives. It is left out when there are none. " +
+        FACTS_FORM,
       inputSchema: z.strictObject({
         repoSlug: z.string().describe("The Entry's Repo Slug, `owner/repo` or `owner/repo/folder`, or its GitHub URL."),
       }),

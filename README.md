@@ -70,6 +70,18 @@ An Entry's own page lists up to five other Entries close to it, each with the re
 
 Sharing only a Category doesn't relate two Entries. Claude Code gets the same list when it reads an Entry.
 
+## GitHub Facts
+
+Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh.
+
+A GitHub Actions workflow refreshes the facts every Monday and publishes the site again. On your machine, the next Sync brings them in. They are kept in `github-facts.json`, which is generated: don't edit it. The refresh never changes your Entries, and Sync never publishes this file.
+
+- **Refresh now:** on GitHub, open **Actions → Refresh GitHub Facts → Run workflow**.
+- **If GitHub can't be reached** for a repository, it keeps its previous facts and their date. If that happens for more than a quarter of them, the run fails and writes nothing.
+- **If the dates stop moving,** look at that same page. GitHub pauses scheduled workflows in a public repository after a long time without activity, and shows a button there to turn them on again.
+
+To see what a refresh would change without writing anything, run `npm run refresh:dry-run`. Without a token, GitHub allows 60 requests an hour, which is too few for a Vault of more than about 60 Entries. Set `GITHUB_TOKEN` first; a token with no permissions is enough. `npm run refresh` writes the file on your machine, where nothing publishes it, and that copy can get in the way of the next Sync. Undo it with `git restore github-facts.json`.
+
 ## Use the Vault from Claude Code
 
 Register the MCP server once and it works in every project on your machine. In this repository's folder, after `npm ci`, run:
@@ -111,11 +123,13 @@ Type `/mcp__github-vault__fill_gaps` to go through the Entries that have no Summ
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks the TypeScript types |
 | `npm run build:site` | Builds the public site into `dist/site` |
+| `npm run refresh:dry-run` | Asks GitHub about every repository and prints what a refresh would change |
+| `npm run refresh` | Refreshes the GitHub Facts. The weekly workflow runs this. |
 | `npm run import:notion` | Imports Entries from the curator's Notion. This was a one-time step and is already done. |
 
 ## How the data is stored
 
-Each Entry is one Markdown file in [`entries/`](entries). The Categories are listed in [`categories.yml`](categories.yml).
+Each Entry is one Markdown file in [`entries/`](entries). The Categories are listed in [`categories.yml`](categories.yml). The GitHub Facts are generated, in `github-facts.json`.
 
 ```markdown
 ---
@@ -160,3 +174,4 @@ A new copy of this repository needs one setting, once: **Settings → Pages → 
 - [ADR-0001](docs/adr/0001-git-as-backend-static-pages-reader.md): git is the backend, and GitHub Pages is a read-only reader
 - [ADR-0002](docs/adr/0002-one-markdown-file-per-entry.md): one Markdown file per Entry
 - [ADR-0003](docs/adr/0003-claude-drafts-the-curator-approves.md): Claude drafts, the curator approves
+- [ADR-0004](docs/adr/0004-github-facts-have-their-own-writer.md): GitHub Facts have their own writer

@@ -1,8 +1,10 @@
 /** `npm run validate`: checks every data file; exits non-zero when anything is wrong. */
 import { openVault } from "../vault/vault";
-import { reportProblems } from "./report";
+import { reportProblems, reportWarning } from "./report";
 
 const vault = openVault(process.cwd());
+const factsProblem = await vault.gitHubFactsProblem();
+if (factsProblem) reportWarning(factsProblem);
 const problems = await vault.validate();
 if (problems.length > 0) {
   reportProblems(problems);

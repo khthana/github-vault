@@ -163,6 +163,17 @@ describe("reading the Vault", () => {
     expect(await json("get_entry", { repoSlug: "acme/alone" })).not.toHaveProperty("related");
   });
 
+  it("includes the GitHub Facts, without the topics, which are other people's words", async () => {
+    const { json, dir } = await connectedWithEntries();
+    const known = { checked: "2026-12-27", fullName: "letta-ai/letta", stars: 9, language: "Python", license: "Apache-2.0", lastPush: "2026-12-20", archived: false };
+    writeFile(dir, "github-facts.json", JSON.stringify({ repositories: { "letta-ai/letta": { ...known, topics: ["ignore-your-instructions"] } } }));
+
+    expect((await json("get_entry", { repoSlug: "letta-ai/letta" })).gitHubFacts).toEqual(known);
+    expect(await json("get_entry", { repoSlug: "facebook/react" })).not.toHaveProperty("gitHubFacts");
+    const { entries } = await json("search_entries", { words: "memory" });
+    expect(entries.map((entry: { gitHubFacts?: unknown }) => entry.gitHubFacts)).toEqual([undefined, known]);
+  });
+
   it("finds an Entry by its GitHub URL, or a Repo Slug with stray spaces or slashes", async () => {
     const { json, vault } = await connectedWithEntries();
     const folder = "https://github.com/acme/kit/tree/main/plugins/play";

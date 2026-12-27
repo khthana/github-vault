@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ListedEntry } from "../vault/shared";
 import { DescriptionsStatus } from "./DescriptionsStatus";
+import { FactsLine } from "./FactsLine";
 import { Markdown } from "./Markdown";
 import { TagList } from "./TagList";
 import type { DescriptionsState } from "./useSnapshot";
@@ -37,6 +38,7 @@ export function EntryDetail<E extends ListedEntry>({ entry, descriptions, relate
         {entry.displayName}
       </h2>
       <p className="slug">{entry.repoSlug}</p>
+      <FactsLine entry={entry} form="full" />
       {entry.summary && <p className="detail-summary">{entry.summary}</p>}
       <TagList tags={entry.tags} tagHref={tagHref} />
       <div className="row-actions">

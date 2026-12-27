@@ -100,6 +100,33 @@ describe("browsing Entries", () => {
   });
 });
 
+describe("sorting by GitHub Facts", () => {
+  const checked = "2026-12-27";
+  const vault: ListedEntry[] = [
+    entry("a/unchecked"),
+    { ...entry("b/few"), gitHubFacts: { checked, stars: 0, lastPush: "2026-12-20" } },
+    { ...entry("c/missing"), gitHubFacts: { checked, notFound: "repository" } },
+    { ...entry("d/many"), gitHubFacts: { checked, stars: 900, lastPush: "2025-02-03" } },
+    { ...entry("e/some"), gitHubFacts: { checked, stars: 50, lastPush: "2026-12-20" } },
+  ];
+
+  it("puts the most stars first, and Entries without facts last, by name", () => {
+    expect(slugs(browseEntries(vault, { query: "", sort: "stars" }))).toEqual(["d/many", "e/some", "b/few", "c/missing", "a/unchecked"]);
+  });
+
+  it("puts the latest push first, by name within a day, and Entries without facts last", () => {
+    expect(slugs(browseEntries(vault, { query: "", sort: "active" }))).toEqual(["b/few", "e/some", "d/many", "c/missing", "a/unchecked"]);
+  });
+
+  it("has a link for each", () => {
+    for (const sort of ["stars", "active"] as const) {
+      const route: Route = { view: "list", browse: { query: "", sort } };
+      expect(routeHash(route)).toBe(`#/?sort=${sort}`);
+      expect(parseRoute(routeHash(route))).toEqual(route);
+    }
+  });
+});
+
 describe("filtering by Tag", () => {
   const vault = [
     entry("a/one", { category: "Tool", tags: ["mcp", "agent-memory"], summary: "One" }),
@@ -324,8 +351,8 @@ describe("best match first", () => {
     expect(sortInEffect({ query: "  " })).toBe("name");
     expect(sortInEffect({ query: "", sort: "best" })).toBe("name");
     expect(sortInEffect({ query: "agent", sort: "newest" })).toBe("newest");
-    expect(sortsOffered({ query: "agent" })).toEqual(["best", "name", "newest"]);
-    expect(sortsOffered({ query: " " })).toEqual(["name", "newest"]);
+    expect(sortsOffered({ query: "agent" })).toEqual(["best", "name", "newest", "stars", "active"]);
+    expect(sortsOffered({ query: " " })).toEqual(["name", "newest", "stars", "active"]);
   });
 });
 

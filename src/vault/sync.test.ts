@@ -28,6 +28,10 @@ async function publishedVault() {
   return { dir, vault, remote, otherDir, other: openVault(otherDir, options) };
 }
 
+/** GitHub Facts for facebook/react. */
+const factsFile = (stars: number) =>
+  JSON.stringify({ repositories: { "facebook/react": { checked: "2026-11-26", fullName: "facebook/react", stars, topics: [], archived: false } } }, null, 2);
+
 const remoteLog = (remote: string) => git(remote, "log", "--format=%s", "main").trim().split("\n");
 const workingTreeStatus = (dir: string) => git(dir, "status", "--porcelain").trim();
 
@@ -142,6 +146,36 @@ describe("Sync", () => {
     expect(result).toEqual({ status: "synced", published: 1, pulled: 1 });
     expect((await vault.getEntry("vercel/next.js"))?.summary).toBe("Edited on another machine");
     expect(remoteLog(remote).slice(0, 2)).toEqual(["Edit facebook/react", "Edit vercel/next.js"]);
+  });
+
+  it("never publishes GitHub Facts written on this machine, nor counts them as an Unsynced Change", async () => {
+    const { dir, vault, remote } = await publishedVault();
+    writeFile(dir, "github-facts.json", factsFile(1));
+    expect(await vault.unsyncedChanges()).toEqual([]);
+    await vault.editEntry("facebook/react", { summary: "Edited here" });
+
+    expect(await vault.sync()).toEqual({ status: "synced", published: 1, pulled: 0 });
+
+    expect(git(remote, "ls-tree", "-r", "--name-only", "main")).not.toContain("github-facts.json");
+    expect(workingTreeStatus(dir)).toBe("?? github-facts.json");
+  });
+
+  it("brings in new GitHub Facts next to local edits, of the same Entry too", async () => {
+    const { dir, vault, otherDir } = await publishedVault();
+    for (const stars of [1, 2]) {
+      // As the scheduled refresh does.
+      writeFile(otherDir, "github-facts.json", factsFile(stars));
+      git(otherDir, "add", "github-facts.json");
+      git(otherDir, "commit", "-q", "-m", "Refresh GitHub Facts");
+      git(otherDir, "push", "-q");
+      await vault.editEntry("facebook/react", { summary: `Edit ${stars}` });
+
+      expect(await vault.sync()).toEqual({ status: "synced", published: 1, pulled: 0 });
+
+      expect(await vault.getEntry("facebook/react")).toMatchObject({ summary: `Edit ${stars}`, gitHubFacts: { stars } });
+      expect(workingTreeStatus(dir)).toBe("");
+      git(otherDir, "pull", "-q");
+    }
   });
 
   it("still pulls when there is nothing to publish", async () => {

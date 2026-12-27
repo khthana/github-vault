@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FoundEntry } from "../vault/browse";
 import type { ListedEntry } from "../vault/shared";
+import { FactsLine } from "./FactsLine";
 import { TagList } from "./TagList";
 
 interface Props<E extends ListedEntry> {
@@ -32,6 +33,7 @@ export function EntryCards<E extends ListedEntry>({ found, emptyText, detailHref
           <a className="slug" href={entry.url} target="_blank" rel="noreferrer">
             {entry.repoSlug}
           </a>
+          <FactsLine entry={entry} form="short" />
           {entry.summary && <p className="summary">{entry.summary}</p>}
           {passage && (
             <p className="passage">

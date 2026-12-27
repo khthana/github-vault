@@ -25,7 +25,7 @@ function fakeGitHub(answers: Record<string, Answer>) {
 }
 
 const repository = (full_name: string, description: string | null = "About it", topics: string[] = []): Answer => ({
-  body: { full_name, description, topics },
+  body: { full_name, description, topics, stargazers_count: 0, pushed_at: "2026-01-01T00:00:00Z", archived: false },
 });
 const file = (path: string, text: string | Buffer): Answer => ({
   body: { path, encoding: "base64", content: Buffer.from(text).toString("base64") },

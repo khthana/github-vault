@@ -20,6 +20,14 @@ export interface GitHubRepository {
   /** The "About" text; blank when there is none. */
   about: string;
   topics: string[];
+  stars: number;
+  /** The main language; absent when GitHub sees none. */
+  language?: string;
+  /** The license's short name, such as `MIT`; `Other` when GitHub doesn't recognise it, absent when it finds none. */
+  license?: string;
+  /** YYYY-MM-DD, in UTC; absent when nothing was pushed yet. */
+  lastPush?: string;
+  archived: boolean;
 }
 
 export interface GitHubFolder {
@@ -36,6 +44,19 @@ export interface GitHubOptions {
   /** Raises GitHub's limit from 60 requests an hour to 5,000. */
   token?: string | undefined;
   fetch?: typeof fetch;
+}
+
+/** The parts used of GitHub's answer about a repository. */
+interface RepositoryAnswer {
+  full_name: string;
+  description?: string | null;
+  topics?: string[];
+  stargazers_count: number;
+  language?: string | null;
+  /** `NOASSERTION`: there is a license file, but GitHub doesn't recognise it. */
+  license?: { spdx_id: string | null; name: string } | null;
+  pushed_at?: string | null;
+  archived: boolean;
 }
 
 const API = "https://api.github.com";
@@ -84,8 +105,19 @@ export function openGitHub(options: GitHubOptions = {}): GitHubSource {
 
   return {
     async repository(name) {
-      const found = await getJson<{ full_name: string; description?: string | null; topics?: string[] }>(name);
-      return found && { name: found.full_name, about: found.description ?? "", topics: found.topics ?? [] };
+      const found = await getJson<RepositoryAnswer>(name);
+      if (!found) return undefined;
+      const { language, license } = found;
+      return {
+        name: found.full_name,
+        about: found.description ?? "",
+        topics: found.topics ?? [],
+        stars: found.stargazers_count,
+        ...(language ? { language } : {}),
+        ...(license ? { license: license.spdx_id && license.spdx_id !== "NOASSERTION" ? license.spdx_id : license.name } : {}),
+        ...(found.pushed_at ? { lastPush: found.pushed_at.slice(0, 10) } : {}),
+        archived: found.archived,
+      };
     },
     readme: (name, folder) => getFile(folder ? `${name}/readme/${encoded(folder.path)}?${onBranch(folder)}` : `${name}/readme`),
     async fileNames(name, folder) {

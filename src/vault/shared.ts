@@ -13,6 +13,28 @@ export interface Entry {
   description: string;
 }
 
+/**
+ * What GitHub reported about an Entry's repository at the last refresh. When the repository was not found,
+ * nothing else is known; without a language or license, GitHub sees none.
+ */
+export interface GitHubFacts {
+  /** The date of that refresh, YYYY-MM-DD. */
+  checked: string;
+  /** What GitHub did not find: the repository, or only the Entry's folder in it. */
+  notFound?: "repository" | "folder";
+  /** `owner/repo` at that time, which differs from the Entry's after a rename. */
+  fullName?: string;
+  stars?: number;
+  language?: string;
+  license?: string;
+  /** YYYY-MM-DD */
+  lastPush?: string;
+  archived?: boolean;
+}
+
+/** An Entry as shown: with its GitHub Facts, once its repository has been checked. */
+export type EntryWithFacts = Entry & { gitHubFacts?: GitHubFacts };
+
 export interface NewEntry {
   url: string;
   displayName?: string;
@@ -108,7 +130,7 @@ export interface ValidationProblem {
 }
 
 /** An Entry whose Description may still be missing: the public site shows the list before those have loaded. */
-export type ListedEntry = Omit<Entry, "description"> & {
+export type ListedEntry = Omit<EntryWithFacts, "description"> & {
   description?: string;
   /** Worked out at build time for the public site, since it takes the Descriptions; the editor does it when needed. */
   related?: RelatedEntry[];
@@ -124,7 +146,7 @@ export interface RelatedEntry {
 /** What the site loads first: everything but the Descriptions, and the name of the file that holds them. */
 export interface SnapshotListing {
   categories: CategoryUsage[];
-  entries: (Omit<Entry, "description"> & { related: RelatedEntry[] })[];
+  entries: (Omit<EntryWithFacts, "description"> & { related: RelatedEntry[] })[];
   descriptionsFile: string;
 }
 

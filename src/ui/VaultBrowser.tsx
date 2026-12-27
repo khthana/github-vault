@@ -111,7 +111,7 @@ function useReturnToCard(route: Route): void {
   }, [route]);
 }
 
-const SORT_LABELS: Record<Sort, string> = { best: "Best match", name: "Name", newest: "Newest first" };
+const SORT_LABELS: Record<Sort, string> = { best: "Best match", name: "Name", newest: "Newest first", stars: "Most stars", active: "Recently active" };
 
 interface BrowseControlsProps {
   browse: BrowseState;

@@ -11,6 +11,7 @@ import {
   type CategoryUsage,
   type Entry,
   type EntryChanges,
+  type EntryWithFacts,
   type NewEntry,
   type TagUsage,
   type ValidationProblem,
@@ -18,6 +19,7 @@ import {
   type VaultSnapshot,
 } from "./shared";
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
+import { askForFacts, FACTS_FILE, factsForEntry, parseFacts, serializeFacts, type FactsByRepository, type FactsRefresh } from "./facts";
 import { entriesWithGaps, gapsOf, GAP_NAMES, GAPS, type EntryWithGaps, type GapFill } from "./gaps";
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
 import { relatedEntries } from "./related";
@@ -31,6 +33,8 @@ export type {
   CategoryUsage,
   Entry,
   EntryChanges,
+  EntryWithFacts,
+  GitHubFacts,
   NewEntry,
   SyncResult,
   TagUsage,
@@ -134,11 +138,49 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     );
   }
 
-  async function listEntries(): Promise<Entry[]> {
+  async function readEntries(): Promise<Entry[]> {
     return (await readEntryFiles()).map((file) => {
       if ("error" in file) throw new Error(file.error);
       return file.entry;
     });
+  }
+
+  /** An unreadable file counts as no facts: it is generated data, and the next refresh replaces it. */
+  async function readFacts(): Promise<{ facts: FactsByRepository; problem?: ValidationProblem }> {
+    const text = await readIfExists(() => readFile(join(dir, FACTS_FILE), "utf8"), undefined);
+    if (text === undefined) return { facts: new Map() };
+    try {
+      return { facts: parseFacts(text) };
+    } catch {
+      const message = "is unreadable, so no Entry shows GitHub Facts until the next refresh writes it again";
+      return { facts: new Map(), problem: { file: FACTS_FILE, message } };
+    }
+  }
+
+  async function withFacts(entries: Entry[]): Promise<EntryWithFacts[]> {
+    const { facts } = await readFacts();
+    return entries.map((entry) => {
+      const gitHubFacts = factsForEntry(facts, entry);
+      return gitHubFacts ? { ...entry, gitHubFacts } : entry;
+    });
+  }
+
+  /** What is wrong with the GitHub Facts file, if anything. Not a Validation Problem: it stops nothing. */
+  async function gitHubFactsProblem(): Promise<ValidationProblem | undefined> {
+    return (await readFacts()).problem;
+  }
+
+  /** Asks GitHub about every repository in the Vault and records the answers, except in a dry run. */
+  async function refreshFacts({ dryRun = false }: { dryRun?: boolean } = {}): Promise<FactsRefresh> {
+    if (!github) throw notConnectedError();
+    const { facts: previous } = await readFacts();
+    const { result, facts } = await askForFacts(github, await readEntries(), previous, today());
+    if (facts && !dryRun) await writeFile(join(dir, FACTS_FILE), serializeFacts(facts));
+    return result;
+  }
+
+  function notConnectedError(): VaultError {
+    return new VaultError("github-unavailable", "This Vault is not connected to GitHub");
   }
 
   /** The curated Category names, in the curator's order. */
@@ -147,7 +189,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   async function listCategories(): Promise<CategoryUsage[]> {
-    const [names, entries] = await Promise.all([categoryNames(), listEntries()]);
+    const [names, entries] = await Promise.all([categoryNames(), readEntries()]);
     return names.map((name) => ({
       name,
       entryCount: entries.filter((entry) => sameCategory(entry.category, name)).length,
@@ -155,11 +197,11 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   async function listTags(): Promise<TagUsage[]> {
-    return tagsInUse(await listEntries());
+    return tagsInUse(await readEntries());
   }
 
-  async function getEntry(repoSlug: string): Promise<Entry | undefined> {
-    return (await listEntries()).find((entry) => sameRepoSlug(entry.repoSlug, repoSlug));
+  async function findEntry(repoSlug: string): Promise<Entry | undefined> {
+    return (await readEntries()).find((entry) => sameRepoSlug(entry.repoSlug, repoSlug));
   }
 
   async function seedSummary(repository: string): Promise<string> {
@@ -205,9 +247,9 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return tags;
   }
 
-  /** Like `getEntry`, but an unknown Repo Slug is refused. */
-  async function existingEntry(repoSlug: string): Promise<Entry> {
-    const entry = await getEntry(repoSlug);
+  /** Like `findEntry`, but an unknown Repo Slug is refused. */
+  async function entryOrRefuse(repoSlug: string): Promise<Entry> {
+    const entry = await findEntry(repoSlug);
     if (!entry) throw notFoundError(repoSlug);
     return entry;
   }
@@ -226,7 +268,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     try {
       await writeFile(entryPath(entry.repoSlug), serializeEntry(entry), { flag: "wx" });
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw duplicateError((await getEntry(entry.repoSlug)) ?? entry);
+      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw duplicateError((await findEntry(entry.repoSlug)) ?? entry);
       throw e;
     }
   }
@@ -236,9 +278,9 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     const link = readLinkOrRefuse(pasted);
     const asked = repositoryOf(link.repoSlug);
     let place: Pick<RepositoryLookup, "repoSlug" | "url" | "renamedFrom"> = { repoSlug: link.repoSlug, url: link.url };
-    let existing = await getEntry(link.repoSlug);
+    let existing = await findEntry(link.repoSlug);
     try {
-      if (!github) throw new VaultError("github-unavailable", "This Vault is not connected to GitHub");
+      if (!github) throw notConnectedError();
       const found = await github.repository(asked);
       if (!found) {
         throw new VaultError("repository-not-found", `${asked} was not found on GitHub. It may be private, deleted or misspelt.`);
@@ -246,7 +288,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       if (!sameRepoSlug(found.name, asked)) {
         const repoSlug = found.name + link.repoSlug.slice(asked.length);
         place = { repoSlug, url: link.url.replace(`/${asked}`, `/${found.name}`), renamedFrom: asked };
-        existing ??= await getEntry(repoSlug);
+        existing ??= await findEntry(repoSlug);
       }
       const readme = await readmeFor(github, asked, link.folder);
       return { ...place, existing, gitHub: { about: found.about, topics: found.topics, readme } };
@@ -279,7 +321,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
 
   async function addEntry(input: NewEntry): Promise<Entry> {
     const link = readLinkOrRefuse(input.url);
-    const existing = await getEntry(link.repoSlug);
+    const existing = await findEntry(link.repoSlug);
     if (existing) throw duplicateError(existing);
 
     const category = await knownCategory(input.category);
@@ -306,11 +348,11 @@ export function openVault(dir: string, options: VaultOptions = {}) {
    */
   async function editEntry(repoSlug: string, requested: EntryChanges): Promise<Entry> {
     const changes = usableChanges(requested);
-    const current = await existingEntry(repoSlug);
+    const current = await entryOrRefuse(repoSlug);
     const link = changes.url === undefined ? { repoSlug: current.repoSlug, url: current.url } : readLinkOrRefuse(changes.url);
     const moving = !sameRepoSlug(link.repoSlug, current.repoSlug);
     if (moving) {
-      const other = await getEntry(link.repoSlug);
+      const other = await findEntry(link.repoSlug);
       if (other) throw duplicateError(other);
     }
 
@@ -345,7 +387,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
 
   /** The Entries with Gaps. */
   async function listGaps(): Promise<EntryWithGaps[]> {
-    const [entries, categories] = await Promise.all([listEntries(), categoryNames()]);
+    const [entries, categories] = await Promise.all([readEntries(), categoryNames()]);
     return entriesWithGaps(entries, categories);
   }
 
@@ -354,7 +396,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
    * something in it is refused. Everything is checked before anything is written.
    */
   async function fillGaps(fills: GapFill[]): Promise<Entry[]> {
-    const inVault = await listEntries();
+    const inVault = await readEntries();
     const filled: Entry[] = [];
     for (const fill of fills) {
       const current = inVault.find((entry) => sameRepoSlug(entry.repoSlug, fill.repoSlug));
@@ -387,7 +429,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   async function deleteEntry(repoSlug: string): Promise<void> {
-    const entry = await existingEntry(repoSlug);
+    const entry = await entryOrRefuse(repoSlug);
     await unlink(entryPath(entry.repoSlug));
   }
 
@@ -404,7 +446,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   async function entriesIn(category: string): Promise<Entry[]> {
-    return (await listEntries()).filter((entry) => sameCategory(entry.category, category));
+    return (await readEntries()).filter((entry) => sameCategory(entry.category, category));
   }
 
   async function addCategory(wanted: string): Promise<CategoryUsage> {
@@ -460,7 +502,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
    * Everything is checked before anything is written. Outcomes are in the order given.
    */
   async function importEntries(toImport: EntryToImport[]): Promise<ImportResult> {
-    const inVault = await listEntries();
+    const inVault = await readEntries();
     const names = await categoryNames();
     const result: ImportResult = { outcomes: [], categoriesCreated: [] };
     const toWrite: Entry[] = [];
@@ -522,7 +564,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       const list = problems.map((problem) => `- ${problem.file}: ${problem.message}`).join("\n");
       throw new VaultError("invalid-vault", `The Vault has ${problems.length} problem(s):\n${list}`, { problems });
     }
-    const entries = (await listEntries()).sort((a, b) =>
+    const entries = (await withFacts(await readEntries())).sort((a, b) =>
       a.repoSlug.toLowerCase().localeCompare(b.repoSlug.toLowerCase()),
     );
     const descriptions = Object.fromEntries(entries.map(({ repoSlug, description }) => [repoSlug, description]));
@@ -539,10 +581,27 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return { listing, descriptions };
   }
 
+  /** Entries as callers see them, with their GitHub Facts; in here, only the curator's own fields matter. */
+  async function listEntries(): Promise<EntryWithFacts[]> {
+    return withFacts(await readEntries());
+  }
+
+  async function getEntry(repoSlug: string): Promise<EntryWithFacts | undefined> {
+    const entry = await findEntry(repoSlug);
+    return entry && (await withFacts([entry]))[0];
+  }
+
+  /** Like `getEntry`, but an unknown Repo Slug is refused. */
+  async function existingEntry(repoSlug: string): Promise<EntryWithFacts> {
+    return (await withFacts([await entryOrRefuse(repoSlug)]))[0]!;
+  }
+
   return {
     listEntries,
     getEntry,
     existingEntry,
+    gitHubFactsProblem,
+    refreshFacts,
     lookUpRepository,
     addEntry,
     editEntry,

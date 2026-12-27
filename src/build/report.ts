@@ -7,3 +7,8 @@ export function reportProblems(problems: ValidationProblem[]): void {
     console.error(process.env.GITHUB_ACTIONS ? `::error file=${file}::${message}` : `  ${file}: ${message}`);
   }
 }
+
+/** Prints something that is wrong but stops nothing. */
+export function reportWarning({ file, message }: ValidationProblem): void {
+  console.warn(process.env.GITHUB_ACTIONS ? `::warning file=${file}::${file} ${message}` : `Warning: ${file} ${message}`);
+}

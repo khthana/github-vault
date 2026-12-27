@@ -8,8 +8,11 @@ import { sameCategory, type ListedEntry } from "./shared";
 import { normalTags } from "./tags";
 
 /** In the order offered; the first one offered is used when none is chosen. */
-const SORTS = ["best", "name", "newest"] as const;
-/** `best`: best match first, only while searching. `name`: by Display Name. `newest`: by Added Date, newest first. */
+const SORTS = ["best", "name", "newest", "stars", "active"] as const;
+/**
+ * `best`: best match first, only while searching. `name`: by Display Name. `newest`: by Added Date, newest first.
+ * `stars`: most stars first. `active`: latest push first. In these two, Entries without those GitHub Facts come last.
+ */
 export type Sort = (typeof SORTS)[number];
 
 export interface BrowseState {
@@ -40,7 +43,7 @@ export function browseEntries<E extends ListedEntry>(entries: E[], browse: Brows
   const { category } = browse;
   const tags = normalTags(browse.tags ?? []);
   const search = readQuery(browse.query);
-  const order = { best: byBestMatch, name: byName, newest: byNewest }[sortInEffect(browse)];
+  const order = { best: byBestMatch, name: byName, newest: byNewest, stars: byStars, active: byLastPush }[sortInEffect(browse)];
   return entries
     .filter((entry) => category === undefined || sameCategory(entry.category, category))
     .filter((entry) => tags.every((tag) => entry.tags.includes(tag)))
@@ -181,6 +184,14 @@ function byName({ entry: a }: Match, { entry: b }: Match): number {
 
 function byNewest(a: Match, b: Match): number {
   return b.entry.addedDate.localeCompare(a.entry.addedDate) || byName(a, b);
+}
+
+function byStars(a: Match, b: Match): number {
+  return (b.entry.gitHubFacts?.stars ?? -1) - (a.entry.gitHubFacts?.stars ?? -1) || byName(a, b);
+}
+
+function byLastPush(a: Match, b: Match): number {
+  return (b.entry.gitHubFacts?.lastPush ?? "").localeCompare(a.entry.gitHubFacts?.lastPush ?? "") || byName(a, b);
 }
 
 function byBestMatch(a: Match, b: Match): number {

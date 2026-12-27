@@ -1,4 +1,4 @@
-import type { CategoryUsage, Entry, EntryChanges, NewEntry, SyncResult, UnsyncedChange, VaultErrorCode } from "../vault/shared";
+import type { CategoryUsage, Entry, EntryChanges, EntryWithFacts, NewEntry, SyncResult, UnsyncedChange, VaultErrorCode } from "../vault/shared";
 
 /** An error from the local server; `code` is set when a Vault rule was broken. */
 export class ApiError extends Error {
@@ -22,7 +22,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
-  listEntries: () => request<Entry[]>("GET", "/api/entries"),
+  listEntries: () => request<EntryWithFacts[]>("GET", "/api/entries"),
   listCategories: () => request<CategoryUsage[]>("GET", "/api/categories"),
   addCategory: (name: string) => request<CategoryUsage>("POST", "/api/categories", { name }),
   renameCategory: (from: string, to: string) =>

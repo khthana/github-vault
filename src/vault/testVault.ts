@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { GitHubSource } from "./github";
+import type { GitHubRepository, GitHubSource } from "./github";
 import { openVault } from "./vault";
 
 /** Local git settings for test repos, so the machine's own config (e.g. autocrlf, signing) can't interfere. */
@@ -50,10 +50,15 @@ export function writeFile(dir: string, relPath: string, content: string): void {
   writeFileSync(full, content);
 }
 
+/** A repository as GitHub tells about it; only what a test is about needs to be given. */
+export function gitHubRepository(name: string, known: Partial<GitHubRepository> = {}): GitHubRepository {
+  return { name, about: "", topics: [], stars: 0, lastPush: "2026-01-01", archived: false, ...known };
+}
+
 /** A GitHub that only knows About texts. */
 function gitHubWithAbout(about: (repo: string) => Promise<string | undefined>): GitHubSource {
   return {
-    repository: async (name) => ({ name, about: (await about(name)) ?? "", topics: [] }),
+    repository: async (name) => gitHubRepository(name, { about: (await about(name)) ?? "" }),
     readme: async () => undefined,
     fileNames: async () => undefined,
     file: async () => undefined,

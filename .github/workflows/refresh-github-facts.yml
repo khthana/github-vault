@@ -1,0 +1,56 @@
+# Once a week, asks GitHub about every repository in the Vault, records the GitHub Facts and publishes the
+# site again. To run it at any time: Actions → "Refresh GitHub Facts" → Run workflow. (ADR-0004)
+name: Refresh GitHub Facts
+
+on:
+  schedule:
+    # Mondays at 03:23 UTC. Not on the hour, when GitHub is busiest and starts scheduled runs late.
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # To start the deploy.
+  actions: write
+
+# Two refreshes at once would change the same file.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Fails, and so stops here, when too many repositories could not be checked.
+      - name: Ask GitHub about every repository
+        run: npm run refresh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit the GitHub Facts
+        run: |
+          git add github-facts.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh GitHub Facts"
+          # Someone may Sync in the meantime. No other commit touches this file, so a rebase settles it.
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:$GITHUB_REF"; then exit 0; fi
+            git pull --rebase origin "$GITHUB_REF"
+          done
+          echo "::error::Could not push the GitHub Facts."
+          exit 1
+      # A push made with the workflow's own token starts no other workflow.
+      - name: Start the deploy
+        run: gh workflow run checks-and-deploy.yml --ref "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
