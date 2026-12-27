@@ -48,7 +48,11 @@ describe("Related Entries", () => {
     expect(isRelated("[a file](https://github.com/b/tool/blob/main/docs/x.md#top)")).toBe(true);
     expect(isRelated("<https://github.com/b/tool.git>")).toBe(true);
     expect(isRelated("- **see** [it][1]\n\n[1]: http://www.github.com/b/tool")).toBe(true);
-    expect(isRelated("<b>\nSee [it](https://github.com/b/tool)\n</b>")).toBe(true);
+    expect(isRelated("<details>\n\nSee [it](https://github.com/b/tool)\n\n</details>")).toBe(true);
+    expect(isRelated('See <a class="x" href="https://github.com/b/tool">it</a>')).toBe(true);
+    expect(isRelated("<p>\n<A HREF='https://github.com/b/tool'>it</A>\n</p>")).toBe(true);
+    expect(isRelated("[a release](https://github.com/b/tool/releases/tag/pkg%2Fv1.0)")).toBe(true);
+    expect(isRelated("[a file](https://github.com/b/tool/blob/main/100%.md)")).toBe(true);
   });
 
   it("don't count a repository whose name merely starts the same, another site, or an address in code", () => {
@@ -59,6 +63,16 @@ describe("Related Entries", () => {
     expect(related("https://github.com/bb/tool and https://github.com/b")).toEqual([]);
     expect(related("https://example.com/b/tool and https://github.com.example.com/b/tool")).toEqual([]);
     expect(related("`git clone https://github.com/b/tool`")).toEqual([]);
+    expect(related("<pre><code>git clone https://github.com/b/tool</code></pre>")).toEqual([]);
+    expect(related('<!-- <a href="https://github.com/b/tool">it</a> -->')).toEqual([]);
+  });
+
+  it("put the folder a link goes to before the other folders of its repository", () => {
+    const folders = ["a1", "a2", "a3", "a4", "a5", "zed"].map((name) => entry(`acme/kit/plugins/${name}`));
+    const linkingTo = (page: string) => entry("a/one", { description: `See https://github.com/acme/kit/${page}` });
+
+    expect(slugsRelatedTo(linkingTo("tree/main/plugins/zed"), ...folders)[0]).toBe("acme/kit/plugins/zed");
+    expect(slugsRelatedTo(linkingTo("blob/main/plugins/zed/docs/use.md"), ...folders)[0]).toBe("acme/kit/plugins/zed");
   });
 
   it("are those for other folders of the same repository, and for the repository itself", () => {
@@ -104,6 +118,27 @@ describe("Related Entries", () => {
     expect(
       slugsRelatedTo(one, entry("b/other", { tags: ["x"] }), entry("c/same", { category: "rag", tags: ["x"] }), entry("d/other", { tags: ["x"] })),
     ).toEqual(["c/same", "b/other", "d/other"]);
+  });
+
+  it("let the Category decide between Tags that are equally rare, whatever their order", () => {
+    const one = entry("a/one", { category: "RAG", tags: ["a", "b", "c", "x", "y", "z"] });
+    const having = (tag: string, count: number) =>
+      Array.from({ length: count }, (_, i) => entry(`zz/${tag}${i}`, { displayName: `zz${tag}${i}`, tags: [tag] }));
+    // Each of these has one Tag on two Entries, one on three and one on four.
+    const others = [
+      entry("b/other", { tags: ["a", "b", "c"] }),
+      entry("c/same", { category: "RAG", tags: ["x", "y", "z"] }),
+      ...having("b", 1), ...having("c", 2), ...having("y", 1), ...having("x", 2),
+    ];
+
+    expect(slugsRelatedTo(one, ...others).slice(0, 2)).toEqual(["c/same", "b/other"]);
+  });
+
+  it("are the same whatever order the Entries come in, even with one Display Name", () => {
+    const one = entry("a/one", { tags: ["x"] });
+    const others = ["b", "c", "d", "e", "f", "g"].map((owner) => entry(`${owner}/skills`, { tags: ["x"] }));
+
+    expect(slugsRelatedTo(one, ...[...others].reverse())).toEqual(slugsRelatedTo(one, ...others));
   });
 
   it("are five at most", () => {

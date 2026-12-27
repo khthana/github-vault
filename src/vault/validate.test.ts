@@ -121,7 +121,8 @@ describe("building the Snapshot", () => {
     const vault = handEditedVault(files);
     const { listing, descriptions } = JSON.parse(JSON.stringify(await vault.buildSnapshot())) as VaultSnapshot;
 
-    expect(withDescriptions(listing.entries, descriptions)).toMatchObject(await vault.listEntries());
+    const entries = (await vault.listEntries()).map((entry) => ({ ...entry, related: [] }));
+    expect(withDescriptions(listing.entries, descriptions)).toEqual(entries);
   });
 
   it("works out the Related Entries, so that they don't have to wait for the Descriptions", async () => {

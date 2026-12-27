@@ -7,7 +7,7 @@ import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { browseEntries } from "../vault/browse";
 import { GAPS, type EntryWithGaps } from "../vault/gaps";
-import { relatedEntries } from "../vault/related";
+import { RELATED_MAX, relatedEntries } from "../vault/related";
 import { repoSlugFrom, sameRepoSlug } from "../vault/repoSlug";
 import { plainLines } from "../vault/searchText";
 import { shortenTo } from "../vault/shared";
@@ -91,7 +91,8 @@ export function createVaultServer(vault: Vault): McpServer {
       title: "Read an Entry",
       description:
         "Returns one Entry in full: its fields, then its Description (the user's notes, in Markdown). " +
-        "`related` lists up to five other Entries close to it, strongest first, with the reasons; read those to compare alternatives. It is left out when there are none.",
+        `\`related\` lists its Related Entries, the other Entries closest to it, at most ${RELATED_MAX}, strongest first, each with the reasons. ` +
+        "Read those to compare alternatives. It is left out when there are none.",
       inputSchema: z.strictObject({
         repoSlug: z.string().describe("The Entry's Repo Slug, `owner/repo` or `owner/repo/folder`, or its GitHub URL."),
       }),

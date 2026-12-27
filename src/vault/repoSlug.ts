@@ -79,6 +79,11 @@ export function repositoryOf(repoSlug: string): string {
   return repoSlug.split("/").slice(0, 2).join("/");
 }
 
+/** Whether two Repo Slugs are of one repository, whatever folder of it each is for. */
+export function sameRepository(a: string, b: string): boolean {
+  return sameRepoSlug(repositoryOf(a), repositoryOf(b));
+}
+
 /** The repository's own name (the `repo` in `owner/repo`). */
 export function repositoryNameOf(repoSlug: string): string {
   return repoSlug.split("/")[1]!;

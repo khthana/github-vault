@@ -21,9 +21,22 @@ export function plainLines(markdown: string): string[] {
   return [...textOf(tokens).split("\n"), ...addresses].map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 
-/** The addresses a Description links to. One that is only written as code is not a link. */
+/** The addresses that are links when the Description is displayed, written in Markdown or in HTML. */
 export function linksIn(markdown: string): string[] {
-  return linkTokens(readBlocks(markdown)).map(({ href }) => href);
+  const tokens = marked.lexer(markdown);
+  const inHtml: string[] = [];
+  marked.walkTokens(tokens, (token) => {
+    if (token.type === "html") inHtml.push(...htmlLinks(token.raw));
+  });
+  return [...linkTokens(tokens).map(({ href }) => href), ...inHtml];
+}
+
+function htmlLinks(html: string): string[] {
+  const tags = html.replace(/<!--[\s\S]*?-->/g, "").match(/<a\s[^>]*>/gi) ?? [];
+  return tags.flatMap((tag) => {
+    const href = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tag);
+    return href ? [(href[1] ?? href[2] ?? href[3])!.trim()] : [];
+  });
 }
 
 function linkTokens(tokens: Token[]): Tokens.Link[] {

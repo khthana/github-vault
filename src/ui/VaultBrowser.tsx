@@ -30,6 +30,8 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
   const listed = route.view === "list";
   const shown = useMemo(() => (listed ? browseEntries(entries, browse) : []), [listed, entries, browse]);
 
+  const detailHref = ({ repoSlug }: { repoSlug: string }) => routeHash({ view: "entry", repoSlug, browse });
+
   if (route.view === "entry") {
     const entry = entries.find((candidate) => sameRepoSlug(candidate.repoSlug, route.repoSlug));
     const backHref = routeHash({ view: "list", browse });
@@ -42,7 +44,6 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
     }
     // From one Entry a Tag leads to all that share it, whatever the list was narrowed to before.
     const tagHref = (tag: string) => routeHash({ view: "list", browse: { query: "", tags: [tag], sort: browse.sort } });
-    const detailHref = (repoSlug: string) => routeHash({ view: "entry", repoSlug, browse });
     return (
       <EntryDetail
         entry={entry}
@@ -74,7 +75,7 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
       <EntryCards
         found={shown}
         emptyText={entries.length === 0 ? "The Vault is empty." : "No Entries match."}
-        detailHref={(entry) => routeHash({ view: "entry", repoSlug: entry.repoSlug, browse })}
+        detailHref={detailHref}
         tagHref={(tag) => routeHash({ view: "list", browse: toggleTag(browse, tag) })}
         chosenTags={browse.tags ?? []}
         actions={actions}

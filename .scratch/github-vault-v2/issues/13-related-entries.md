@@ -29,7 +29,8 @@ Spec: stories 5, 39–44; "Related Entries".
 
 - Today 6 of the 158 Entries have a Related Entry, one each: two pairs by a link and one pair by the same repository. No Entry has Tags yet, so the third signal starts to work with ticket 17.
 - Every reason that applies is shown, not only the strongest. A link the other way reads "its Description links here".
-- An address written only as code, such as `git clone https://github.com/owner/repo`, is not a link and doesn't count.
-- Between two Entries of one repository, a link counts only if it goes to exactly what the other one describes. Otherwise a link to the repository would count as a link to each of its folders.
+- What counts as a link is what the displayed Description makes a link, in Markdown or HTML. An address written only as code, such as `git clone https://github.com/owner/repo`, doesn't count.
+- Between two Entries of one repository, a link counts only if it goes to what the other one describes, or to something inside its folder. Otherwise a link to the repository would count as a link to each of its folders.
+- When a link goes to one folder of a repository, the Entry for that folder comes before the repository's other Entries.
 - Listing size with gzip: 11 KB, as before. With about four made-up Tags on every Entry it was 23 KB, Tags included.
 - Checked in headless Chrome on a copy of the real data with made-up Tags. On the site: the list shows while the Descriptions are held back and stays in place when they arrive, its links open the other Entry, Back returns, and nothing is cut off at 375 px. In the editor: the list follows a change to an Entry's Tags after a reload, and the section is gone when there are none.
