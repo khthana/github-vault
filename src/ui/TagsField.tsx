@@ -22,16 +22,20 @@ interface Props {
   onChange: (draft: TagsDraft) => void;
   /** Every Tag in the Vault, most used first. */
   inUse: TagUsage[];
+  /** The repository's GitHub topics, as far as they are known. */
+  topics: string[];
   error?: string;
 }
 
-/** Tags are added with Enter or a comma, or by picking one already in use. */
-export function TagsField({ draft, onChange, inUse, error }: Props) {
+/** Tags are added with Enter or a comma, or by picking one already in use or a GitHub topic. */
+export function TagsField({ draft, onChange, inUse, topics, error }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const { tags, typed } = draft;
   const sought = normalTag(typed);
-  const suggestions = inUse.filter(({ name }) => !tags.includes(name) && name.includes(sought)).slice(0, MAX_SUGGESTIONS);
+  const canOffer = (tag: string) => !tags.includes(tag) && tag.includes(sought);
+  const topicsOffered = topics.filter(canOffer);
+  const suggestions = inUse.filter(({ name }) => canOffer(name) && !topicsOffered.includes(name)).slice(0, MAX_SUGGESTIONS);
 
   /** Each comma ends a Tag; what follows the last one is still being typed. */
   function readTyped(text: string) {
@@ -73,6 +77,16 @@ export function TagsField({ draft, onChange, inUse, error }: Props) {
         autoComplete="off"
         autoCapitalize="none"
       />
+      {topicsOffered.length > 0 && (
+        <div className="tag-suggestions" role="group" aria-label="GitHub topics of the repository">
+          <span className="hint">GitHub topics:</span>
+          {topicsOffered.map((topic) => (
+            <button key={topic} type="button" className="tag" onClick={() => pick({ tags: [...tags, topic], typed: "" })}>
+              #{topic}
+            </button>
+          ))}
+        </div>
+      )}
       {suggestions.length > 0 && (
         <div className="tag-suggestions" role="group" aria-label="Tags already in use">
           <span className="hint">In use:</span>

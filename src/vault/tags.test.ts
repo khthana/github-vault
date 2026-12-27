@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { chmodSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openVault } from "./vault";
-import { makeWorkingDir, vaultWith, writeFile } from "./testVault";
+import { git, makeBareRemote, makeWorkingDir, vaultWith, writeFile } from "./testVault";
 
 const REACT = { url: "https://github.com/facebook/react", category: "Tool", summary: "UI library", description: "Notes\n" };
 const FILE = "entries/facebook__react.md";
@@ -92,6 +92,124 @@ describe("listing Tags", () => {
       { name: "ui", entryCount: 1 },
       { name: "web", entryCount: 1 },
     ]);
+  });
+});
+
+/** A synced Vault with an Entry for each Repo Slug, which has these Tags. */
+async function vaultOf(tagsByRepoSlug: Record<string, string[]>) {
+  const { dir, vault } = vaultWith();
+  for (const [repoSlug, tags] of Object.entries(tagsByRepoSlug)) {
+    await vault.addEntry({ url: `https://github.com/${repoSlug}`, category: "Tool", summary: "A tool", description: "Notes", tags });
+  }
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "The Vault");
+  git(dir, "remote", "add", "origin", makeBareRemote());
+  git(dir, "push", "-qu", "origin", "main");
+  const tags = async () => Object.fromEntries((await vault.listEntries()).map((entry) => [entry.repoSlug, entry.tags]));
+  const texts = () => readdirSync(join(dir, "entries")).map((name) => readFileSync(join(dir, "entries", name), "utf8"));
+  return { dir, vault, tags, texts };
+}
+
+describe("renaming a Tag", () => {
+  it("changes it on every Entry that has it, in its place and in normal form, and nothing else", async () => {
+    const { dir, vault, tags } = await vaultOf({ "a/one": ["ui", "agents", "web"], "b/two": ["agents"], "c/three": ["ui"], "d/four": [] });
+    const before = await vault.existingEntry("a/one");
+
+    expect(await vault.renameTag("#Agents", " AI  Agents ")).toEqual({ name: "ai-agents", entryCount: 2 });
+
+    expect(await tags()).toEqual({ "a/one": ["ui", "ai-agents", "web"], "b/two": ["ai-agents"], "c/three": ["ui"], "d/four": [] });
+    expect(await vault.existingEntry("a/one")).toEqual({ ...before, tags: ["ui", "ai-agents", "web"] });
+    expect(git(dir, "status", "--porcelain").trim().split(/\s*\n\s*/)).toEqual(["M entries/a__one.md", "M entries/b__two.md"]);
+    expect(await vault.unsyncedChanges()).toEqual([
+      { kind: "entry", action: "edit", repoSlug: "a/one" },
+      { kind: "entry", action: "edit", repoSlug: "b/two" },
+    ]);
+    expect(await vault.validate()).toEqual([]);
+  });
+
+  it("merges it into a Tag already in use, which no Entry then has twice", async () => {
+    const { vault, tags } = await vaultOf({ "a/one": ["agent", "ui", "agents"], "b/two": ["agent"], "c/three": ["agents"] });
+
+    expect(await vault.renameTag("agent", "agents")).toEqual({ name: "agents", entryCount: 3 });
+
+    expect(await tags()).toEqual({ "a/one": ["agents", "ui"], "b/two": ["agents"], "c/three": ["agents"] });
+  });
+
+  it("changes nothing when the new name is another spelling of the same Tag", async () => {
+    const { vault, tags } = await vaultOf({ "a/one": ["agent-memory"] });
+
+    expect(await vault.renameTag("agent-memory", "Agent Memory")).toEqual({ name: "agent-memory", entryCount: 1 });
+
+    expect(await tags()).toEqual({ "a/one": ["agent-memory"] });
+    expect(await vault.unsyncedChanges()).toEqual([]);
+  });
+
+  it("refuses a blank or too long name, and a Tag no Entry has, changing nothing", async () => {
+    const { vault } = await vaultOf({ "a/one": ["ui"] });
+
+    await expect(vault.renameTag("ui", " # ")).rejects.toMatchObject({ code: "blank-tag" });
+    await expect(vault.renameTag("ui", "x".repeat(41))).rejects.toMatchObject({ code: "tag-too-long" });
+    await expect(vault.renameTag("web", "ui")).rejects.toMatchObject({ code: "unknown-tag", message: expect.stringContaining("web") });
+    expect(await vault.unsyncedChanges()).toEqual([]);
+  });
+
+  it("leaves a valid Vault when it fails part-way, and finishes when run again", async () => {
+    const { dir, vault, tags } = await vaultOf({ "a/one": ["agent", "agents"], "b/two": ["agent"], "c/three": ["agent"] });
+    const locked = join(dir, "entries", "b__two.md");
+    chmodSync(locked, 0o444);
+
+    await expect(vault.renameTag("agent", "agents")).rejects.toThrow();
+    expect(await vault.validate()).toEqual([]);
+    expect((await tags())["b/two"]).toEqual(["agent"]);
+
+    chmodSync(locked, 0o644);
+    await vault.renameTag("agent", "agents");
+    expect(await tags()).toEqual({ "a/one": ["agents"], "b/two": ["agents"], "c/three": ["agents"] });
+  });
+});
+
+describe("removing a Tag", () => {
+  it("takes it from every Entry that has it, as ordinary Unsynced Changes", async () => {
+    const { vault, tags, texts } = await vaultOf({ "a/one": ["ui", "web"], "b/two": ["web"], "c/three": ["ui"] });
+
+    await vault.removeTag("Web");
+
+    expect(await tags()).toEqual({ "a/one": ["ui"], "b/two": [], "c/three": ["ui"] });
+    expect(texts()[1]).not.toContain("tags");
+    expect(await vault.listTags()).toEqual([{ name: "ui", entryCount: 2 }]);
+    expect(await vault.unsyncedChanges()).toEqual([
+      { kind: "entry", action: "edit", repoSlug: "a/one" },
+      { kind: "entry", action: "edit", repoSlug: "b/two" },
+    ]);
+    expect(await vault.validate()).toEqual([]);
+  });
+
+  it("refuses a Tag no Entry has", async () => {
+    const { vault } = await vaultOf({ "a/one": ["ui"] });
+    await expect(vault.removeTag("web")).rejects.toMatchObject({ code: "unknown-tag" });
+  });
+});
+
+describe("a repository's GitHub topics", () => {
+  const found = (fullName: string, topics: string[]) => ({ checked: "2026-12-27", fullName, stars: 1, topics, archived: false });
+
+  it("are known from the last refresh, for any folder and after a rename, written as Tags would be", async () => {
+    const { dir, vault } = vaultWith();
+    const topics = ["mcp", "x".repeat(41), "Agent Memory"];
+    writeFile(dir, "github-facts.json", JSON.stringify({ repositories: { "old/kit": found("New/Kit", topics), "a/gone": { checked: "2026-12-27", missing: true } } }));
+
+    for (const url of ["https://github.com/OLD/kit", "https://github.com/new/kit/tree/main/skills/play"]) {
+      expect(await vault.knownTopics(url)).toEqual(["mcp", "agent-memory"]);
+    }
+    for (const url of ["https://github.com/a/gone", "https://github.com/a/unchecked", "not a link"]) expect(await vault.knownTopics(url)).toEqual([]);
+  });
+
+  it("are not added to an Entry, nor shown with its GitHub Facts", async () => {
+    const { dir, vault } = await vaultOf({ "a/one": ["ui"] });
+    writeFile(dir, "github-facts.json", JSON.stringify({ repositories: { "a/one": found("a/one", ["secret-topic"]) } }));
+
+    expect((await vault.existingEntry("a/one")).tags).toEqual(["ui"]);
+    expect(JSON.stringify([await vault.listEntries(), await vault.buildSnapshot()])).not.toContain("secret-topic");
   });
 });
 

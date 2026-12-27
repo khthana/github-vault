@@ -8,6 +8,7 @@ import { Bookmarklet } from "./Bookmarklet";
 import { FieldError } from "./FieldError";
 import { Markdown } from "./Markdown";
 import { TagsField, tagsIn, type TagsDraft } from "./TagsField";
+import { useKnownTopics } from "./useKnownTopics";
 
 /** Errors shown next to their field; any other error is shown above the buttons. */
 const SHOWN_BY_A_FIELD = new Set<VaultErrorCode>([
@@ -85,6 +86,7 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", head
 
   const fieldError = (code: ApiError["code"]) => (error && error.code === code ? error.message : undefined);
   const generalError = error !== undefined && (error.code === undefined || !SHOWN_BY_A_FIELD.has(error.code));
+  const topics = useKnownTopics(url);
   const allTags = useMemo(() => tagsInUse(entries), [entries]);
   // Renamed or removed elsewhere, the chosen Category still has to show as the chosen one.
   const knownCategory = categories.find((name) => sameCategory(name, category));
@@ -138,7 +140,7 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", head
         <FieldError message={fieldError("unknown-category")} />
       </label>
 
-      <TagsField draft={tags} onChange={setTags} inUse={allTags} error={fieldError("tag-too-long")} />
+      <TagsField draft={tags} onChange={setTags} inUse={allTags} topics={topics} error={fieldError("tag-too-long")} />
 
       <label>
         Summary

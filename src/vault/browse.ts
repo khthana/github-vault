@@ -64,6 +64,12 @@ export function toggleTag(browse: BrowseState, tag: string): BrowseState {
   return { ...browse, tags: tags.includes(tag) ? tags.filter((other) => other !== tag) : [...tags, tag] };
 }
 
+/** The same view once a Tag is renamed (or merged into `to`), or removed. */
+export function withTagReplaced(browse: BrowseState, from: string, to?: string): BrowseState {
+  if (!browse.tags?.includes(from)) return browse;
+  return { ...browse, tags: normalTags(browse.tags.flatMap((tag) => (tag !== from ? [tag] : to === undefined ? [] : [to]))) };
+}
+
 /** The sorts that make sense now: there is a best match only while searching. */
 export function sortsOffered({ query }: BrowseState): Sort[] {
   return SORTS.filter((sort) => sort !== "best" || query.trim() !== "");

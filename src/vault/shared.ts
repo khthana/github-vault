@@ -72,6 +72,8 @@ export const VAULT_ERROR_CODES = [
   "unknown-category",
   "summary-too-long",
   "tag-too-long",
+  "blank-tag",
+  "unknown-tag",
   "entry-not-found",
   "field-not-empty",
   "invalid-category-name",

@@ -83,6 +83,15 @@ export function factsForEntry(facts: FactsByRepository, { repoSlug }: Entry): Gi
   return missingFolders.some((missing) => sameRepoSlug(missing, folder)) ? { ...shown, notFound: "folder" } : shown;
 }
 
+/**
+ * A repository's GitHub topics, as reported. They are other people's words and not the curator's Tags, so
+ * they are for suggestions only.
+ */
+export function topicsOf(facts: FactsByRepository, repository: string): string[] {
+  const known = factsOf(facts, repository);
+  return known && "topics" in known ? known.topics : [];
+}
+
 /** How a refresh went. */
 export interface FactsRefresh {
   /** How many repositories the Vault's Entries are about. */

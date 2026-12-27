@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { entryCountText, type CategoryUsage } from "../vault/shared";
 import { api } from "./api";
+import { useSaving } from "./useSaving";
 
 interface Props {
   categories: CategoryUsage[];
@@ -13,24 +14,7 @@ interface Props {
 export function CategoryManager({ categories, onChanged, onClose }: Props) {
   const [newName, setNewName] = useState("");
   const [renaming, setRenaming] = useState<{ from: string; to: string } | undefined>();
-  const [error, setError] = useState<string | undefined>();
-  const [saving, setSaving] = useState(false);
-
-  /** Saves one change, then reloads the Vault; a refusal is shown instead. */
-  async function save(action: () => Promise<unknown>): Promise<boolean> {
-    setSaving(true);
-    setError(undefined);
-    try {
-      await action();
-      onChanged();
-      return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }
+  const { saving, error, save, clearError } = useSaving(onChanged);
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -74,7 +58,7 @@ export function CategoryManager({ categories, onChanged, onClose }: Props) {
       {categories.length === 0 ? (
         <p className="hint">No Categories yet.</p>
       ) : (
-        <ul className="category-list">
+        <ul className="usage-list">
           {categories.map((category) =>
             renaming && renaming.from === category.name ? (
               <li key={category.name}>
@@ -101,7 +85,7 @@ export function CategoryManager({ categories, onChanged, onClose }: Props) {
               </li>
             ) : (
               <li key={category.name}>
-                <span className="category-name">{category.name}</span>
+                <span className="usage-name">{category.name}</span>
                 <span className="hint">{entryCountText(category.entryCount)}</span>
                 <span className="push-right row-actions">
                   <button
@@ -109,7 +93,7 @@ export function CategoryManager({ categories, onChanged, onClose }: Props) {
                     className="secondary"
                     disabled={saving}
                     onClick={() => {
-                      setError(undefined);
+                      clearError();
                       setRenaming({ from: category.name, to: category.name });
                     }}
                   >

@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { request, type IncomingHttpHeaders, type OutgoingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { git, makeBareRemote, vaultWith } from "../vault/testVault";
+import { git, makeBareRemote, vaultWith, writeFile } from "../vault/testVault";
 import { createEditorServer, HOST } from "./editorServer";
 
 const stops: (() => void)[] = [];
@@ -32,7 +32,7 @@ async function runningEditor() {
     return { status: res.statusCode as number, headers: res.headers as IncomingHttpHeaders, text };
   }
 
-  return { vault, remote, port, ownHost: `${HOST}:${port}`, send };
+  return { dir, vault, remote, port, ownHost: `${HOST}:${port}`, send };
 }
 
 const NEW_ENTRY = JSON.stringify({ url: "https://github.com/facebook/react", category: "Tool" });
@@ -44,6 +44,23 @@ describe("requests from the editor itself", () => {
 
     expect((await send("POST", "/api/entries", { ...own, "content-type": "application/json" }, NEW_ENTRY)).status).toBe(200);
     expect((await vault.listEntries()).map((entry) => entry.repoSlug)).toEqual(["facebook/react"]);
+  });
+});
+
+describe("Tag upkeep", () => {
+  it("renames and removes a Tag in any script, and tells a repository's known GitHub topics", async () => {
+    const { dir, vault, ownHost, send } = await runningEditor();
+    await vault.addEntry({ url: "https://github.com/facebook/react", category: "Tool", tags: ["ทำงาน", "c#"] });
+    const facts = { checked: "2026-12-27", fullName: "facebook/react", stars: 1, topics: ["ui"], archived: false };
+    writeFile(dir, "github-facts.json", JSON.stringify({ repositories: { "facebook/react": facts } }));
+    const own = { host: ownHost };
+
+    expect((await send("PUT", `/api/tags/${encodeURIComponent("ทำงาน")}`, own, JSON.stringify({ name: "Work" }))).status).toBe(200);
+    expect((await send("DELETE", `/api/tags/${encodeURIComponent("c#")}`, own)).status).toBe(200);
+    expect((await vault.existingEntry("facebook/react")).tags).toEqual(["work"]);
+
+    const topics = await send("GET", `/api/topics/${encodeURIComponent("https://github.com/facebook/react")}`, own);
+    expect(JSON.parse(topics.text)).toEqual(["ui"]);
   });
 });
 

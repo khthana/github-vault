@@ -1,4 +1,4 @@
-import type { CategoryUsage, Entry, EntryChanges, EntryWithFacts, NewEntry, SyncResult, UnsyncedChange, VaultErrorCode } from "../vault/shared";
+import type { CategoryUsage, Entry, EntryChanges, EntryWithFacts, NewEntry, SyncResult, TagUsage, UnsyncedChange, VaultErrorCode } from "../vault/shared";
 
 /** An error from the local server; `code` is set when a Vault rule was broken. */
 export class ApiError extends Error {
@@ -28,6 +28,11 @@ export const api = {
   renameCategory: (from: string, to: string) =>
     request<CategoryUsage>("PUT", `/api/categories/${encodeURIComponent(from)}`, { name: to }),
   removeCategory: (name: string) => request<object>("DELETE", `/api/categories/${encodeURIComponent(name)}`),
+  renameTag: (from: string, to: string) => request<TagUsage>("PUT", `/api/tags/${encodeURIComponent(from)}`, { name: to }),
+  removeTag: (tag: string) => request<object>("DELETE", `/api/tags/${encodeURIComponent(tag)}`),
+  /** `repository` is `owner/repo`. */
+  knownTopics: (repository: string) =>
+    request<string[]>("GET", `/api/topics/${encodeURIComponent(`https://github.com/${repository}`)}`),
   addEntry: (entry: NewEntry) => request<Entry>("POST", "/api/entries", entry),
   editEntry: (repoSlug: string, changes: EntryChanges) =>
     request<Entry>("PUT", `/api/entries/${encodeURIComponent(repoSlug)}`, changes),

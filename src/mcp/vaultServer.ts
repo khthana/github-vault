@@ -25,7 +25,7 @@ Check it with search_entries when the user:
 
 Search first, then use get_entry for the few Entries that matter. Say which suggestions come from the Vault and which don't. If nothing fits, say so and go on without it.
 
-Save or change an Entry only after the user has seen the exact text and approved it. Deleting Entries, managing Categories and Sync are done by the user, in the editor.`;
+Save or change an Entry only after the user has seen the exact text and approved it. Deleting Entries, managing Categories, renaming or removing a Tag everywhere, and Sync are done by the user, in the editor.`;
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;

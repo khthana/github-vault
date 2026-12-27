@@ -7,6 +7,7 @@ import {
   sortInEffect,
   sortsOffered,
   toggleTag,
+  withTagReplaced,
   type BrowseState,
   type FoundEntry,
   type Route,
@@ -140,6 +141,18 @@ describe("filtering to what needs attention", () => {
     const all: Route = { view: "entry", repoSlug: "a/b", browse: { query: "x", category: "RAG", tags: ["mcp"], attention: true, sort: "stars" } };
     expect(parseRoute(routeHash(all))).toEqual(all);
     expect(parseRoute("#/?attention=no")).toEqual({ view: "list", browse: DEFAULT_BROWSE });
+  });
+});
+
+describe("a filter by a Tag that is renamed or removed", () => {
+  const browse = { query: "x", tags: ["agent", "ui"] };
+
+  it("follows the Tag to its new name, once, or lets go of it", () => {
+    expect(withTagReplaced(browse, "agent", "agents")).toEqual({ query: "x", tags: ["agents", "ui"] });
+    expect(withTagReplaced(browse, "agent", "ui")).toEqual({ query: "x", tags: ["ui"] });
+    expect(withTagReplaced(browse, "agent")).toEqual({ query: "x", tags: ["ui"] });
+    expect(withTagReplaced(browse, "web", "site")).toEqual(browse);
+    expect(withTagReplaced({ query: "" }, "web", "site")).toEqual({ query: "" });
   });
 });
 

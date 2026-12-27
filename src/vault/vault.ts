@@ -20,12 +20,12 @@ import {
   type VaultSnapshot,
 } from "./shared";
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
-import { askForFacts, FACTS_FILE, factsForEntry, parseFacts, serializeFacts, type FactsByRepository, type FactsRefresh } from "./facts";
+import { askForFacts, FACTS_FILE, factsForEntry, parseFacts, serializeFacts, topicsOf, type FactsByRepository, type FactsRefresh } from "./facts";
 import { entriesWithGaps, gapsOf, GAP_NAMES, GAPS, type EntryWithGaps, type GapFill } from "./gaps";
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
 import { relatedEntries } from "./related";
 import { openSync } from "./sync";
-import { normalTags, tagsInUse, tagTooLong } from "./tags";
+import { normalTag, normalTags, tagsInUse, tagTooLong } from "./tags";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
@@ -171,6 +171,16 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     return (await readFacts()).warning;
   }
 
+  /**
+   * The GitHub topics known since the last refresh for the repository a link is about, written as Tags would be;
+   * those too long for a Tag are left out. Nothing is asked of GitHub.
+   */
+  async function knownTopics(pasted: string): Promise<string[]> {
+    const link = readGitHubLink(pasted);
+    if (!link) return [];
+    return normalTags(topicsOf((await readFacts()).facts, repositoryOf(link.repoSlug))).filter((topic) => !tagTooLong(topic));
+  }
+
   /** Asks GitHub about every repository in the Vault and records the answers, except in a dry run. */
   async function refreshFacts({ dryRun = false }: { dryRun?: boolean } = {}): Promise<FactsRefresh> {
     if (!github) throw notConnectedError();
@@ -246,6 +256,39 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       if (problem) throw new VaultError("tag-too-long", problem);
     }
     return tags;
+  }
+
+  /**
+   * Renames a Tag on every Entry that has it, or merges it into the other Tag if the new name is in use. Each
+   * Entry is changed on its own, so after a failure part-way the rest still has the old Tag, and doing it again
+   * finishes the job.
+   */
+  async function renameTag(from: string, to: string): Promise<TagUsage> {
+    const [newName] = checkedTags([to]);
+    if (newName === undefined) throw new VaultError("blank-tag", "A Tag must not be blank");
+    const oldName = normalTag(from);
+    if (newName === oldName) return { name: newName, entryCount: (await entriesTagged(oldName)).length };
+    await replaceTag(oldName, [newName]);
+    return { name: newName, entryCount: (await entriesTagged(newName)).length };
+  }
+
+  /** Removes a Tag from every Entry that has it. A failure part-way is as harmless as in `renameTag`. */
+  async function removeTag(wanted: string): Promise<void> {
+    await replaceTag(normalTag(wanted), []);
+  }
+
+  async function replaceTag(name: string, replacement: string[]): Promise<void> {
+    for (const entry of await entriesTagged(name)) {
+      const tags = normalTags(entry.tags.flatMap((tag) => (tag === name ? replacement : [tag])));
+      await writeFile(entryPath(entry.repoSlug), serializeEntry({ ...entry, tags }));
+    }
+  }
+
+  /** The Entries that have a Tag, given in normal form; a Tag that no Entry has is refused. */
+  async function entriesTagged(name: string): Promise<Entry[]> {
+    const tagged = (await readEntries()).filter((entry) => entry.tags.includes(name));
+    if (tagged.length === 0) throw new VaultError("unknown-tag", `No Entry has the Tag "${name}"`);
+    return tagged;
   }
 
   /** Like `findEntry`, but an unknown Repo Slug is refused. */
@@ -612,6 +655,9 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     listCategories,
     knownCategory,
     listTags,
+    renameTag,
+    removeTag,
+    knownTopics,
     addCategory,
     renameCategory,
     removeCategory,

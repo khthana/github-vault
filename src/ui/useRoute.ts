@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { parseRoute, routeHash, type Route } from "../vault/browse";
+import { parseRoute, routeHash, withTagReplaced, type Route } from "../vault/browse";
 import { sameRepoSlug } from "../vault/repoSlug";
 
 export interface NavigateOptions {
@@ -44,4 +44,11 @@ export function followEntry(from: string, to: string | undefined): void {
   if (to !== undefined && sameRepoSlug(from, to)) return;
   const next: Route = to === undefined ? { view: "list", browse: route.browse } : { ...route, repoSlug: to };
   window.location.replace(routeHash(next)); // fires hashchange, without leaving the stale view in history
+}
+
+/** Keeps a list filtered by a Tag on its Entries once the Tag is renamed, or drops the filter once it is removed (`to` undefined). */
+export function followTag(from: string, to: string | undefined): void {
+  const route = parseRoute(window.location.hash);
+  const browse = withTagReplaced(route.browse, from, to);
+  if (browse !== route.browse) window.location.replace(routeHash({ ...route, browse }));
 }

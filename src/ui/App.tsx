@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { urlToAdd } from "../vault/entryForm";
 import type { CategoryUsage, Entry, EntryWithFacts, UnsyncedChange } from "../vault/shared";
 import { sameRepoSlug } from "../vault/repoSlug";
+import { tagsInUse } from "../vault/tags";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
 import { EntryActions } from "./EntryActions";
 import { focusEditButton, neighbourOf } from "./entryFocus";
 import { EntryForm } from "./EntryForm";
 import { SyncPanel } from "./SyncPanel";
+import { TagManager } from "./TagManager";
 import { followEntry } from "./useRoute";
 import { VaultBrowser } from "./VaultBrowser";
 
@@ -17,12 +19,13 @@ type LoadState =
   /** `problem`: why the last reload failed; what was loaded before it stays. */
   | { state: "ready"; entries: EntryWithFacts[]; categories: CategoryUsage[]; problem?: string };
 
-/** The panel open above the cards: none, the add form, the edit form for one Entry, Categories, or Sync. */
+/** The panel open above the cards: none, the add form, the edit form for one Entry, Categories, Tags, or Sync. */
 type Panel =
   | { kind: "none" }
   | { kind: "add"; url: string }
   | { kind: "edit"; entry: Entry }
   | { kind: "categories" }
+  | { kind: "tags" }
   | { kind: "sync" };
 
 /** Unsynced Changes, or why they can't be read (e.g. the folder is not a git repository). */
@@ -133,6 +136,9 @@ export function App() {
             <button className="secondary" onClick={() => setPanel({ kind: "categories" })}>
               Categories
             </button>
+            <button className="secondary" onClick={() => setPanel({ kind: "tags" })}>
+              Tags
+            </button>
             <button onClick={() => setPanel({ kind: "add", url: "" })}>Add Entry</button>
           </span>
         )}
@@ -199,6 +205,7 @@ function VaultView({
   onCorrected: (from: string, corrected: Entry) => void;
   unsyncedChanges: UnsyncedChange[];
 }) {
+  const tags = useMemo(() => (load.state === "ready" ? tagsInUse(load.entries) : []), [load]);
   switch (load.state) {
     case "loading":
       return <p className="status">Loading…</p>;
@@ -211,6 +218,7 @@ function VaultView({
           {panel.kind === "categories" && (
             <CategoryManager categories={load.categories} onChanged={onChanged} onClose={onCancel} />
           )}
+          {panel.kind === "tags" && <TagManager tags={tags} onChanged={onChanged} onClose={onCancel} />}
           {(panel.kind === "add" || panel.kind === "edit") && (
             <EntryForm
               // A fresh form per Entry, so switching Entries resets the fields.

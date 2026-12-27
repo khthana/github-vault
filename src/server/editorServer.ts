@@ -22,7 +22,7 @@ export function createEditorServer(vault: Vault, serveUi: (req: IncomingMessage,
   };
 
   /**
-   * Routes on one item, at `/api/<collection>/<id>`. The id (a Repo Slug or Category name) may
+   * Routes on one item, at `/api/<collection>/<id>`. The id (a Repo Slug, Category name, Tag or link) may
    * contain "/", so it arrives URL-encoded as a single path segment.
    */
   const itemRoutes: Record<string, ItemHandler> = {
@@ -30,12 +30,15 @@ export function createEditorServer(vault: Vault, serveUi: (req: IncomingMessage,
     "DELETE entries": (repoSlug) => vault.deleteEntry(repoSlug).then(() => ({})),
     "PUT categories": (name, body) => vault.renameCategory(name, nameIn(body)),
     "DELETE categories": (name) => vault.removeCategory(name).then(() => ({})),
+    "PUT tags": (tag, body) => vault.renameTag(tag, nameIn(body)),
+    "DELETE tags": (tag) => vault.removeTag(tag).then(() => ({})),
+    "GET topics": (link) => vault.knownTopics(link),
   };
 
   function routeFor(method: string, path: string): Handler | undefined {
     const fixed = routes[`${method} ${path}`];
     if (fixed) return fixed;
-    const [, collection, encodedId] = /^\/api\/(entries|categories)\/([^/]+)$/.exec(path) ?? [];
+    const [, collection, encodedId] = /^\/api\/(entries|categories|tags|topics)\/([^/]+)$/.exec(path) ?? [];
     const onItem = itemRoutes[`${method} ${collection}`];
     if (encodedId === undefined || !onItem) return undefined;
     let id: string;
@@ -94,7 +97,7 @@ function isCausedByAnotherSite(req: IncomingMessage): boolean {
   return site !== undefined && site !== "same-origin" && site !== "none";
 }
 
-/** The `name` field of a Category request body. */
+/** The `name` field of a Category or Tag request body. */
 function nameIn(body: unknown): string {
   const name = (body as { name?: unknown } | null)?.name;
   return typeof name === "string" ? name : "";
