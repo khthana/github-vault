@@ -24,3 +24,4 @@ Spec: story 20; "MCP server".
 - Nothing remembers what the curator turned down. Within a session Claude tells `list_gaps` to skip those Entries; a later run offers them again.
 - **Gap** is a new term in the glossary.
 - Tried with real Claude Code sessions in temporary clones. One batch of Tags: skipping one Entry and correcting another were followed, 8 Entries were saved, the next batch left out the skipped one, and stopping saved nothing more.
+- Also tried, after the review: one batch of Descriptions, approving one of the two and turning the other down, and one of Summaries (all four). The Description saved is exactly the text that was shown, and the one turned down didn't come back in the next batch.
