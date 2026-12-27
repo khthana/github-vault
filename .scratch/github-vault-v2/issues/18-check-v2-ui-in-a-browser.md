@@ -22,7 +22,7 @@ Spec: stories 71, 74; "Testing Decisions".
 
 ## Comments
 
-- Checked on 2026-12-27 in headless Chrome, at 1200 px and 375 px. The v2 site isn't fully deployed yet, so the site was a local build served under `/github-vault/`. The site as published that day, which lacks tickets 10, 11 and 16, got a short check of its list, search and detail view. The editor ran on temporary clones, whose only remote was a repository on the same disk.
+- Checked on 2026-12-27 in headless Chrome, at 1200 px and 375 px. The v2 site wasn't fully deployed yet, so the site was a local build served under `/github-vault/`. The site as published that day, which lacks tickets 10, 11 and 16, got a short check of its list, search and detail view. The editor ran on temporary clones, whose only remote was a repository on the same disk.
 - The real Entries have no Tags yet, so made-up ones were added in the clones, one of them in Thai and one 40 characters long. So was one Entry with a wide table, long code, a wide image, a long name, and a script that must not run.
 - All 159 Entries (158 real) were opened at both widths. None is wider than the page.
 - Fixed:
@@ -37,4 +37,5 @@ Spec: stories 71, 74; "Testing Decisions".
   - What ticket 03 left about the focus after closing a panel is still so. The Tags panel does look after the focus while it is open.
   - Two editors running at once share Vite's live-reload port, so the second logs an error in the console. Everything in it still works.
 - The bookmarklet's code was run on real github.com pages: a folder and an issues page. Clicking it in the bookmarks bar is still for the curator to try, as ticket 15 says.
-- Not checked: other browsers, a real phone, and the published site with everything in v2.
+- After the deploy, the published site got a short check with everything in v2: the list, a detail view, a Thai search and the attention filter, with nothing in the console.
+- Not checked: other browsers, and a real phone.

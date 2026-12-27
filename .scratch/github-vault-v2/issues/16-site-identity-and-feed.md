@@ -6,7 +6,7 @@ Spec: stories 68, 69; "Public site".
 
 **Blocked by:** 01 — Checks gate the deploy
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The site has an icon that is legible in light and dark tabs
 - [x] It has a page description, a preview title and a preview image with an absolute address
@@ -14,11 +14,11 @@ Spec: stories 68, 69; "Public site".
 - [x] The feed is valid, including Thai text and special characters, and browsers can discover it from the page
 - [x] Absolute addresses come from the deploy workflow; a local site build without one still works
 - [x] Icon, image and feed load under the project site's base path
-- [ ] The published page's preview is checked once after deploy
+- [x] The published page's preview is checked once after deploy
 
 ## Comments
 
-- Only the last item is open. It needs the site to be deployed, so it waits for the push to `main`.
+- The published page was checked on 2026-12-27, after the deploy: its preview tags name the right absolute addresses, and the icon, preview image and feed load from there. The link was not posted in any app to see its preview card.
 - `VAULT_SITE_URL` replaces `VAULT_BASE`: the base path is the path of the site's address. Without it, a local build is for the root of any address, with the icon and the page description but no feed and no preview image.
 - An Entry's id in the feed is the address of its detail view with the Repo Slug in lowercase, since Repo Slugs ignore letter case. Correcting the URL of a renamed repository changes its Repo Slug, so feed readers show that Entry as new once more if it is among the 50 newest. Moving the site to another address changes every id.
 - An Added Date is only a day, and an Entry holds no date of later edits, so both dates of a feed entry are midnight UTC on the Added Date.
