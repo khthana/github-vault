@@ -10,7 +10,7 @@ This repository holds both the app and the data:
 - **The local editor** is the same UI with editing turned on. It runs on the curator's machine.
 - **Sync** publishes the curator's changes to GitHub, which then rebuilds the site.
 
-There is no server or database: git stores everything. An **Entry** is the record of one repository, or of one folder inside it. Every Entry has exactly one **Category**. [CONTEXT.md](CONTEXT.md) defines these terms and the rest of the project's vocabulary.
+[CONTEXT.md](CONTEXT.md) defines the project's terms, such as Entry, Category and Repo Slug.
 
 ## Set up a machine
 
@@ -29,6 +29,8 @@ npm ci
 npm run dev
 ```
 
+If PowerShell says that running scripts is disabled, use `npm.cmd` instead of `npm`.
+
 Open the address it prints, normally <http://127.0.0.1:5173>. Press Ctrl+C in the terminal to stop the editor.
 
 To use another port, set `PORT` first: `$env:PORT = 5180; npm run dev` in PowerShell, or `PORT=5180 npm run dev` in other shells.
@@ -41,9 +43,9 @@ Saving in the editor writes files on your machine and publishes nothing. The but
 
 Sync commits the changed data files, brings in changes made elsewhere, and sends everything to GitHub. Three things to know:
 
-- **Other work is left alone, but commits are not held back.** Uncommitted changes to code are never included. Commits you already made on the branch are sent along with your Entries.
-- **It never overwrites.** If the same Entry changed in two places, Sync stops and names the file. Your version is kept in a local commit. Run `git pull --rebase`, combine the two versions, finish the rebase, then Sync again.
-- **Publishing takes a minute or two.** The site changes once the checks on GitHub have passed.
+- **Other work is left alone, but commits are not held back.** Uncommitted changes to code are never included. Commits you already made on the branch are sent along with your Unsynced Changes.
+- **It never overwrites.** If the same part of an Entry, or of the Category list, changed in two places, Sync stops and names the file. Your version is kept in a local commit. Run `git pull --rebase --autostash`, combine the two versions, finish the rebase, then Sync again. Edits to different parts are combined automatically.
+- **Publishing is not instant.** The site changes once the checks on GitHub have passed.
 
 ## Commands
 
@@ -76,11 +78,13 @@ The Description, in Markdown.
 
 You can change these files directly on GitHub when you are away from your machine. Follow these rules:
 
-- **File name:** the repository's `owner/repo` in lowercase, with `/` written as `__`. For `facebook/react` it is `facebook__react.md`. For a folder inside a repository, add the folder's path: `owner__repo__plugins__playground.md`.
+- **`url`** is the full address, starting with `https://github.com/`. For a folder inside a repository, copy it from the browser with the branch in it: `https://github.com/owner/repo/tree/main/plugins/playground`.
+- **File name:** the Repo Slug in lowercase, with `/` written as `__`. The Repo Slug is `owner/repo`, plus the folder's path if there is one, without the branch. The examples above are `facebook__react.md` and `owner__repo__plugins__playground.md`.
+- **Keep the double quotes** around every value. Without them, a `#` or a number can be read as something else and silently change your text.
 - **`category`** must be one of the names in `categories.yml`.
 - **`addedDate`** is a real date, written `YYYY-MM-DD`.
-- **All fields are required** except `summary`, which may be empty.
-- **One Entry per repository or folder.**
+- **All fields are required.** Only `summary` may be empty.
+- **No two Entries share a Repo Slug.**
 
 If a file breaks a rule, nothing is published and the site stays as it was. The failed run under the repository's **Actions** tab names the file and the problem. Fix it and the next run publishes. On your machine, `npm run validate` reports the same problems.
 

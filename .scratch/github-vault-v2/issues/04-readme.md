@@ -24,3 +24,4 @@ Spec: story 75.
 - Followed in a fresh clone from GitHub, on Windows: install, the editor on the default port and on another one, and every command except the Notion import, which is a finished one-time step.
 - The example Entry file in the README passes validation when saved as described, also with an empty Summary. Saved under a wrong name, it is reported as the README says.
 - Sync was described from its code and tests, and not run against the real repository.
+- Review corrected several claims: how to write a folder's `url`, keeping values quoted, what counts as a conflict, and the command for resolving one. It also found that live reload was open to the network, which is fixed in the code.
