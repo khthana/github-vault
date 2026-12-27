@@ -22,7 +22,7 @@ export function EntryCards<E extends ListedEntry>({ found, emptyText, detailHref
   return (
     <ul className="cards">
       {found.map(({ entry, passage }) => (
-        <li className="card" key={entry.repoSlug.toLowerCase()}>
+        <li className="card" key={entry.repoSlug.toLowerCase()} data-repo-slug={entry.repoSlug}>
           <span className="category">{entry.category}</span>
           <h2>
             <a className="card-link" href={detailHref(entry)}>

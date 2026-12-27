@@ -3,6 +3,7 @@ import { urlToAdd } from "../vault/entryForm";
 import type { CategoryUsage, Entry, UnsyncedChange } from "../vault/shared";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
+import { focusEditButton, neighbourOf } from "./entryFocus";
 import { EntryForm } from "./EntryForm";
 import { SyncPanel } from "./SyncPanel";
 import { followEntry } from "./useRoute";
@@ -30,8 +31,8 @@ export function App() {
   const [panel, setPanel] = useState<Panel>(() => panelFromLink() ?? { kind: "none" });
   const [unsynced, setUnsynced] = useState<UnsyncedState>({ changes: [] });
   const editHeading = useRef<HTMLHeadingElement>(null);
-  /** The Edit button that opened the edit form. */
-  const editPressed = useRef<HTMLButtonElement>(null);
+  /** The Entry to go back to once the edit form is closed and, after a change, once `load` is no longer the one `before` it. */
+  const returnTo = useRef<{ repoSlug: string; before?: LoadState }>(undefined);
 
   const reloads = useRef(0);
 
@@ -79,19 +80,28 @@ export function App() {
     return () => window.removeEventListener("hashchange", followLink);
   }, []);
 
-  // The edit form opens above the cards, perhaps far from the button pressed: go to the form, and back once it closes.
+  // The edit form opens above the cards, perhaps far from the button pressed.
   useEffect(() => {
-    if (panel.kind === "edit") {
-      editHeading.current?.focus();
-    } else {
-      editPressed.current?.focus();
-      editPressed.current = null;
-    }
+    if (panel.kind === "edit") editHeading.current?.focus();
   }, [panel]);
 
-  const closeAndReload = () => {
+  useEffect(() => {
+    if (panel.kind === "edit" || !returnTo.current || returnTo.current.before === load) return;
+    // Someone who has gone on to something else in the meantime stays there.
+    if (document.activeElement === document.body) focusEditButton(returnTo.current.repoSlug);
+    returnTo.current = undefined;
+  }, [panel, load]);
+
+  /** Closes the form after a change; `next` is the Entry to go back to. */
+  const closeAndReload = (next: string | undefined) => {
+    returnTo.current = next === undefined ? undefined : { repoSlug: next, before: load };
     setPanel({ kind: "none" });
     reload();
+  };
+
+  const cancel = () => {
+    returnTo.current = panel.kind === "edit" ? { repoSlug: panel.entry.repoSlug } : undefined;
+    setPanel({ kind: "none" });
   };
 
   return (
@@ -118,12 +128,9 @@ export function App() {
         load={load}
         panel={panel}
         editHeading={editHeading}
-        onEdit={(entry, pressed) => {
-          editPressed.current = pressed;
-          setPanel({ kind: "edit", entry });
-        }}
+        onEdit={(entry) => setPanel({ kind: "edit", entry })}
         onDone={closeAndReload}
-        onCancel={() => setPanel({ kind: "none" })}
+        onCancel={cancel}
         onChanged={reload}
         unsyncedChanges={"changes" in unsynced ? unsynced.changes : []}
       />
@@ -165,8 +172,8 @@ function VaultView({
   load: LoadState;
   panel: Panel;
   editHeading: Ref<HTMLHeadingElement>;
-  onEdit: (entry: Entry, pressed: HTMLButtonElement) => void;
-  onDone: () => void;
+  onEdit: (entry: Entry) => void;
+  onDone: (next: string | undefined) => void;
   onCancel: () => void;
   onChanged: () => void;
   unsyncedChanges: UnsyncedChange[];
@@ -194,11 +201,13 @@ function VaultView({
               heading={editHeading}
               onSaved={(saved) => {
                 if (panel.kind === "edit") followEntry(panel.entry.repoSlug, saved.repoSlug);
-                onDone();
+                onDone(panel.kind === "edit" ? saved.repoSlug : undefined);
               }}
               onDeleted={() => {
-                if (panel.kind === "edit") followEntry(panel.entry.repoSlug, undefined);
-                onDone();
+                if (panel.kind !== "edit") return;
+                const next = neighbourOf(panel.entry.repoSlug);
+                followEntry(panel.entry.repoSlug, undefined);
+                onDone(next);
               }}
               onCancel={onCancel}
             />
@@ -209,8 +218,8 @@ function VaultView({
             actions={(entry) => (
               <button
                 type="button"
-                className="secondary"
-                onClick={(e) => onEdit(entry, e.currentTarget)}
+                className="secondary edit-entry"
+                onClick={() => onEdit(entry)}
                 aria-label={`Edit ${entry.displayName}`}
               >
                 Edit

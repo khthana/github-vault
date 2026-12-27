@@ -174,7 +174,8 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", head
           <button type="button" className="danger confirm" onClick={remove} disabled={saving}>
             {saving ? "Deleting…" : "Delete"}
           </button>
-          <button type="button" className="secondary" onClick={() => setConfirmingDelete(false)} disabled={saving} autoFocus>
+          {/* Takes the place of "Delete…" in React's eyes, and with it the focus: the safe answer. */}
+          <button type="button" className="secondary" onClick={() => setConfirmingDelete(false)} disabled={saving}>
             Keep it
           </button>
         </div>

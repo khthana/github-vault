@@ -6,7 +6,8 @@
   --muted: #5b6470;
   --line: #d9dee5;
   --accent: #2563eb;
-  --on-accent: #ffffff;
+  /* Text on a button filled with --accent or --danger. */
+  --on-fill: #ffffff;
   --chip-bg: #eaf1fe;
   --danger: #d1242f;
   --success: #1a7f37;
@@ -25,7 +26,7 @@
     --muted: #9aa4b1;
     --line: #2a313a;
     --accent: #6ea3ff;
-    --on-accent: #0f1216;
+    --on-fill: #0f1216;
     --chip-bg: #1d2a42;
     --danger: #ff7b72;
     --success: #3fb950;
@@ -199,7 +200,7 @@ button {
   font: inherit;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--on-fill);
   border-radius: 8px;
   padding: 6px 14px;
   cursor: pointer;
@@ -235,11 +236,6 @@ button:disabled {
   margin: 0;
   font-size: 1.15rem;
   overflow-wrap: anywhere;
-}
-
-/* It only takes the focus when the form opens. */
-.panel h2:focus {
-  outline: none;
 }
 
 .panel label,
@@ -370,7 +366,7 @@ button.danger {
 
 button.danger.confirm {
   background: var(--danger);
-  color: var(--on-accent);
+  color: var(--on-fill);
 }
 
 .confirm-delete {
@@ -564,7 +560,7 @@ a.button {
   display: inline-block;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--on-fill);
   border-radius: 8px;
   padding: 6px 14px;
   text-decoration: none;
@@ -581,7 +577,9 @@ a.button:focus-visible {
   flex-wrap: wrap;
 }
 
-.detail h2:focus {
+/* The page gives headings the focus to show where the reader is; there is nothing to press. */
+.detail h2:focus,
+.panel h2:focus {
   outline: none;
 }
 

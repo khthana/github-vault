@@ -28,7 +28,7 @@ export function EntryDetail<E extends ListedEntry>({ entry, descriptions, relate
   }, [entry.repoSlug]);
 
   return (
-    <article className="detail">
+    <article className="detail" data-repo-slug={entry.repoSlug}>
       <a className="back" href={backHref}>
         ← All Entries
       </a>

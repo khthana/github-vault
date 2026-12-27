@@ -5,6 +5,7 @@ import { sameCategory, type CategoryUsage, type ListedEntry } from "../vault/sha
 import { DescriptionsStatus } from "./DescriptionsStatus";
 import { EntryCards } from "./EntryCards";
 import { EntryDetail } from "./EntryDetail";
+import { focusCard } from "./entryFocus";
 import { RelatedEntries } from "./RelatedEntries";
 import { RemovableTag } from "./TagList";
 import { useRoute, type NavigateOptions } from "./useRoute";
@@ -25,7 +26,7 @@ interface Props<E extends ListedEntry> {
 /** Search, filters, sort and Entry detail, the same in the editor and on the public site. */
 export function VaultBrowser<E extends ListedEntry>({ entries, categories, descriptions = { state: "ready" }, actions }: Props<E>) {
   const [route, navigate] = useRoute();
-  useFindingPlace(route);
+  useReturnToCard(route);
   const { browse } = route;
   // Not while one Entry is shown: searching for a list nobody sees would only delay it.
   const listed = route.view === "list";
@@ -86,17 +87,27 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
 }
 
 /**
- * Back from an Entry to the list it was opened from, the reader carries on at its card. The browser can't do this:
- * it puts the scroll position back while the page still shows the Entry, which is usually shorter than the list.
+ * Back in the list an Entry was opened from, the reader carries on at that Entry's card, also after going on to
+ * Related Entries. The browser can't do this: it puts the scroll position back while the page still shows the Entry,
+ * which is usually shorter than the list.
  */
-function useFindingPlace(route: Route): void {
+function useReturnToCard(route: Route): void {
   const before = useRef(route);
+  /** The Entry opened from the list; none when the page was opened at an Entry. */
+  const opened = useRef<string>(undefined);
   useEffect(() => {
     const left = before.current;
     before.current = route;
-    if (left.view !== "entry" || routeHash({ ...left, view: "list" }) !== routeHash(route)) return;
-    const links = document.querySelectorAll<HTMLAnchorElement>("a.card-link");
-    [...links].find((link) => link.getAttribute("href") === routeHash(left))?.focus();
+    if (left.view === "list") {
+      if (route.view === "entry") opened.current = route.repoSlug;
+      return;
+    }
+    if (route.view === "entry") return;
+    const first = opened.current;
+    opened.current = undefined;
+    // Another list, such as that of a Tag, is not one the reader was in.
+    if (routeHash({ ...left, view: "list" }) !== routeHash(route)) return;
+    if (first === undefined || !focusCard(first)) focusCard(left.repoSlug);
   }, [route]);
 }
 
