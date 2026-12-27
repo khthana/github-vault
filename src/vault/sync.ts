@@ -71,7 +71,10 @@ export function openSync(dir: string) {
         },
         (error, stdout, stderr) => resolve({ ok: !error, stdout, stderr }),
       );
-      child.stdin?.end(input ?? "");
+      // git may exit without reading its stdin, which breaks the pipe. That is not a failure in
+      // itself, and an unhandled one would end the process; git's exit code says how it went.
+      child.stdin?.on("error", () => {});
+      child.stdin?.end(input);
     });
   }
 
