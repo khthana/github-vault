@@ -35,34 +35,35 @@ spec ยังกำหนด **progressive disclosure** สำหรับก�
 <td>หน้าที่</td>
 </tr>
 <tr>
-<td>`airskills sync`</td>
+<td><code>airskills sync</code></td>
 <td>login + push local changes + pull remote skills</td>
 </tr>
 <tr>
-<td>`airskills add <user/skill>`</td>
+<td><code>airskills add &lt;user/skill&gt;</code></td>
 <td>ติดตั้ง public skill ลงทุก agent</td>
 </tr>
 <tr>
-<td>`airskills push`</td>
+<td><code>airskills push</code></td>
 <td>upload skill changes ขึ้น cloud</td>
 </tr>
 <tr>
-<td>`airskills pull`</td>
+<td><code>airskills pull</code></td>
 <td>download skill ที่ยังไม่มีบนเครื่อง</td>
 </tr>
 <tr>
-<td>`airskills status`</td>
+<td><code>airskills status</code></td>
 <td>ตรวจสอบ update ที่รอดำเนินการ</td>
 </tr>
 <tr>
-<td>`airskills share <skill> --with <email>`</td>
+<td><code>airskills share &lt;skill&gt; --with &lt;email&gt;</code></td>
 <td>แชร์ skill ให้สมาชิกทีม</td>
 </tr>
 <tr>
-<td>`airskills export <skill>`</td>
+<td><code>airskills export &lt;skill&gt;</code></td>
 <td>export เป็น portable archive</td>
 </tr>
 </table>
+
 ### การติดตั้ง
 บน macOS/Linux ใช้ curl installer:
 bash
