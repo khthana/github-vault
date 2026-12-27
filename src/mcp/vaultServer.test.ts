@@ -226,5 +226,5 @@ describe("the server", () => {
     const messages = output.trim().split("\n").map((line) => JSON.parse(line));
     expect(messages.map((message) => message.id)).toEqual([1, 2]);
     expect(messages[1].result.isError ?? false).toBe(false);
-  }, 20_000);
+  });
 });
