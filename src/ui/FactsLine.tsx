@@ -10,7 +10,7 @@ interface Props {
 const shortNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const fullNumber = new Intl.NumberFormat("en");
 
-/** An Entry's GitHub Facts in one line, of which only the date is left when GitHub did not find the repository. */
+/** An Entry's GitHub Facts in one line. For a repository GitHub did not find, that is the date in full, and nothing on a card. */
 export function FactsLine({ entry: { gitHubFacts }, form }: Props) {
   if (!gitHubFacts) return null;
   const { stars, language, license, lastPush, checked, notFound } = gitHubFacts;

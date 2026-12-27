@@ -1,20 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { relatedEntries } from "./related";
 import type { Entry } from "./shared";
-
-function entry(repoSlug: string, fields: Partial<Entry> = {}): Entry {
-  return {
-    repoSlug,
-    url: `https://github.com/${repoSlug}`,
-    displayName: repoSlug.split("/").at(-1)!,
-    category: "Tool",
-    tags: [],
-    summary: "",
-    addedDate: "2026-01-01",
-    description: "",
-    ...fields,
-  };
-}
+import { entryLike as entry } from "./testVault";
 
 /** The Entries related to the first one, as `Repo Slug: reasons`. */
 const relatedTo = (first: Entry, ...others: Entry[]) =>

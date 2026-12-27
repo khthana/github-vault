@@ -25,7 +25,7 @@ Spec: stories 48–53, 58; "GitHub Facts".
 
 **In the real Vault, with the GitHub Facts of 2026-12-27.** 23 of 158 Entries need attention: 3 are missing, 14 renamed (one of them archived too) and 6 archived. `affaan-m/everything-claude-code` can't be corrected in one click, because `affaan-m/ECC` has an Entry; the curator decides which one to keep.
 
-**What the tests don't cover, checked by hand.** On a scratch copy of the Vault, in headless Chrome at 1200 and 375 px, in light and dark: the marks, the filter and its link on the site and in the editor, and no correction button on the site. In the editor, three URLs were corrected (from the filtered list, the full list and a detail view); in each Entry file only the `url` line changed. The refused correction named the other Entry and linked to it. The real Entries were not touched. No repository in the Vault has a missing folder, so that mark was only tested on made-up facts, and its text was not seen in a browser.
+**What the tests don't cover, checked by hand.** On a scratch copy of the Vault, in headless Chrome at 1200 and 375 px, in light and dark: the marks, the filter and its link on the site and in the editor, and no correction button on the site. In the editor, three URLs were corrected (from the filtered list, the full list and a detail view); in each Entry file only the `url` line changed. The refused correction named the other Entry and linked to it. The real Entries were not touched. No Entry in the Vault has a missing folder, so that mark was checked with a made-up fact.
 
 **Choices.**
 
@@ -33,4 +33,5 @@ Spec: stories 48–53, 58; "GitHub Facts".
 - An Entry that is renamed and archived shows only "Renamed", as the order above says. It is marked archived once its URL is corrected.
 - "Needs attention" shows how many there are, and is left out when there are none.
 - A correction leaves the editor's open form alone. For the Entry open in that form the button is off, because the form has the URL too.
+- While a URL is being updated, Edit waits. The review showed that a form opened in that moment held the old Repo Slug, so what was typed in it could not be saved. The corrected Entry is shown as soon as it is saved, before the Vault is read again.
 - Corrections are ordinary edits: they wait as Unsynced Changes until the next Sync.

@@ -4,7 +4,7 @@ import type { CategoryUsage, Entry, EntryWithFacts, UnsyncedChange } from "../va
 import { sameRepoSlug } from "../vault/repoSlug";
 import { api } from "./api";
 import { CategoryManager } from "./CategoryManager";
-import { CorrectUrl } from "./CorrectUrl";
+import { EntryActions } from "./EntryActions";
 import { focusEditButton, neighbourOf } from "./entryFocus";
 import { EntryForm } from "./EntryForm";
 import { SyncPanel } from "./SyncPanel";
@@ -91,7 +91,7 @@ export function App() {
   }, [panel]);
 
   useEffect(() => {
-    if (panel.kind === "edit" || !returnTo.current || returnTo.current.before === load) return;
+    if (!returnTo.current || returnTo.current.before === load) return;
     // Someone who has gone on to something else in the meantime stays there.
     const { repoSlug, orTo } = returnTo.current;
     if (document.activeElement === document.body && !focusEditButton(repoSlug) && orTo !== undefined) focusEditButton(orTo);
@@ -106,9 +106,14 @@ export function App() {
   };
 
   /** After a corrected URL, which leaves any open panel as it is. */
-  const followCorrection = (from: string, { repoSlug }: Entry) => {
+  const followCorrection = (from: string, corrected: Entry) => {
+    const { repoSlug } = corrected;
     returnTo.current = { repoSlug, before: load, orTo: neighbourOf(from) };
     followEntry(from, repoSlug);
+    // Shown at once: until the reload, its buttons would be for an Entry that is gone.
+    const correct = (entry: EntryWithFacts) =>
+      sameRepoSlug(entry.repoSlug, from) ? { ...corrected, gitHubFacts: entry.gitHubFacts } : entry;
+    setLoad((shown) => (shown.state === "ready" ? { ...shown, entries: shown.entries.map(correct) } : shown));
     reload();
   };
 
@@ -232,23 +237,14 @@ function VaultView({
             entries={load.entries}
             categories={load.categories}
             actions={(entry) => (
-              <>
-                <CorrectUrl
-                  key={entry.repoSlug}
-                  entry={entry}
-                  entries={load.entries}
-                  disabled={panel.kind === "edit" && sameRepoSlug(panel.entry.repoSlug, entry.repoSlug)}
-                  onCorrected={(corrected) => onCorrected(entry.repoSlug, corrected)}
-                />
-                <button
-                  type="button"
-                  className="secondary edit-entry"
-                  onClick={() => onEdit(entry)}
-                  aria-label={`Edit ${entry.displayName}`}
-                >
-                  Edit
-                </button>
-              </>
+              <EntryActions
+                key={entry.repoSlug}
+                entry={entry}
+                entries={load.entries}
+                editing={panel.kind === "edit" && sameRepoSlug(panel.entry.repoSlug, entry.repoSlug)}
+                onEdit={() => onEdit(entry)}
+                onCorrected={(corrected) => onCorrected(entry.repoSlug, corrected)}
+              />
             )}
           />
         </>

@@ -41,7 +41,7 @@ const README_MAX = 20_000;
 
 const FACTS_FORM =
   "`gitHubFacts` is what GitHub reported about the repository on the date in `checked`: it is refreshed weekly, so say the date when it matters. " +
-  "`upstreamStatus` sums it up: `missing` (GitHub did not find the repository, or the Entry's folder in it; it may be deleted, moved or private), " +
+  "`upstreamStatus` is the Upstream Status: `missing` (by `notFound`: GitHub did not find the repository, which may be deleted, moved or private, or only the Entry's folder in it), " +
   "`renamed` (to `fullName`), `archived` or `active`. Mention it when you suggest an Entry that is not active. " +
   "Without `gitHubFacts`, the repository was not checked yet, which is no sign of a problem.";
 

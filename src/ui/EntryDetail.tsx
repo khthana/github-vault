@@ -40,7 +40,9 @@ export function EntryDetail<E extends ListedEntry>({ entry, descriptions, relate
       </h2>
       <p className="slug">{entry.repoSlug}</p>
       <UpstreamMark entry={entry} />
-      {entry.gitHubFacts?.notFound && <p className="hint">It may be deleted, moved or private: GitHub answers the same for all of these.</p>}
+      {entry.gitHubFacts?.notFound === "repository" && (
+        <p className="hint">It may be deleted, moved or private: GitHub answers the same for all of these.</p>
+      )}
       <FactsLine entry={entry} form="full" />
       {entry.summary && <p className="detail-summary">{entry.summary}</p>}
       <TagList tags={entry.tags} tagHref={tagHref} />

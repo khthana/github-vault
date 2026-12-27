@@ -56,7 +56,7 @@ export function entryLike(repoSlug: string, fields: Partial<EntryWithFacts> = {}
   return {
     repoSlug,
     url: `https://github.com/${repoSlug}`,
-    displayName: repoSlug.split("/")[1] ?? repoSlug,
+    displayName: repoSlug.split("/").at(-1)!,
     category: "Tool",
     tags: [],
     summary: "",

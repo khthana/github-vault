@@ -1,7 +1,7 @@
 import type { ListedEntry } from "../vault/shared";
 import { upstreamStatus } from "../vault/upstream";
 
-/** Says in words that an Entry's repository is missing, renamed or archived; nothing when all is well or not known. */
+/** An Entry's Upstream Status in words, if it needs attention; nothing for an active Entry or one not checked yet. */
 export function UpstreamMark({ entry }: { entry: ListedEntry }) {
   const text = markText(entry);
   return text === undefined ? null : <p className="upstream-mark">{text}</p>;

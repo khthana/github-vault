@@ -58,11 +58,14 @@ export function readGitHubLink(pasted: string): GitHubLink | undefined {
 
   const folder = branch === undefined ? [] : marker === "tree" ? rest : marker === "blob" ? rest.slice(0, -1) : [];
   const repoSlug = [owner, repo, ...folder].join("/");
-  const url =
-    folder.length > 0
-      ? `https://github.com/${[owner, repo, "tree", branch!, ...folder].map(encodeURIComponent).join("/")}`
-      : `https://github.com/${owner}/${repo}`;
-  return folder.length > 0 ? { repoSlug, url, folder: { path: folder.join("/"), branch: branch! } } : { repoSlug, url };
+  const inRepo = folder.length > 0 ? { path: folder.join("/"), branch: branch! } : undefined;
+  return { repoSlug, url: gitHubUrl(`${owner}/${repo}`, inRepo), ...(inRepo ? { folder: inRepo } : {}) };
+}
+
+/** The URL of a repository (`owner/repo`), or of a folder in it. */
+export function gitHubUrl(repository: string, folder?: GitHubFolder): string {
+  const path = folder ? ["tree", folder.branch, ...folder.path.split("/")].map((part) => `/${encodeURIComponent(part)}`).join("") : "";
+  return `https://github.com/${repository}${path}`;
 }
 
 /** The Repo Slug meant by a Repo Slug or a GitHub link, as someone may type or paste it. */

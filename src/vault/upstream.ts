@@ -1,5 +1,5 @@
 /** Upstream Status: what became of an Entry's repository on GitHub, worked out from its GitHub Facts. Browser-safe. */
-import { readGitHubLink, repositoryOf, sameRepoSlug } from "./repoSlug";
+import { gitHubUrl, readGitHubLink, repositoryOf, sameRepoSlug } from "./repoSlug";
 import type { ListedEntry } from "./shared";
 
 export type UpstreamStatus = "missing" | "renamed" | "archived" | "active";
@@ -20,9 +20,7 @@ export function needsAttention(entry: ListedEntry): boolean {
 
 /** The URL of a renamed Entry with the repository's current name, the folder kept; undefined for any other Entry. */
 export function correctedUrl(entry: ListedEntry): string | undefined {
-  const link = readGitHubLink(entry.url);
   const name = entry.gitHubFacts?.fullName;
-  if (upstreamStatus(entry) !== "renamed" || !link || name === undefined) return undefined;
-  const site = "https://github.com/";
-  return site + name + link.url.slice(site.length + repositoryOf(link.repoSlug).length);
+  if (upstreamStatus(entry) !== "renamed" || name === undefined) return undefined;
+  return gitHubUrl(name, readGitHubLink(entry.url)?.folder);
 }

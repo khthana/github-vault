@@ -72,7 +72,7 @@ Sharing only a Category doesn't relate two Entries. Claude Code gets the same li
 
 ## GitHub Facts
 
-Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh.
+Each Entry shows its repository's stars, main language, license and last push. The Entry's own page also shows the date they were checked. An Entry you just added has none until the next refresh, and one whose repository GitHub can't find shows only that and, on its own page, the date.
 
 A GitHub Actions workflow refreshes the facts every Monday and publishes the site again. On your machine, the next Sync brings them in. They are kept in `github-facts.json`, which is generated: don't edit it. The refresh never changes your Entries, and Sync never publishes this file.
 
@@ -82,7 +82,7 @@ A GitHub Actions workflow refreshes the facts every Monday and publishes the sit
 
 ### Repositories that need attention
 
-The facts also tell what became of a repository. An Entry is marked when its repository was **archived** or **renamed**, or when it is **not found on GitHub**: the repository itself, or the folder the Entry is about. "Not found" can mean deleted, moved or private, because GitHub answers the same for all of these. If several apply, only the most serious is shown: not found, then renamed, then archived.
+The facts also give each Entry an **Upstream Status**: what became of its repository. An Entry is marked when its repository was **archived** or **renamed**, or when it is **not found on GitHub**: the repository itself, or the folder the Entry is about. A repository that is not found may be deleted, moved or private, because GitHub answers the same for all of these. If several apply, only the most serious is shown: not found, then renamed, then archived.
 
 Tick **Needs attention** above the list to see just these Entries. It works together with search and the other filters, and has a link, [`#/?attention=yes`](https://khthana.github.io/github-vault/#/?attention=yes).
 

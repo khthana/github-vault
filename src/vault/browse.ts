@@ -23,7 +23,7 @@ export interface BrowseState {
   category?: string;
   /** Show only Entries that have all of these Tags. */
   tags?: string[];
-  /** Show only Entries whose repository is missing, renamed or archived. */
+  /** Show only Entries whose Upstream Status is missing, renamed or archived. */
   attention?: boolean;
   /** The chosen sort; undefined leaves it to `sortInEffect`. */
   sort?: Sort;
