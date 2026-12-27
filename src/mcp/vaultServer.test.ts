@@ -190,14 +190,11 @@ describe("reading the Vault", () => {
 });
 
 describe("the server", () => {
-  it("tells Claude when the Vault is worth checking, and offers only reading", async () => {
+  it("tells Claude when the Vault is worth checking", async () => {
     const { client } = await connected();
-    const { tools } = await client.listTools();
 
     const instructions = client.getInstructions();
     for (const occasion of ["have saved", "recommendation", "mentions a GitHub repository"]) expect(instructions).toContain(occasion);
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["get_entry", "list_categories", "search_entries"]);
-    expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
   });
 
   it("starts from another project's directory, writes only protocol messages, and ends with its client", async () => {

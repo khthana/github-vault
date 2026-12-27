@@ -9,7 +9,7 @@ This repository holds both the app and the data:
 - **The public site** is read-only. Anyone can search, filter and read the Entries.
 - **The local editor** is the same UI with editing turned on. It runs on the curator's machine.
 - **Sync** publishes the curator's changes to GitHub, which then rebuilds the site.
-- **The MCP server** lets [Claude Code](https://code.claude.com/docs) search and read the Vault from any project.
+- **The MCP server** lets [Claude Code](https://code.claude.com/docs) search and read the Vault from any project, and draft new Entries.
 
 [CONTEXT.md](CONTEXT.md) defines the project's terms, such as Entry, Category and Repo Slug.
 
@@ -48,7 +48,7 @@ Sync commits the changed data files, brings in changes made elsewhere, and sends
 - **It never overwrites.** If the same part of an Entry, or of the Category list, changed in two places, Sync stops and names the file. Your version is kept in a local commit. Run `git pull --rebase --autostash`, combine the two versions, finish the rebase, then Sync again. Edits to different parts are combined automatically.
 - **Publishing is not instant.** The site changes once the checks on GitHub have passed.
 
-## Ask the Vault from Claude Code
+## Use the Vault from Claude Code
 
 Register the MCP server once and it works in every project on your machine. In this repository's folder, after `npm ci`, run:
 
@@ -58,11 +58,18 @@ claude mcp add --scope user github-vault -- node "$PWD/src/mcp/start.mjs"
 
 This works in PowerShell, Git Bash, and macOS and Linux shells, but not in the older Command Prompt. New Claude Code sessions can then answer questions such as "what have I saved about agent memory?", and check the Vault by themselves when you ask for a recommendation. The editor doesn't need to be running.
 
-Claude can search, read an Entry and list the Categories. It can't change anything. It reads the files on your machine, Unsynced Changes included.
+Claude reads the files on your machine, Unsynced Changes included. It can search, read, add and edit Entries. It can't delete an Entry, manage Categories or Sync.
 
 - **Check it:** `claude mcp get github-vault`
 - **Remove it:** `claude mcp remove --scope user github-vault`
 - **If you move this folder,** remove it and register it again.
+
+### Draft an Entry
+
+In Claude Code, type `/mcp__github-vault__draft_entry` followed by a GitHub URL, of a repository or of a folder in one. Claude reads the repository's README, drafts every field in the style of your existing Entries, and shows you the draft. It saves only after you approve, as an Unsynced Change to review in the editor.
+
+- **Don't auto-allow the tools `add_entry` and `edit_entry`.** Waiting for your approval is an instruction to Claude, not something the server can enforce. Claude Code's own permission prompt is the real safeguard.
+- **GitHub allows 60 requests an hour** without a token, and a draft takes two to four. To raise that, set `GITHUB_TOKEN` in the environment you start Claude Code from. A token with no permissions is enough for public repositories.
 
 ## Commands
 
@@ -117,3 +124,4 @@ A new copy of this repository needs one setting, once: **Settings → Pages → 
 
 - [ADR-0001](docs/adr/0001-git-as-backend-static-pages-reader.md): git is the backend, and GitHub Pages is a read-only reader
 - [ADR-0002](docs/adr/0002-one-markdown-file-per-entry.md): one Markdown file per Entry
+- [ADR-0003](docs/adr/0003-claude-drafts-the-curator-approves.md): Claude drafts, the curator approves

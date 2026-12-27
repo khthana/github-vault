@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import type { GitHubSource } from "./github";
 import { openVault } from "./vault";
 
 /** Local git settings for test repos, so the machine's own config (e.g. autocrlf, signing) can't interfere. */
@@ -49,13 +50,29 @@ export function writeFile(dir: string, relPath: string, content: string): void {
   writeFileSync(full, content);
 }
 
-/** A Vault in a fresh working directory with the given Categories, a fake About lookup and a fixed today. */
-export function vaultWith(options: { categories?: string[]; about?: (repo: string) => Promise<string | undefined> } = {}) {
+/** A GitHub that only knows About texts. */
+function gitHubWithAbout(about: (repo: string) => Promise<string | undefined>): GitHubSource {
+  return {
+    repository: async (name) => ({ name, about: (await about(name)) ?? "", topics: [] }),
+    readme: async () => undefined,
+    file: async () => undefined,
+  };
+}
+
+interface TestVaultOptions {
+  categories?: string[];
+  about?: (repo: string) => Promise<string | undefined>;
+  /** A whole fake GitHub, instead of `about`. */
+  github?: GitHubSource;
+}
+
+/** A Vault in a fresh working directory with the given Categories, a fake GitHub and a fixed today. */
+export function vaultWith(options: TestVaultOptions = {}) {
   const dir = makeWorkingDir();
   const categories = options.categories ?? ["Tool", "RAG"];
   writeFile(dir, "categories.yml", categories.map((c) => `- ${JSON.stringify(c)}\n`).join(""));
   const vault = openVault(dir, {
-    lookupAbout: options.about ?? (async () => undefined),
+    github: options.github ?? gitHubWithAbout(options.about ?? (async () => undefined)),
     today: () => "2026-11-26",
   });
   return { dir, vault };

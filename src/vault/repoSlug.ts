@@ -8,6 +8,8 @@ export interface GitHubLink {
   repoSlug: string;
   /** The pasted link cleaned up: https, no `www.`, `.git`, query, fragment or unrelated sub-page. */
   url: string;
+  /** The folder inside the repository, when the link is to one. */
+  folder?: { path: string; branch: string };
 }
 
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -58,7 +60,7 @@ export function readGitHubLink(pasted: string): GitHubLink | undefined {
     folder.length > 0
       ? `https://github.com/${[owner, repo, "tree", branch!, ...folder].map(encodeURIComponent).join("/")}`
       : `https://github.com/${owner}/${repo}`;
-  return { repoSlug, url };
+  return folder.length > 0 ? { repoSlug, url, folder: { path: folder.join("/"), branch: branch! } } : { repoSlug, url };
 }
 
 /** The Repo Slug meant by a Repo Slug or a GitHub link, as someone may type or paste it. */

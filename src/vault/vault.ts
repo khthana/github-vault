@@ -16,8 +16,9 @@ import {
   type VaultSnapshot,
 } from "./shared";
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
+import type { GitHubFile, GitHubSource } from "./github";
 import { openSync } from "./sync";
-import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
+import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug, type GitHubLink } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
 
@@ -55,6 +56,19 @@ export interface ImportResult {
   categoriesCreated: string[];
 }
 
+/** What is known about a repository, or a folder in one, before it becomes an Entry. */
+export interface RepositoryLookup {
+  /** Under the repository's name today, which may not be the one asked for. */
+  repoSlug: string;
+  url: string;
+  /** The `owner/repo` asked for, when GitHub has since renamed it. */
+  renamedFrom?: string;
+  /** The Entry, when it is already in the Vault. */
+  existing?: Entry;
+  /** What GitHub says, or why it could not be found out; the latter only for an existing Entry. */
+  gitHub: { about: string; topics: string[]; readme?: GitHubFile } | { problem: VaultError };
+}
+
 export class VaultError extends Error {
   constructor(
     readonly code: VaultErrorCode,
@@ -68,8 +82,8 @@ export class VaultError extends Error {
 }
 
 export interface VaultOptions {
-  /** Fetches the GitHub "About" text for an `owner/repo`; may return undefined or throw. */
-  lookupAbout?: (repository: string) => Promise<string | undefined>;
+  /** Where facts about repositories come from. Without it, GitHub is never asked. */
+  github?: GitHubSource;
   /** Today's date as YYYY-MM-DD, used for Added Date. Defaults to the local date. */
   today?: () => string;
 }
@@ -92,7 +106,7 @@ async function readIfExists<T>(read: () => Promise<T>, fallback: T): Promise<T> 
 export function openVault(dir: string, options: VaultOptions = {}) {
   const entriesDir = join(dir, ENTRIES_DIR);
   const today = options.today ?? localToday;
-  const lookupAbout = options.lookupAbout ?? (async () => undefined);
+  const { github } = options;
   const { unsyncedChanges, sync } = openSync(dir);
 
   /** Every Entry file, each read on its own so one bad file doesn't hide the others. */
@@ -135,7 +149,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
 
   async function seedSummary(repository: string): Promise<string> {
     try {
-      return shortenTo(SUMMARY_MAX, oneLine((await lookupAbout(repository)) ?? ""));
+      return shortenTo(SUMMARY_MAX, oneLine((await github?.repository(repository))?.about ?? ""));
     } catch {
       return "";
     }
@@ -187,6 +201,41 @@ export function openVault(dir: string, options: VaultOptions = {}) {
       if ((e as NodeJS.ErrnoException).code === "EEXIST") throw duplicateError((await getEntry(entry.repoSlug)) ?? entry);
       throw e;
     }
+  }
+
+  /** Gathers what an Entry could be written from. A repository GitHub can't tell about is refused, unless it has an Entry. */
+  async function lookUpRepository(pasted: string): Promise<RepositoryLookup> {
+    const link = readLinkOrRefuse(pasted);
+    const existing = await getEntry(link.repoSlug);
+    try {
+      return await askGitHub(link, existing);
+    } catch (problem) {
+      if (!existing || !(problem instanceof VaultError)) throw problem;
+      return { repoSlug: link.repoSlug, url: link.url, existing, gitHub: { problem } };
+    }
+  }
+
+  async function askGitHub(link: GitHubLink, existing: Entry | undefined): Promise<RepositoryLookup> {
+    if (!github) throw new VaultError("github-unavailable", "This Vault is not connected to GitHub");
+    const asked = repositoryOf(link.repoSlug);
+    const found = await github.repository(asked);
+    if (!found) {
+      throw new VaultError("repository-not-found", `${asked} was not found on GitHub. It may be private, deleted or misspelt.`);
+    }
+    const readme = await readmeFor(github, asked, link);
+    const gitHub = { about: found.about, topics: found.topics, ...(readme ? { readme } : {}) };
+    if (sameRepoSlug(found.name, asked)) return { repoSlug: link.repoSlug, url: link.url, ...(existing ? { existing } : {}), gitHub };
+
+    const repoSlug = found.name + link.repoSlug.slice(asked.length);
+    const entry = existing ?? (await getEntry(repoSlug));
+    const url = link.url.replace(`/${asked}`, `/${found.name}`);
+    return { repoSlug, url, renamedFrom: asked, ...(entry ? { existing: entry } : {}), gitHub };
+  }
+
+  /** For a folder, its own README or SKILL.md says more than the repository's README. */
+  async function readmeFor(source: GitHubSource, repository: string, { folder }: GitHubLink): Promise<GitHubFile | undefined> {
+    const own = folder && ((await source.readme(repository, folder)) ?? (await source.file(repository, folder, "SKILL.md")));
+    return own ?? source.readme(repository);
   }
 
   async function addEntry(input: NewEntry): Promise<Entry> {
@@ -397,6 +446,7 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     listEntries,
     getEntry,
     existingEntry,
+    lookUpRepository,
     addEntry,
     editEntry,
     deleteEntry,

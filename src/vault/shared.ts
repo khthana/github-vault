@@ -46,6 +46,9 @@ export const VAULT_ERROR_CODES = [
   "category-in-use",
   "invalid-vault",
   "invalid-date",
+  "repository-not-found",
+  "github-rate-limited",
+  "github-unavailable",
 ] as const;
 export type VaultErrorCode = (typeof VAULT_ERROR_CODES)[number];
 
