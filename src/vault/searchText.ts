@@ -17,11 +17,21 @@ export function fold(text: string): string {
  */
 export function plainLines(markdown: string): string[] {
   const tokens = readBlocks(markdown);
-  const addresses: string[] = [];
-  marked.walkTokens(tokens, (token) => {
-    if (token.type === "link" && token.href !== token.text) addresses.push(token.href);
-  });
+  const addresses = linkTokens(tokens).flatMap(({ href, text }) => (href === text ? [] : [href]));
   return [...textOf(tokens).split("\n"), ...addresses].map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+/** The addresses a Description links to. One that is only written as code is not a link. */
+export function linksIn(markdown: string): string[] {
+  return linkTokens(readBlocks(markdown)).map(({ href }) => href);
+}
+
+function linkTokens(tokens: Token[]): Tokens.Link[] {
+  const links: Tokens.Link[] = [];
+  marked.walkTokens(tokens, (token) => {
+    if (token.type === "link") links.push(token as Tokens.Link);
+  });
+  return links;
 }
 
 /** An HTML block can hide the Markdown that follows it, so its tags are dropped and the rest is read again. */

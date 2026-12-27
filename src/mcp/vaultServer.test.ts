@@ -142,8 +142,25 @@ describe("reading the Vault", () => {
       tags: ["agents", "mcp"],
       summary: "Stateful agents",
       addedDate: "2026-11-26",
+      related: [{ repoSlug: "acme/memory", displayName: "memory", reasons: ["shared Tag #mcp"] }],
     });
     expect(texts[1]).toBe(entry.description);
+  });
+
+  it("gives an Entry's Related Entries with the reasons, and leaves them out when there are none", async () => {
+    const { json, vault } = await connectedWithEntries();
+    await vault.addEntry({ url: "https://github.com/acme/notes", category: "RAG", description: "See https://github.com/letta-ai/letta" });
+    await vault.addEntry({ url: "https://github.com/acme/alone", category: "RAG" });
+
+    expect((await json("get_entry", { repoSlug: "acme/notes" })).related).toEqual([
+      { repoSlug: "letta-ai/letta", displayName: "Letta", reasons: ["linked from the Description"] },
+    ]);
+    expect((await json("get_entry", { repoSlug: "letta-ai/letta" })).related).toContainEqual({
+      repoSlug: "acme/notes",
+      displayName: "notes",
+      reasons: ["its Description links here"],
+    });
+    expect(await json("get_entry", { repoSlug: "acme/alone" })).not.toHaveProperty("related");
   });
 
   it("finds an Entry by its GitHub URL, or a Repo Slug with stray spaces or slashes", async () => {

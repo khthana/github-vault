@@ -7,6 +7,7 @@ import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { browseEntries } from "../vault/browse";
 import { GAPS, type EntryWithGaps } from "../vault/gaps";
+import { relatedEntries } from "../vault/related";
 import { repoSlugFrom, sameRepoSlug } from "../vault/repoSlug";
 import { plainLines } from "../vault/searchText";
 import { shortenTo } from "../vault/shared";
@@ -88,7 +89,9 @@ export function createVaultServer(vault: Vault): McpServer {
     "get_entry",
     {
       title: "Read an Entry",
-      description: "Returns one Entry in full: its fields, then its Description (the user's notes, in Markdown).",
+      description:
+        "Returns one Entry in full: its fields, then its Description (the user's notes, in Markdown). " +
+        "`related` lists up to five other Entries close to it, strongest first, with the reasons; read those to compare alternatives. It is left out when there are none.",
       inputSchema: z.strictObject({
         repoSlug: z.string().describe("The Entry's Repo Slug, `owner/repo` or `owner/repo/folder`, or its GitHub URL."),
       }),
@@ -96,8 +99,10 @@ export function createVaultServer(vault: Vault): McpServer {
     },
     ({ repoSlug }) =>
       answer(async () => {
-        const { description, ...fields } = await vault.existingEntry(repoSlugFrom(repoSlug));
-        return [JSON.stringify(fields), description];
+        const entry = await vault.existingEntry(repoSlugFrom(repoSlug));
+        const { description, ...fields } = entry;
+        const related = relatedEntries(entry, await vault.listEntries());
+        return [JSON.stringify({ ...fields, ...(related.length > 0 ? { related } : {}) }), description];
       }),
   );
 

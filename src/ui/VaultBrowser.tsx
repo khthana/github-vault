@@ -5,6 +5,7 @@ import { sameCategory, type CategoryUsage, type ListedEntry } from "../vault/sha
 import { DescriptionsStatus } from "./DescriptionsStatus";
 import { EntryCards } from "./EntryCards";
 import { EntryDetail } from "./EntryDetail";
+import { RelatedEntries } from "./RelatedEntries";
 import { RemovableTag } from "./TagList";
 import { useRoute, type NavigateOptions } from "./useRoute";
 import type { DescriptionsState } from "./useSnapshot";
@@ -41,7 +42,17 @@ export function VaultBrowser<E extends ListedEntry>({ entries, categories, descr
     }
     // From one Entry a Tag leads to all that share it, whatever the list was narrowed to before.
     const tagHref = (tag: string) => routeHash({ view: "list", browse: { query: "", tags: [tag], sort: browse.sort } });
-    return <EntryDetail entry={entry} descriptions={descriptions} backHref={backHref} tagHref={tagHref} actions={actions} />;
+    const detailHref = (repoSlug: string) => routeHash({ view: "entry", repoSlug, browse });
+    return (
+      <EntryDetail
+        entry={entry}
+        descriptions={descriptions}
+        related={<RelatedEntries entry={entry} entries={entries} detailHref={detailHref} />}
+        backHref={backHref}
+        tagHref={tagHref}
+        actions={actions}
+      />
+    );
   }
 
   const update: UpdateBrowse = (changes, options) =>

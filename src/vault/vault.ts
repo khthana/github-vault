@@ -20,6 +20,7 @@ import {
 import { findProblems, isIsoDate, type CategoryList, type EntryFile } from "./validation";
 import { entriesWithGaps, gapsOf, GAP_NAMES, GAPS, type EntryWithGaps, type GapFill } from "./gaps";
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
+import { relatedEntries } from "./related";
 import { openSync } from "./sync";
 import { normalTags, tagsInUse, tagTooLong } from "./tags";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
@@ -529,7 +530,10 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     const version = createHash("sha256").update(JSON.stringify(descriptions)).digest("hex").slice(0, 16);
     const listing = {
       categories: await listCategories(),
-      entries: entries.map(({ description: _, ...listed }) => listed),
+      entries: entries.map((entry) => {
+        const { description: _, ...listed } = entry;
+        return { ...listed, related: relatedEntries(entry, entries) };
+      }),
       descriptionsFile: `descriptions-${version}.json`,
     };
     return { listing, descriptions };

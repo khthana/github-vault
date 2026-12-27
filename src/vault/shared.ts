@@ -108,12 +108,23 @@ export interface ValidationProblem {
 }
 
 /** An Entry whose Description may still be missing: the public site shows the list before those have loaded. */
-export type ListedEntry = Omit<Entry, "description"> & { description?: string };
+export type ListedEntry = Omit<Entry, "description"> & {
+  description?: string;
+  /** Worked out at build time for the public site, since it takes the Descriptions; the editor does it when needed. */
+  related?: RelatedEntry[];
+};
+
+/** An Entry close to another one, with the reasons in words, strongest first. */
+export interface RelatedEntry {
+  repoSlug: string;
+  displayName: string;
+  reasons: string[];
+}
 
 /** What the site loads first: everything but the Descriptions, and the name of the file that holds them. */
 export interface SnapshotListing {
   categories: CategoryUsage[];
-  entries: Omit<Entry, "description">[];
+  entries: (Omit<Entry, "description"> & { related: RelatedEntry[] })[];
   descriptionsFile: string;
 }
 
@@ -130,7 +141,7 @@ export interface VaultSnapshot {
 export const LISTING_FILE = "listing.json";
 
 /** Whole Entries again, once the Descriptions are there. */
-export function withDescriptions(entries: ListedEntry[], descriptions: SnapshotDescriptions): Entry[] {
+export function withDescriptions(entries: ListedEntry[], descriptions: SnapshotDescriptions): (ListedEntry & Entry)[] {
   return entries.map((entry) => ({ ...entry, description: descriptions[entry.repoSlug] ?? "" }));
 }
 

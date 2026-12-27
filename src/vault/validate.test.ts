@@ -111,8 +111,8 @@ describe("building the Snapshot", () => {
       { name: "RAG", entryCount: 0 },
     ]);
     expect(listing.entries).toEqual([
-      { ...arrow, repoSlug: "apache/arrow", tags: [] },
-      { ...react, repoSlug: "facebook/react", tags: [] },
+      { ...arrow, repoSlug: "apache/arrow", tags: [], related: [] },
+      { ...react, repoSlug: "facebook/react", tags: [], related: [] },
     ]);
     expect(descriptions).toEqual({ "apache/arrow": "Columns\n", "facebook/react": "Notes\n" });
   });
@@ -121,7 +121,17 @@ describe("building the Snapshot", () => {
     const vault = handEditedVault(files);
     const { listing, descriptions } = JSON.parse(JSON.stringify(await vault.buildSnapshot())) as VaultSnapshot;
 
-    expect(withDescriptions(listing.entries, descriptions)).toEqual(await vault.listEntries());
+    expect(withDescriptions(listing.entries, descriptions)).toMatchObject(await vault.listEntries());
+  });
+
+  it("works out the Related Entries, so that they don't have to wait for the Descriptions", async () => {
+    const linking = entryFile(arrow, "Shown with [React](https://github.com/facebook/react)\n");
+    const { listing } = await handEditedVault({ ...files, "entries/apache__arrow.md": linking }).buildSnapshot();
+
+    expect(listing.entries.map(({ related }) => related)).toEqual([
+      [{ repoSlug: "facebook/react", displayName: "React", reasons: ["linked from the Description"] }],
+      [{ repoSlug: "apache/arrow", displayName: "Arrow", reasons: ["its Description links here"] }],
+    ]);
   });
 
   it("names the Descriptions file after what is in it, so that an older copy is never taken for it", async () => {

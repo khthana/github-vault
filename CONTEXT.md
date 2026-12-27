@@ -40,6 +40,10 @@ _Avoid_: Label, keyword, topic (GitHub's own "topics" are not Tags), Category
 A Summary, Description or Tags that an Entry doesn't have yet. An Entry with Gaps is still valid.
 _Avoid_: Missing field, Validation Problem (which stops a deploy)
 
+**Related Entry**:
+Another Entry the Vault works out to be close to one, always with the reason: one Description links to the other's repository, both are about the same repository, or they share Tags. Sharing a Category is not a reason. The curator relates two Entries by writing a link, not by picking from a list.
+_Avoid_: Similar Entry, recommendation, see also
+
 **Unsynced Change**:
 A local edit to the Vault (add, edit or delete of an Entry or Category) not yet published to GitHub.
 _Avoid_: Draft, pending change, dirty

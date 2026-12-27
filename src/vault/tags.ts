@@ -1,5 +1,5 @@
 /** Tag rules (see CONTEXT.md): what makes two spellings the same Tag, and which Tags are in use. Browser-safe. */
-import type { Entry, TagUsage } from "./shared";
+import type { ListedEntry, TagUsage } from "./shared";
 
 export const TAG_MAX = 40;
 
@@ -31,7 +31,7 @@ export function tagTooLong(tag: string): string | undefined {
 }
 
 /** Every Tag in use with its number of Entries, most used first, then by name. */
-export function tagsInUse(entries: Entry[]): TagUsage[] {
+export function tagsInUse(entries: Pick<ListedEntry, "tags">[]): TagUsage[] {
   const counts = new Map<string, number>();
   for (const tag of entries.flatMap((entry) => entry.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   return [...counts]

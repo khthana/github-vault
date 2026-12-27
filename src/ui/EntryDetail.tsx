@@ -8,6 +8,8 @@ import type { DescriptionsState } from "./useSnapshot";
 interface Props<E extends ListedEntry> {
   entry: E;
   descriptions: DescriptionsState;
+  /** The list of Related Entries; above the Description, so that it stays in place when that arrives. */
+  related: ReactNode;
   /** The list as it was (search, filter, sort) before this Entry was opened. */
   backHref: string;
   /** The list of every Entry that has the Tag. */
@@ -16,7 +18,7 @@ interface Props<E extends ListedEntry> {
 }
 
 /** One Entry in full: its Description rendered as sanitised Markdown, and a way to the repository. */
-export function EntryDetail<E extends ListedEntry>({ entry, descriptions, backHref, tagHref, actions }: Props<E>) {
+export function EntryDetail<E extends ListedEntry>({ entry, descriptions, related, backHref, tagHref, actions }: Props<E>) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   // A new view: start at its top, and tell keyboard and screen-reader users where they are.
@@ -44,6 +46,7 @@ export function EntryDetail<E extends ListedEntry>({ entry, descriptions, backHr
         {actions?.(entry)}
         <span className="hint push-right">Added {entry.addedDate}</span>
       </div>
+      {related}
       <DescriptionsStatus descriptions={descriptions} loadingText="Loading the Description…" failedText="Could not load the Description." />
       {entry.description !== undefined &&
         (entry.description.trim() ? <Markdown source={entry.description} /> : <p className="hint">No Description yet.</p>)}

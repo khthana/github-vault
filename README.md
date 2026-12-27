@@ -48,6 +48,16 @@ Sync commits the changed data files, brings in changes made elsewhere, and sends
 - **It never overwrites.** If the same part of an Entry, or of the Category list, changed in two places, Sync stops and names the file. Your version is kept in a local commit. Run `git pull --rebase --autostash`, combine the two versions, finish the rebase, then Sync again. Edits to different parts are combined automatically.
 - **Publishing is not instant.** The site changes once the checks on GitHub have passed.
 
+## Related Entries
+
+An Entry's own page lists up to five other Entries close to it, each with the reason. The strongest reason comes first:
+
+1. One Description links to the other's repository. To relate two Entries yourself, write a link to one in the Description of the other; it works in both directions.
+2. Both are about the same repository, for example two of its folders.
+3. They share Tags. A Tag that few Entries have counts for more than a common one.
+
+Sharing only a Category doesn't relate two Entries. Claude Code gets the same list when it reads an Entry.
+
 ## Use the Vault from Claude Code
 
 Register the MCP server once and it works in every project on your machine. In this repository's folder, after `npm ci`, run:
