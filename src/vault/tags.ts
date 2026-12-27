@@ -24,6 +24,11 @@ export function normalTags(texts: string[]): string[] {
   return [...new Set(texts.map(normalTag).filter(Boolean))];
 }
 
+/** The same Tags with one renamed, in its place and never twice, or taken out when there is no new name. */
+export function withTagReplaced(tags: string[], from: string, to?: string): string[] {
+  return normalTags(tags.flatMap((tag) => (tag !== from ? [tag] : to === undefined ? [] : [to])));
+}
+
 /** What is wrong with a Tag that is too long, if it is. */
 export function tagTooLong(tag: string): string | undefined {
   const length = [...tag].length;

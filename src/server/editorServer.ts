@@ -22,7 +22,7 @@ export function createEditorServer(vault: Vault, serveUi: (req: IncomingMessage,
   };
 
   /**
-   * Routes on one item, at `/api/<collection>/<id>`. The id (a Repo Slug, Category name, Tag or link) may
+   * Routes on one item, at `/api/<collection>/<id>`. The id (a Repo Slug, Category name or Tag) may
    * contain "/", so it arrives URL-encoded as a single path segment.
    */
   const itemRoutes: Record<string, ItemHandler> = {
@@ -30,9 +30,9 @@ export function createEditorServer(vault: Vault, serveUi: (req: IncomingMessage,
     "DELETE entries": (repoSlug) => vault.deleteEntry(repoSlug).then(() => ({})),
     "PUT categories": (name, body) => vault.renameCategory(name, nameIn(body)),
     "DELETE categories": (name) => vault.removeCategory(name).then(() => ({})),
-    "PUT tags": (tag, body) => vault.renameTag(tag, nameIn(body)),
+    "PUT tags": (tag, body) => vault.renameTag(tag, nameIn(body), { merge: (body as { merge?: unknown } | null)?.merge === true }),
     "DELETE tags": (tag) => vault.removeTag(tag).then(() => ({})),
-    "GET topics": (link) => vault.knownTopics(link),
+    "GET topics": (repoSlug) => vault.knownTopics(repoSlug),
   };
 
   function routeFor(method: string, path: string): Handler | undefined {

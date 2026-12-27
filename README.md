@@ -113,7 +113,7 @@ claude mcp add --scope user github-vault -- node "$PWD/src/mcp/start.mjs"
 
 This works in PowerShell, Git Bash, and macOS and Linux shells, but not in the older Command Prompt. New Claude Code sessions can then answer questions such as "what have I saved about agent memory?", and check the Vault by themselves when you ask for a recommendation. The editor doesn't need to be running.
 
-Claude reads the files on your machine, Unsynced Changes included. It can search, read, add and edit Entries. It can't delete an Entry, manage Categories or Sync.
+Claude reads the files on your machine, Unsynced Changes included. It can search, read, add and edit Entries. It can't delete an Entry, manage Categories, rename or remove a Tag on all Entries, or Sync.
 
 - **Check it:** `claude mcp get github-vault`
 - **Remove it:** `claude mcp remove --scope user github-vault`

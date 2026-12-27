@@ -1,6 +1,9 @@
 import { useState } from "react";
 
-/** Saving changes one at a time: after each, `onChanged` reads the Vault again; a refusal is kept to show instead. */
+/**
+ * Saving changes one at a time. After each, `onChanged` reads the Vault again: also after a failure, which may have
+ * come part-way or because the page was out of date. The error is kept to show.
+ */
 export function useSaving(onChanged: () => void) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -11,12 +14,12 @@ export function useSaving(onChanged: () => void) {
     setError(undefined);
     try {
       await action();
-      onChanged();
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       return false;
     } finally {
+      onChanged();
       setSaving(false);
     }
   }

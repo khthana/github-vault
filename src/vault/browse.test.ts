@@ -7,7 +7,7 @@ import {
   sortInEffect,
   sortsOffered,
   toggleTag,
-  withTagReplaced,
+  followingTag,
   type BrowseState,
   type FoundEntry,
   type Route,
@@ -148,11 +148,11 @@ describe("a filter by a Tag that is renamed or removed", () => {
   const browse = { query: "x", tags: ["agent", "ui"] };
 
   it("follows the Tag to its new name, once, or lets go of it", () => {
-    expect(withTagReplaced(browse, "agent", "agents")).toEqual({ query: "x", tags: ["agents", "ui"] });
-    expect(withTagReplaced(browse, "agent", "ui")).toEqual({ query: "x", tags: ["ui"] });
-    expect(withTagReplaced(browse, "agent")).toEqual({ query: "x", tags: ["ui"] });
-    expect(withTagReplaced(browse, "web", "site")).toEqual(browse);
-    expect(withTagReplaced({ query: "" }, "web", "site")).toEqual({ query: "" });
+    expect(followingTag(browse, "agent", "agents")).toEqual({ query: "x", tags: ["agents", "ui"] });
+    expect(followingTag(browse, "agent", "ui")).toEqual({ query: "x", tags: ["ui"] });
+    expect(followingTag(browse, "agent")).toEqual({ query: "x", tags: ["ui"] });
+    expect(followingTag(browse, "web", "site")).toEqual(browse);
+    expect(followingTag({ query: "" }, "web", "site")).toEqual({ query: "" });
   });
 });
 

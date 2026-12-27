@@ -74,6 +74,7 @@ export const VAULT_ERROR_CODES = [
   "tag-too-long",
   "blank-tag",
   "unknown-tag",
+  "tag-in-use",
   "entry-not-found",
   "field-not-empty",
   "invalid-category-name",

@@ -130,9 +130,30 @@ describe("renaming a Tag", () => {
   it("merges it into a Tag already in use, which no Entry then has twice", async () => {
     const { vault, tags } = await vaultOf({ "a/one": ["agent", "ui", "agents"], "b/two": ["agent"], "c/three": ["agents"] });
 
-    expect(await vault.renameTag("agent", "agents")).toEqual({ name: "agents", entryCount: 3 });
+    expect(await vault.renameTag("agent", "agents", { merge: true })).toEqual({ name: "agents", entryCount: 3 });
 
     expect(await tags()).toEqual({ "a/one": ["agents", "ui"], "b/two": ["agents"], "c/three": ["agents"] });
+  });
+
+  it("refuses to merge unless asked to, and says how many Entries have the other Tag", async () => {
+    const { vault } = await vaultOf({ "a/one": ["agent"], "b/two": ["agents"], "c/three": ["agents"] });
+
+    await expect(vault.renameTag("agent", "Agents")).rejects.toMatchObject({ code: "tag-in-use", message: expect.stringMatching(/agents.*2 Entries/) });
+    expect(await vault.unsyncedChanges()).toEqual([]);
+  });
+
+  it("changes the file an Entry is in, even if that has the wrong name, and no other", async () => {
+    const { dir, vault } = await vaultOf({ "a/one": ["ui"], "b/two": ["agent"] });
+    const misnamed = join(dir, "entries", "b__two.md");
+    const other = readFileSync(misnamed, "utf8").replace("Notes", "Other notes").replace("agent", "web");
+    writeFile(dir, "entries/wrong.md", readFileSync(misnamed, "utf8"));
+    writeFile(dir, "entries/b__two.md", other);
+
+    await vault.renameTag("agent", "agents");
+
+    expect(readFileSync(misnamed, "utf8")).toBe(other);
+    expect(readFileSync(join(dir, "entries", "wrong.md"), "utf8")).toContain('- "agents"');
+    expect(readdirSync(join(dir, "entries"))).toHaveLength(3);
   });
 
   it("changes nothing when the new name is another spelling of the same Tag", async () => {
@@ -158,12 +179,12 @@ describe("renaming a Tag", () => {
     const locked = join(dir, "entries", "b__two.md");
     chmodSync(locked, 0o444);
 
-    await expect(vault.renameTag("agent", "agents")).rejects.toThrow();
+    await expect(vault.renameTag("agent", "agents", { merge: true })).rejects.toThrow();
     expect(await vault.validate()).toEqual([]);
     expect((await tags())["b/two"]).toEqual(["agent"]);
 
     chmodSync(locked, 0o644);
-    await vault.renameTag("agent", "agents");
+    await vault.renameTag("agent", "agents", { merge: true });
     expect(await tags()).toEqual({ "a/one": ["agents"], "b/two": ["agents"], "c/three": ["agents"] });
   });
 });
@@ -198,10 +219,10 @@ describe("a repository's GitHub topics", () => {
     const topics = ["mcp", "x".repeat(41), "Agent Memory"];
     writeFile(dir, "github-facts.json", JSON.stringify({ repositories: { "old/kit": found("New/Kit", topics), "a/gone": { checked: "2026-12-27", missing: true } } }));
 
-    for (const url of ["https://github.com/OLD/kit", "https://github.com/new/kit/tree/main/skills/play"]) {
-      expect(await vault.knownTopics(url)).toEqual(["mcp", "agent-memory"]);
+    for (const repoSlug of ["OLD/kit", "new/kit/skills/play"]) {
+      expect(await vault.knownTopics(repoSlug)).toEqual(["mcp", "agent-memory"]);
     }
-    for (const url of ["https://github.com/a/gone", "https://github.com/a/unchecked", "not a link"]) expect(await vault.knownTopics(url)).toEqual([]);
+    for (const repoSlug of ["a/gone", "a/unchecked"]) expect(await vault.knownTopics(repoSlug)).toEqual([]);
   });
 
   it("are not added to an Entry, nor shown with its GitHub Facts", async () => {

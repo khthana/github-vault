@@ -59,7 +59,12 @@ describe("Tag upkeep", () => {
     expect((await send("DELETE", `/api/tags/${encodeURIComponent("c#")}`, own)).status).toBe(200);
     expect((await vault.existingEntry("facebook/react")).tags).toEqual(["work"]);
 
-    const topics = await send("GET", `/api/topics/${encodeURIComponent("https://github.com/facebook/react")}`, own);
+    await vault.addEntry({ url: "https://github.com/acme/tool", category: "Tool", tags: ["job"] });
+    const mergeWork = (merge?: boolean) => send("PUT", "/api/tags/work", own, JSON.stringify({ name: "job", merge }));
+    expect(JSON.parse((await mergeWork()).text)).toMatchObject({ code: "tag-in-use" });
+    expect(JSON.parse((await mergeWork(true)).text)).toEqual({ name: "job", entryCount: 2 });
+
+    const topics = await send("GET", `/api/topics/${encodeURIComponent("facebook/react")}`, own);
     expect(JSON.parse(topics.text)).toEqual(["ui"]);
   });
 });

@@ -5,7 +5,7 @@ import { useSaving } from "./useSaving";
 
 interface Props {
   categories: CategoryUsage[];
-  /** Called after any change, so the Vault is read again. */
+  /** Called after a change, or a failed one, so the Vault is read again. */
   onChanged: () => void;
   onClose: () => void;
 }

@@ -25,7 +25,7 @@ import { entriesWithGaps, gapsOf, GAP_NAMES, GAPS, type EntryWithGaps, type GapF
 import type { GitHubFile, GitHubFolder, GitHubSource } from "./github";
 import { relatedEntries } from "./related";
 import { openSync } from "./sync";
-import { normalTag, normalTags, tagsInUse, tagTooLong } from "./tags";
+import { normalTag, normalTags, tagsInUse, tagTooLong, withTagReplaced } from "./tags";
 import { entryFileNameOf, readGitHubLink, repositoryNameOf, repositoryOf, sameRepoSlug } from "./repoSlug";
 
 export { sameRepoSlug } from "./repoSlug";
@@ -89,7 +89,7 @@ export class VaultError extends Error {
   constructor(
     readonly code: VaultErrorCode,
     message: string,
-    /** "category-in-use": how many Entries still use the Category. "invalid-vault": what is wrong. */
+    /** "category-in-use" and "tag-in-use": how many Entries have it. "invalid-vault": what is wrong. */
     readonly details: { entryCount?: number; problems?: ValidationProblem[] } = {},
   ) {
     super(message);
@@ -172,13 +172,11 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   /**
-   * The GitHub topics known since the last refresh for the repository a link is about, written as Tags would be;
-   * those too long for a Tag are left out. Nothing is asked of GitHub.
+   * The GitHub topics known since the last refresh for a repository, or the one a folder is in, written as Tags
+   * would be; those too long for a Tag are left out. Nothing is asked of GitHub.
    */
-  async function knownTopics(pasted: string): Promise<string[]> {
-    const link = readGitHubLink(pasted);
-    if (!link) return [];
-    return normalTags(topicsOf((await readFacts()).facts, repositoryOf(link.repoSlug))).filter((topic) => !tagTooLong(topic));
+  async function knownTopics(repoSlug: string): Promise<string[]> {
+    return normalTags(topicsOf((await readFacts()).facts, repositoryOf(repoSlug))).filter((topic) => !tagTooLong(topic));
   }
 
   /** Asks GitHub about every repository in the Vault and records the answers, except in a dry run. */
@@ -259,36 +257,61 @@ export function openVault(dir: string, options: VaultOptions = {}) {
   }
 
   /**
-   * Renames a Tag on every Entry that has it, or merges it into the other Tag if the new name is in use. Each
-   * Entry is changed on its own, so after a failure part-way the rest still has the old Tag, and doing it again
-   * finishes the job.
+   * Renames a Tag on every Entry that has it. If the new name is in use, that merges the two for good, so it is
+   * refused unless `merge` says that this is meant. After a failure part-way, the rest still has the old Tag, and
+   * doing it again finishes the job.
    */
-  async function renameTag(from: string, to: string): Promise<TagUsage> {
+  async function renameTag(from: string, to: string, { merge = false }: { merge?: boolean } = {}): Promise<TagUsage> {
     const [newName] = checkedTags([to]);
     if (newName === undefined) throw new VaultError("blank-tag", "A Tag must not be blank");
-    const oldName = normalTag(from);
-    if (newName === oldName) return { name: newName, entryCount: (await entriesTagged(oldName)).length };
-    await replaceTag(oldName, [newName]);
-    return { name: newName, entryCount: (await entriesTagged(newName)).length };
+    const tag = await tagOrRefuse(from);
+    if (newName === tag.name) return tag;
+    const other = (await listTags()).find(({ name }) => name === newName);
+    if (other && !merge) {
+      const { entryCount } = other;
+      throw new VaultError("tag-in-use", `"${newName}" is already in use, on ${entryCountText(entryCount)}`, { entryCount });
+    }
+    await changeEntriesTagged(tag.name, newName);
+    return tagOrRefuse(newName);
   }
 
   /** Removes a Tag from every Entry that has it. A failure part-way is as harmless as in `renameTag`. */
   async function removeTag(wanted: string): Promise<void> {
-    await replaceTag(normalTag(wanted), []);
+    const { name } = await tagOrRefuse(wanted);
+    await changeEntriesTagged(name);
   }
 
-  async function replaceTag(name: string, replacement: string[]): Promise<void> {
-    for (const entry of await entriesTagged(name)) {
-      const tags = normalTags(entry.tags.flatMap((tag) => (tag === name ? replacement : [tag])));
-      await writeFile(entryPath(entry.repoSlug), serializeEntry({ ...entry, tags }));
+  async function changeEntriesTagged(tag: string, newName?: string): Promise<void> {
+    await changeEntries((entry) =>
+      entry.tags.includes(tag) ? { ...entry, tags: withTagReplaced(entry.tags, tag, newName) } : undefined,
+    );
+  }
+
+  /** A Tag in any spelling; one that no Entry has is refused. */
+  async function tagOrRefuse(wanted: string): Promise<TagUsage> {
+    const name = normalTag(wanted);
+    const tag = (await listTags()).find((known) => known.name === name);
+    if (!tag) throw new VaultError("unknown-tag", `No Entry has the Tag "${name}"`);
+    return tag;
+  }
+
+  /**
+   * Changes every Entry for which `change` gives a new version, and returns how many. Each is written to the file it
+   * was read from, whatever its name, and read again just before, so that an edit made in the meantime is kept.
+   */
+  async function changeEntries(change: (entry: Entry) => Entry | undefined): Promise<number> {
+    let changed = 0;
+    for (const file of await readEntryFiles()) {
+      if ("error" in file) throw new Error(file.error);
+      if (!change(file.entry)) continue;
+      const path = join(entriesDir, file.fileName);
+      const text = await readIfExists(() => readFile(path, "utf8"), undefined);
+      const next = text === undefined ? undefined : change(parseEntry(file.fileName, text).entry);
+      if (!next) continue;
+      await writeFile(path, serializeEntry(next));
+      changed++;
     }
-  }
-
-  /** The Entries that have a Tag, given in normal form; a Tag that no Entry has is refused. */
-  async function entriesTagged(name: string): Promise<Entry[]> {
-    const tagged = (await readEntries()).filter((entry) => entry.tags.includes(name));
-    if (tagged.length === 0) throw new VaultError("unknown-tag", `No Entry has the Tag "${name}"`);
-    return tagged;
+    return changed;
   }
 
   /** Like `findEntry`, but an unknown Repo Slug is refused. */
@@ -513,16 +536,15 @@ export function openVault(dir: string, options: VaultOptions = {}) {
     const clash = names.find((known, i) => i !== index && sameCategory(known, newName));
     if (clash) throw new VaultError("duplicate-category", `"${clash}" is already a Category`);
 
-    const moving = await entriesIn(oldName);
-    if (newName === oldName) return { name: newName, entryCount: moving.length };
+    if (newName === oldName) return { name: newName, entryCount: (await entriesIn(oldName)).length };
 
     const caseOnly = sameCategory(oldName, newName);
     if (!caseOnly) await writeCategories(names.flatMap((name, i) => (i === index ? [name, newName] : [name])));
-    for (const entry of moving) {
-      await writeFile(entryPath(entry.repoSlug), serializeEntry({ ...entry, category: newName }));
-    }
+    const entryCount = await changeEntries((entry) =>
+      sameCategory(entry.category, oldName) ? { ...entry, category: newName } : undefined,
+    );
     await writeCategories(names.map((name, i) => (i === index ? newName : name)));
-    return { name: newName, entryCount: moving.length };
+    return { name: newName, entryCount };
   }
 
   /** Removes a Category nobody uses; refused while any Entry is in it. */

@@ -24,7 +24,10 @@ Spec: stories 31, 36, 37; "Tags".
 **Choices.**
 
 - Merging is renaming to a Tag already in use, so there is one form for both. While the new name is typed, it says how the name will be written and how many Entries change, and the button reads "Merge" instead of "Rename".
+- The Vault module merges only when asked to. The review showed that a Tag another program had just started using was merged without the warning, because the page's list was out of date. Now that is refused, and the form then shows the warning.
+- After a failure the editor reads the Vault again, so it shows what did change.
 - A failure part-way needs no repair: each Entry is changed on its own, and the rest keep the old Tag until the rename or removal is done again.
 - A list filtered by the Tag follows it to its new name, and drops the filter when the Tag is removed.
 - Topics come from the last weekly refresh; GitHub is not asked while the form is open. So a repository that is new to the Vault has no topic suggestions until the next refresh. When Claude drafts an Entry, it does see the topics.
 - Topics are offered in the normal form of a Tag, and those over 40 characters are left out. They are read separately from the GitHub Facts, so they still don't reach the public site or the MCP tools' answers about Entries (ADR-0003).
+- An Entry is written back to the file it was read from, and read again just before. A file with the wrong name (a Validation Problem) used to make a rename write to another file, and could overwrite the Entry in it. Renaming a Category had the same fault and is fixed too.

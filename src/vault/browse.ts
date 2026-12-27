@@ -5,7 +5,7 @@
 import { repositoryNameOf } from "./repoSlug";
 import { fold, passageAround, plainLines, quotable, type PassagePart, type QuotableLine } from "./searchText";
 import { sameCategory, type ListedEntry } from "./shared";
-import { normalTags } from "./tags";
+import { normalTags, withTagReplaced } from "./tags";
 import { needsAttention } from "./upstream";
 
 /** In the order offered; the first one offered is used when none is chosen. */
@@ -65,9 +65,8 @@ export function toggleTag(browse: BrowseState, tag: string): BrowseState {
 }
 
 /** The same view once a Tag is renamed (or merged into `to`), or removed. */
-export function withTagReplaced(browse: BrowseState, from: string, to?: string): BrowseState {
-  if (!browse.tags?.includes(from)) return browse;
-  return { ...browse, tags: normalTags(browse.tags.flatMap((tag) => (tag !== from ? [tag] : to === undefined ? [] : [to]))) };
+export function followingTag(browse: BrowseState, from: string, to?: string): BrowseState {
+  return browse.tags?.includes(from) ? { ...browse, tags: withTagReplaced(browse.tags, from, to) } : browse;
 }
 
 /** The sorts that make sense now: there is a best match only while searching. */

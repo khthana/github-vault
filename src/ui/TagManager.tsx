@@ -8,31 +8,31 @@ import { followTag } from "./useRoute";
 interface Props {
   /** Every Tag in the Vault, most used first. */
   tags: TagUsage[];
-  /** Called after any change, so the Vault is read again. */
+  /** Called after a change, or a failed one, so the Vault is read again. */
   onChanged: () => void;
   onClose: () => void;
 }
 
-/** What is being done to one Tag; `to` is the new name as typed so far. */
-type Open = { tag: string; to: string } | { tag: string; removing: true };
+/** The Tag whose row is open, and for what; `to` is the new name as typed so far. */
+type OpenRow = { kind: "rename"; tag: string; to: string } | { kind: "remove"; tag: string };
 
 /** Every Tag with its Entry count: rename one, merge it into another, or remove it from all Entries. */
 export function TagManager({ tags, onChanged, onClose }: Props) {
-  const [open, setOpen] = useState<Open | undefined>();
-  /** The Tag whose question was answered with "no", and the button that asked it, which gets the focus back. */
-  const [leftAt, setLeftAt] = useState<{ tag: string; button: "rename" | "remove" } | undefined>();
+  const [open, setOpen] = useState<OpenRow | undefined>();
+  /** The row closed last without a change: the button that opened it gets the focus back. */
+  const [leftAt, setLeftAt] = useState<Pick<OpenRow, "kind" | "tag"> | undefined>();
   const heading = useRef<HTMLHeadingElement>(null);
   const { saving, error, save, clearError } = useSaving(onChanged);
 
-  function start(next: Open) {
+  function start(next: OpenRow) {
     clearError();
     setLeftAt(undefined);
     setOpen(next);
   }
 
-  function leave(tag: string, button: "rename" | "remove") {
+  function leave({ kind, tag }: OpenRow) {
     clearError();
-    setLeftAt({ tag, button });
+    setLeftAt({ kind, tag });
     setOpen(undefined);
   }
 
@@ -67,7 +67,7 @@ export function TagManager({ tags, onChanged, onClose }: Props) {
         <ul className="usage-list">
           {tags.map((usage) => {
             const { name, entryCount } = usage;
-            if (open?.tag === name && "to" in open) {
+            if (open?.tag === name && open.kind === "rename") {
               return (
                 <li key={name}>
                   <RenameForm
@@ -75,9 +75,9 @@ export function TagManager({ tags, onChanged, onClose }: Props) {
                     tags={tags}
                     to={open.to}
                     saving={saving}
-                    onType={(to) => setOpen({ tag: name, to })}
-                    onRename={(to) => void finish(name, () => api.renameTag(name, to), to)}
-                    onCancel={() => leave(name, "rename")}
+                    onType={(to) => setOpen({ ...open, to })}
+                    onRename={(to, merge) => void finish(name, () => api.renameTag(name, to, merge), to)}
+                    onCancel={() => leave(open)}
                   />
                 </li>
               );
@@ -92,14 +92,14 @@ export function TagManager({ tags, onChanged, onClose }: Props) {
                     <button type="button" className="danger confirm" onClick={() => void finish(name, () => api.removeTag(name))} disabled={saving}>
                       {saving ? "Removing…" : "Remove"}
                     </button>
-                    <button type="button" className="secondary" onClick={() => leave(name, "remove")} disabled={saving} autoFocus>
+                    <button type="button" className="secondary" onClick={() => leave(open)} disabled={saving} autoFocus>
                       Keep it
                     </button>
                   </div>
                 </li>
               );
             }
-            const cameFrom = (button: "rename" | "remove") => leftAt?.tag === name && leftAt.button === button;
+            const cameFrom = (kind: OpenRow["kind"]) => leftAt?.tag === name && leftAt.kind === kind;
             return (
               <li key={name}>
                 <span className="usage-name">#{name}</span>
@@ -111,7 +111,7 @@ export function TagManager({ tags, onChanged, onClose }: Props) {
                     disabled={saving}
                     autoFocus={cameFrom("rename")}
                     aria-label={`Rename Tag ${name}`}
-                    onClick={() => start({ tag: name, to: name })}
+                    onClick={() => start({ kind: "rename", tag: name, to: name })}
                   >
                     Rename
                   </button>
@@ -121,7 +121,7 @@ export function TagManager({ tags, onChanged, onClose }: Props) {
                     disabled={saving}
                     autoFocus={cameFrom("remove")}
                     aria-label={`Remove Tag ${name}…`}
-                    onClick={() => start({ tag: name, removing: true })}
+                    onClick={() => start({ kind: "remove", tag: name })}
                   >
                     Remove…
                   </button>
@@ -141,7 +141,8 @@ interface RenameFormProps {
   to: string;
   saving: boolean;
   onType: (to: string) => void;
-  onRename: (to: string) => void;
+  /** `merge`: the new name is in use, and the form said so. */
+  onRename: (to: string, merge: boolean) => void;
   onCancel: () => void;
 }
 
@@ -155,7 +156,7 @@ function RenameForm({ usage, tags, to, saving, onType, onRename, onCancel }: Ren
   function rename(event: FormEvent) {
     event.preventDefault();
     if (unchanged) onCancel();
-    else onRename(newName);
+    else onRename(newName, other !== undefined);
   }
 
   return (

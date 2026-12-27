@@ -1,3 +1,5 @@
+import { readdirSync, renameSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { vaultWith } from "./testVault";
 
@@ -101,6 +103,17 @@ describe("renaming a Category", () => {
 
     expect(await vault.renameCategory("Tool", "Tool")).toEqual({ name: "Tool", entryCount: 2 });
     expect(await names(vault)).toEqual(["Tool", "RAG", "Empty"]);
+  });
+
+  it("changes the file an Entry is in, even if that has the wrong name", async () => {
+    const { dir, vault } = vaultWith({ categories: ["Tool"] });
+    await vault.addEntry({ url: "https://github.com/a/one", category: "Tool" });
+    renameSync(join(dir, "entries", "a__one.md"), join(dir, "entries", "wrong.md"));
+
+    await vault.renameCategory("Tool", "Library");
+
+    expect(readdirSync(join(dir, "entries"))).toEqual(["wrong.md"]);
+    expect((await vault.existingEntry("a/one")).category).toBe("Library");
   });
 
   it("refuses a new name that another Category already has, changing nothing", async () => {

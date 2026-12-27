@@ -6,6 +6,9 @@ import { RemovableTag } from "./TagList";
 
 const MAX_SUGGESTIONS = 8;
 
+/** A Tag to offer, with its number of Entries if any has it. */
+type Suggestion = Pick<TagUsage, "name"> & Partial<TagUsage>;
+
 export interface TagsDraft {
   tags: string[];
   /** Typed but not yet made into a Tag. */
@@ -33,9 +36,9 @@ export function TagsField({ draft, onChange, inUse, topics, error }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const { tags, typed } = draft;
   const sought = normalTag(typed);
-  const canOffer = (tag: string) => !tags.includes(tag) && tag.includes(sought);
-  const topicsOffered = topics.filter(canOffer);
-  const suggestions = inUse.filter(({ name }) => canOffer(name) && !topicsOffered.includes(name)).slice(0, MAX_SUGGESTIONS);
+  const canOffer = ({ name }: Suggestion) => !tags.includes(name) && name.includes(sought);
+  const topicsOffered = topics.map((topic) => inUse.find(({ name }) => name === topic) ?? { name: topic }).filter(canOffer);
+  const inUseOffered = inUse.filter((tag) => canOffer(tag) && !topics.includes(tag.name)).slice(0, MAX_SUGGESTIONS);
 
   /** Each comma ends a Tag; what follows the last one is still being typed. */
   function readTyped(text: string) {
@@ -49,6 +52,8 @@ export function TagsField({ draft, onChange, inUse, topics, error }: Props) {
     onChange(next);
     input.current?.focus();
   }
+
+  const add = (tag: string) => pick({ tags: [...tags, tag], typed: "" });
 
   return (
     <div className="field">
@@ -77,27 +82,24 @@ export function TagsField({ draft, onChange, inUse, topics, error }: Props) {
         autoComplete="off"
         autoCapitalize="none"
       />
-      {topicsOffered.length > 0 && (
-        <div className="tag-suggestions" role="group" aria-label="GitHub topics of the repository">
-          <span className="hint">GitHub topics:</span>
-          {topicsOffered.map((topic) => (
-            <button key={topic} type="button" className="tag" onClick={() => pick({ tags: [...tags, topic], typed: "" })}>
-              #{topic}
-            </button>
-          ))}
-        </div>
-      )}
-      {suggestions.length > 0 && (
-        <div className="tag-suggestions" role="group" aria-label="Tags already in use">
-          <span className="hint">In use:</span>
-          {suggestions.map(({ name, entryCount }) => (
-            <button key={name} type="button" className="tag" onClick={() => pick({ tags: [...tags, name], typed: "" })}>
-              #{name} <span className="hint">{entryCount}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <Suggestions label="GitHub topics" suggestions={topicsOffered} onPick={add} />
+      <Suggestions label="In use" suggestions={inUseOffered} onPick={add} />
       <FieldError message={error} />
+    </div>
+  );
+}
+
+function Suggestions({ label, suggestions, onPick }: { label: string; suggestions: Suggestion[]; onPick: (tag: string) => void }) {
+  if (suggestions.length === 0) return null;
+  return (
+    <div className="tag-suggestions" role="group" aria-label={`Suggested Tags: ${label}`}>
+      <span className="hint">{label}:</span>
+      {suggestions.map(({ name, entryCount }) => (
+        <button key={name} type="button" className="tag" onClick={() => onPick(name)}>
+          #{name}
+          {entryCount !== undefined && <span className="hint"> {entryCount}</span>}
+        </button>
+      ))}
     </div>
   );
 }

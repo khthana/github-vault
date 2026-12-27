@@ -28,11 +28,11 @@ export const api = {
   renameCategory: (from: string, to: string) =>
     request<CategoryUsage>("PUT", `/api/categories/${encodeURIComponent(from)}`, { name: to }),
   removeCategory: (name: string) => request<object>("DELETE", `/api/categories/${encodeURIComponent(name)}`),
-  renameTag: (from: string, to: string) => request<TagUsage>("PUT", `/api/tags/${encodeURIComponent(from)}`, { name: to }),
+  /** `merge`: the new name is known to be in use; otherwise that is refused. */
+  renameTag: (from: string, to: string, merge: boolean) =>
+    request<TagUsage>("PUT", `/api/tags/${encodeURIComponent(from)}`, { name: to, merge }),
   removeTag: (tag: string) => request<object>("DELETE", `/api/tags/${encodeURIComponent(tag)}`),
-  /** `repository` is `owner/repo`. */
-  knownTopics: (repository: string) =>
-    request<string[]>("GET", `/api/topics/${encodeURIComponent(`https://github.com/${repository}`)}`),
+  knownTopics: (repoSlug: string) => request<string[]>("GET", `/api/topics/${encodeURIComponent(repoSlug)}`),
   addEntry: (entry: NewEntry) => request<Entry>("POST", "/api/entries", entry),
   editEntry: (repoSlug: string, changes: EntryChanges) =>
     request<Entry>("PUT", `/api/entries/${encodeURIComponent(repoSlug)}`, changes),
