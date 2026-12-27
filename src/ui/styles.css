@@ -64,6 +64,12 @@ body {
   margin: 0;
 }
 
+/* Messages may quote a URL or a name of any length. */
+.status,
+.error {
+  overflow-wrap: anywhere;
+}
+
 .error {
   color: var(--danger);
 }
@@ -429,7 +435,6 @@ button.danger.confirm {
   flex: 1 0 100%;
   margin: 0;
   font-size: 0.85rem;
-  overflow-wrap: anywhere;
 }
 
 .action-error a {

@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { entryCountText, type TagUsage } from "../vault/shared";
 import { normalTag, tagTooLong } from "../vault/tags";
 import { api } from "./api";
+import { PanelError } from "./PanelError";
 import { useSaving } from "./useSaving";
 import { followTag } from "./useRoute";
 
@@ -55,11 +56,7 @@ export function TagManager({ tags, onChanged, onClose }: Props) {
         </button>
       </div>
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <PanelError message={error} />
 
       {tags.length === 0 ? (
         <p className="hint">No Tags yet. Add them to an Entry in its form.</p>

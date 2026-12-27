@@ -15,7 +15,7 @@ Spec: stories 71, 74; "Testing Decisions".
 - [x] The list appears before the Descriptions on a slow connection, and the failure message works
 - [x] Detail view: GitHub Facts, Upstream Status and Related Entries
 - [x] Editor: Tags in the form, Tag upkeep, correcting a renamed URL, and the bookmarklet
-- [x] Both widths, keyboard use, and no console errors
+- [x] Both widths, keyboard use, and no console errors, apart from the two listed under "Left"
 - [x] The public site shows no editing controls
 - [x] The checks from ticket 03 still pass
 - [x] Problems found are fixed, or listed in the Comments with the reason they were left
@@ -28,6 +28,10 @@ Spec: stories 71, 74; "Testing Decisions".
 - Fixed:
   - A long word without spaces in a Summary, such as a URL, was cut off on its card. Now it goes on to the next line, on the detail view too.
   - On a phone, the Done button of the Categories, Tags and Unsynced Changes panels stood next to the title instead of at the right.
+  - When the editor refused to save an Entry, the message was often out of sight, far above the button, and the keyboard was nowhere. It looked as if nothing had happened. Now the page goes to the field the message is about, or else to the message.
+  - The same could happen in the Categories and Tags panels, whose message is above the list. Now the page scrolls to it.
+  - On a phone, a message that quotes a long URL or name made the page wider than the screen.
+- The first two were found while checking, the other three by the review and further checks after it. The checks were then run again on the final code, apart from opening every Entry, whose view those three fixes don't touch.
 - Left:
   - The browser itself logs a 400 when the editor refuses something, as ticket 03 says. The message on the page is the real answer.
   - What ticket 03 left about the focus after closing a panel is still so. The Tags panel does look after the focus while it is open.

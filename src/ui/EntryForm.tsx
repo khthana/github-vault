@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import { BLANK_FIELDS, changedFields, type EntryFields } from "../vault/entryForm";
 import { sameCategory, SUMMARY_MAX, type Entry, type VaultErrorCode } from "../vault/shared";
 import { tagsInUse } from "../vault/tags";
@@ -49,6 +49,17 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", head
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
+  const form = useRef<HTMLFormElement>(null);
+
+  // The form is long: after a refusal, go to the field it is about, or else to the message itself.
+  useEffect(() => {
+    if (!error) return;
+    const message = form.current?.querySelector<HTMLElement>("[role=alert]");
+    const field = message?.closest("label, .field")?.querySelector<HTMLElement>("input, select");
+    (field ?? message)?.focus();
+    message?.scrollIntoView({ block: "nearest" });
+  }, [error]);
+
   async function callApi(action: () => Promise<void>) {
     setSaving(true);
     setError(undefined);
@@ -94,7 +105,7 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", head
   const summaryLength = [...summary].length;
 
   return (
-    <form className="panel" onSubmit={submit}>
+    <form className="panel" onSubmit={submit} ref={form}>
       <h2 ref={heading} tabIndex={-1}>
         {editing ? `Edit ${entry.displayName}` : "Add Entry"}
       </h2>
@@ -166,7 +177,11 @@ export function EntryForm({ categories, entries, entry, url: startUrl = "", head
         </div>
       </div>
 
-      {generalError && <p className="error">{error?.message}</p>}
+      {generalError && (
+        <p className="error" role="alert" tabIndex={-1}>
+          {error?.message}
+        </p>
+      )}
 
       {confirmingDelete && editing ? (
         <div className="confirm-delete" role="alertdialog" aria-label="Confirm delete">

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { entryCountText, type CategoryUsage } from "../vault/shared";
 import { api } from "./api";
+import { PanelError } from "./PanelError";
 import { useSaving } from "./useSaving";
 
 interface Props {
@@ -49,11 +50,7 @@ export function CategoryManager({ categories, onChanged, onClose }: Props) {
         </button>
       </form>
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <PanelError message={error} />
 
       {categories.length === 0 ? (
         <p className="hint">No Categories yet.</p>
