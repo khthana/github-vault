@@ -13,13 +13,15 @@ Spec: stories 72, 73, 76; "CI".
 - [x] Tests, type check and data validation run on every push and pull request
 - [x] A pull request never deploys
 - [x] A failing test, type error or Validation Problem stops the deploy
-- [ ] The test suite passes on the CI runner, including the tests that use real git
+- [x] The test suite passes on the CI runner, including the tests that use real git
 - [ ] A Sync that changes only data still goes through the same checks and is published
 - [ ] Every workflow action is on its current major version (looked up at the time, not assumed), with no deprecation warning in the run
 
 ## Comments
 
-- **Waiting for a push** (2026-12-27). The three open items can only be confirmed by a real run on GitHub: the suite on the CI runner, a data-only Sync that gets published, and no deprecation warnings. Tick them and set the status to done after that run.
+- **First real run** (2026-12-27, run 52044683782): checks, build and deploy all passed, and the published site has the new version. Two items stay open:
+  - A data-only Sync: confirm with the curator's next one.
+  - Deprecation warnings: none about Node versions, but GitHub's own deploy action, on its current major version, logs one about Node's `punycode` module. Nothing in this repository can fix that; the curator decides whether it counts.
 - One workflow does both jobs, so the deploy can depend directly on the checks. It replaces the old deploy workflow and keeps its manual start, which ticket 09 needs.
 - Each check is its own named step and runs even if an earlier one failed, so one run reports everything that is wrong.
 - Runs are one at a time per branch or pull request, and a push can lose its own run to a newer one. The newer one contains its changes, so they are still checked. The cost: if a valid Sync is waiting and a broken code change replaces it, the Sync is published only once the code is fixed.
