@@ -5,7 +5,7 @@ import { FEED_FILE } from "../vault/feed";
 /** The site's address from the VAULT_SITE_URL setting, ending in a slash; undefined when it is not set. */
 export function siteUrlFrom(setting: string | undefined): string | undefined {
   if (!setting) return undefined;
-  if (!/^https?:\/\//.test(setting)) throw new Error(`VAULT_SITE_URL must be a full address starting with https://, not "${setting}"`);
+  if (!/^https?:\/\//.test(setting)) throw new Error(`VAULT_SITE_URL must be a full address starting with https:// or http://, not "${setting}"`);
   return new URL(setting.replace(/\/*$/, "/")).href;
 }
 

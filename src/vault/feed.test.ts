@@ -57,7 +57,7 @@ describe("the Atom feed", () => {
     expect(feed).toContain(`<updated>${day(60)}T00:00:00Z</updated>\n  <link`);
   });
 
-  it("gives an Entry the same id in every build, whatever else about it changes", () => {
+  it("gives an Entry the same id in every build while its Repo Slug is the same", () => {
     const entry = entryLike("Acme/Kit", { summary: "Before" });
     const later = entryLike("acme/kit", { summary: "After", displayName: "New name", tags: ["mcp"] });
 
@@ -70,6 +70,13 @@ describe("the Atom feed", () => {
     expect(parseRoute(new URL(link!).hash)).toMatchObject({ view: "entry", repoSlug: "Acme/Kit/ชุด" });
   });
 
+  it("links to the repository by its full address, however its URL was typed by hand", () => {
+    const linkTo = (url: string) => /rel="related" type="text\/html" href="([^"]*)"/.exec(atomFeed([entryLike("a/one", { url })], SITE))![1];
+
+    expect(linkTo("github.com/a/one")).toBe("https://github.com/a/one");
+    expect(linkTo(" https://github.com/a/one/tree/main/ชุด my ")).toBe("https://github.com/a/one/tree/main/%E0%B8%8A%E0%B8%B8%E0%B8%94%20my");
+  });
+
   it("leaves out characters XML can't hold, and a Summary that is empty", () => {
     const feed = atomFeed([entryLike("a/one", { displayName: "A\u0000\u0008\u001b\ufffe\ud800B 🎉\tC", summary: "" })], SITE);
 
@@ -77,7 +84,7 @@ describe("the Atom feed", () => {
     expect(feed).not.toContain("<summary>");
   });
 
-  it("is valid for a Vault without Entries, too", () => {
+  it("still has the date Atom requires when the Vault has no Entries", () => {
     expect(atomFeed([], SITE)).toMatch(/<updated>\d{4}-\d\d-\d\dT00:00:00Z<\/updated>/);
   });
 });

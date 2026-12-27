@@ -20,7 +20,8 @@ Spec: stories 68, 69; "Public site".
 
 - Only the last item is open. It needs the site to be deployed, so it waits for the push to `main`.
 - `VAULT_SITE_URL` replaces `VAULT_BASE`: the base path is the path of the site's address. Without it, a local build is for the root of any address, with the icon and the page description but no feed and no preview image.
-- An Entry's id in the feed is the address of its detail view with the Repo Slug in lowercase, since Repo Slugs ignore letter case. Correcting the URL of a renamed repository changes its Repo Slug, so feed readers show that Entry as new once more.
-- An Added Date is only a day, and later edits aren't dated, so both dates of a feed entry are midnight UTC on the Added Date.
+- An Entry's id in the feed is the address of its detail view with the Repo Slug in lowercase, since Repo Slugs ignore letter case. Correcting the URL of a renamed repository changes its Repo Slug, so feed readers show that Entry as new once more if it is among the 50 newest. Moving the site to another address changes every id.
+- An Added Date is only a day, and an Entry holds no date of later edits, so both dates of a feed entry are midnight UTC on the Added Date.
+- The review showed that a URL typed by hand without `https://`, or with spaces, gave an invalid link in the feed. The feed now writes the full address.
 - The preview image is drawn from `src/build/preview.html`, and that file says how to make it again. It names no number of Entries, because it isn't rebuilt with the site.
 - Checked in Chrome on a build served under `/github-vault/`: the feed parses as XML and its 50 entries match the listing; the icon, preview image and feed load; the icon is legible at 16 pixels on light and dark tabs.
