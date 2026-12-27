@@ -188,6 +188,8 @@ Sync brings your changes from github.com back to your machine.
 
 Every push and pull request is checked: the data, the types and the tests. On the `main` branch, when all of them pass, the site is built and published to GitHub Pages.
 
+The site has an Atom feed of the 50 newest Entries by Added Date, at `feed.xml` under the site's address. Feed readers also find it from the site's address alone. The feed and the preview image shown with a shared link need the site's full address. The workflow passes it in as `VAULT_SITE_URL`; a site you build on your machine without it has neither.
+
 A new copy of this repository needs one setting, once: **Settings → Pages → Source: GitHub Actions**.
 
 ## Why it works this way

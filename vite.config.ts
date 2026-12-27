@@ -10,8 +10,6 @@ export default defineConfig(({ mode }) => {
   const site = mode === SITE_MODE;
   return {
     root: "src/ui",
-    // Pages serves a project site under /<repository>/; the deploy workflow passes it in.
-    base: site ? process.env.VAULT_BASE || "/" : "/",
     plugins: [react()],
     resolve: {
       // The editor and the site share main.tsx; only the chosen app (and what it imports) is bundled,
