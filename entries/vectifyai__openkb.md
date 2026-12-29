@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/VectifyAI/OpenKB"
 displayName: "OpenKB (Open Knowledge Base)"
-category: "RAG"
+category: "Knowledge & Memory"
 tags:
   - "llm-wiki"
   - "knowledge-management"

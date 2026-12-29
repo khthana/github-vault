@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/langflow-ai/openrag"
 displayName: "OpenRAG"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "agentic-rag"
   - "document-chat"

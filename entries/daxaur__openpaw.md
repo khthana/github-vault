@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/daxaur/openpaw"
 displayName: "OpenPaw"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Agent :: Apps & Assistants"
 tags:
   - "claude-code"
   - "personal-assistants"

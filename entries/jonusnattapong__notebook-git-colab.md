@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/JonusNattapong/Notebook-Git-Colab"
 displayName: "Notebook-Git-Colab"
-category: "RAG"
+category: "LLM :: Learning & Resources"
 tags:
   - "notebooks"
   - "google-colab"

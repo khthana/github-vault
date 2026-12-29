@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/kevinzg/facebook-scraper"
 displayName: "Facebook Scraper"
-category: "RAG"
+category: "Web Scraping"
 tags:
   - "web-scraping"
   - "facebook"

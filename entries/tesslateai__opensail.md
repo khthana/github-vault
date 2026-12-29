@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/TesslateAI/OpenSail"
 displayName: "OpenSail"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "ai-agents"
   - "self-hosted"

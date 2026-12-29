@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/eyaltoledano/claude-task-master"
 displayName: "claude-task-master"
-category: "AI-Coding"
+category: "AI-Coding :: Tools & Frameworks"
 tags:
   - "task-management"
   - "mcp-servers"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/automataIA/graphrag-rs"
 displayName: "GraphRAG-rs"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "graphrag"
   - "knowledge-graphs"

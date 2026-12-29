@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/neo4j-contrib/ms-graphrag-neo4j"
 displayName: "MsGraphRAG-Neo4j"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "graphrag"
   - "neo4j"

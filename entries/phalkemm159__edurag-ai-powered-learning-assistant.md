@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/phalkemm159/EduRAG-AI-Powered-Learning-Assistant"
 displayName: "EduRAG – AI-Powered Learning Assistant"
-category: "RAG"
+category: "Education"
 tags:
   - "education"
   - "video"

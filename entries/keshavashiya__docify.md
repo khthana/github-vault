@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/keshavashiya/docify"
 displayName: "Docify"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "research-assistants"
   - "knowledge-management"

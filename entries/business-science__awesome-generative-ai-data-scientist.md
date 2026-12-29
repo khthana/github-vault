@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/business-science/awesome-generative-ai-data-scientist"
 displayName: "Awesome Generative AI Data Scientist"
-category: "RAG"
+category: "LLM :: Learning & Resources"
 tags:
   - "awesome-list"
   - "data-science"

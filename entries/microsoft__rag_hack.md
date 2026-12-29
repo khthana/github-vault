@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/microsoft/RAG_Hack"
 displayName: "RAG_Hack"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "hackathons"
   - "azure"

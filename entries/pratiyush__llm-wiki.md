@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Pratiyush/llm-wiki"
 displayName: "llmwiki"
-category: "Claude :: Research"
+category: "Knowledge & Memory"
 tags:
   - "llm-wiki"
   - "knowledge-management"

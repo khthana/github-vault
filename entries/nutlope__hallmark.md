@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Nutlope/hallmark"
 displayName: "Hallmark"
-category: "Claude"
+category: "Design & UI/UX"
 tags:
   - "ui-design"
   - "agent-skills"

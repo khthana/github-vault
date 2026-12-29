@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/humanlayer/12-factor-agents"
 displayName: "12-Factor Agents"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Agent :: Learning & Resources"
 tags:
   - "ai-agents"
   - "design-principles"

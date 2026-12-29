@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/aegra/aegra"
 displayName: "Aegra"
-category: "RAG"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "ai-agents"
   - "langgraph"

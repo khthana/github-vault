@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/HKUDS/VideoRAG"
 displayName: "VideoRAG"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "video"
   - "multimodal"

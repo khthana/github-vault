@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/obsidianmd/obsidian-skills"
 displayName: "obsidian-skills"
-category: "Claude :: Knowledge & Memory"
+category: "Knowledge & Memory"
 tags:
   - "obsidian"
   - "agent-skills"

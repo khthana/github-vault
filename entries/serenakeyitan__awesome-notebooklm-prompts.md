@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/serenakeyitan/awesome-notebookLM-prompts"
 displayName: "Slide Prompt"
-category: "Claude :: Design & UI/UX"
+category: "Design & UI/UX"
 tags:
   - "presentations"
   - "prompts"

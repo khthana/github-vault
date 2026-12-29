@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/vijaythecoder/awesome-claude-agents"
 displayName: "Awesome Claude Agents"
-category: "AI-Coding :: Learning & Resources"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "claude-code"
   - "subagents"

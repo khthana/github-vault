@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/rohitg00/agentmemory"
 displayName: "agentmemory"
-category: "Claude :: Knowledge & Memory"
+category: "Knowledge & Memory"
 tags:
   - "agent-memory"
   - "mcp-servers"

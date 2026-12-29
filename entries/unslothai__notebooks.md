@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/unslothai/notebooks"
 displayName: "unslothai/notebooks"
-category: "RAG"
+category: "LLM :: Models & Inference"
 tags:
   - "fine-tuning"
   - "notebooks"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/dx-corp/dspy-0to1-guide"
 displayName: "dspy-0to1-guide"
-category: "RAG"
+category: "LLM :: Learning & Resources"
 tags:
   - "guide"
   - "dspy"

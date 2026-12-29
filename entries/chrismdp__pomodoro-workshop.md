@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/chrismdp/pomodoro-workshop"
 displayName: "pomodoro"
-category: "AI-Coding"
+category: "AI-Coding :: Learning & Resources"
 tags:
   - "cli"
   - "ralph-loops"

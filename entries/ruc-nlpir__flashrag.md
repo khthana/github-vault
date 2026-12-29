@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/RUC-NLPIR/FlashRAG"
 displayName: "FlashRAG: A Python Toolkit for Efficient RAG Research"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "rag-research"
   - "benchmarks"

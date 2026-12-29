@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/MegaWiz-Dev-Team/agentic_rag_workshop"
 displayName: "Agentic RAG Workshop"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "course"
   - "agentic-rag"

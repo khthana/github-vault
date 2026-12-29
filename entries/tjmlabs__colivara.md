@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/tjmlabs/ColiVara"
 displayName: "ColiVara"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "visual-rag"
   - "document-understanding"

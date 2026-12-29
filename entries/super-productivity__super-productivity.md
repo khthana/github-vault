@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/super-productivity/super-productivity"
 displayName: "Super Productivity"
-category: "Claude :: Productivity"
+category: "Software & Dev Tools"
 tags:
   - "task-management"
   - "time-tracking"

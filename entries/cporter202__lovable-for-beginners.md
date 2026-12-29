@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/cporter202/lovable-for-beginners"
 displayName: "lovable-for-beginners"
-category: "Claude :: Productivity"
+category: "AI-Coding :: Learning & Resources"
 tags:
   - "course"
   - "lovable"

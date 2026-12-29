@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/DataTalksClub/llm-zoomcamp"
 displayName: "LLM Zoomcamp"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "course"
   - "notebooks"

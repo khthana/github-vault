@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/zilliztech/deep-searcher"
 displayName: "Deep Searcher"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "deep-research"
   - "agentic-rag"

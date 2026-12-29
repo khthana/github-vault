@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/chunrapeepat/awesome-coders-guide-to-everything-except-coding"
 displayName: "awesome-coders-guide-to-everything-except-coding"
-category: "Claude :: Research"
+category: "Education"
 tags:
   - "awesome-list"
   - "soft-skills"

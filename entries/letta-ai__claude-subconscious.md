@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/letta-ai/claude-subconscious"
 displayName: "Claude Subconscious"
-category: "AI-Coding :: Tools & Frameworks"
+category: "Knowledge & Memory"
 tags:
   - "claude-code"
   - "plugins"

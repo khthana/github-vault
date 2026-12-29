@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/paperclipai/paperclip"
 displayName: "Paperclip"
-category: "AI-Coding"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "multi-agent"
   - "ai-agents"

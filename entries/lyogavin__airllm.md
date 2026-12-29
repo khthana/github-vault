@@ -1,7 +1,10 @@
 ---
 url: "https://github.com/lyogavin/airllm"
 displayName: "AirLLM"
-category: "AI-Coding"
+category: "LLM :: Models & Inference"
+tags:
+  - "inference"
+  - "local-llm"
 summary: "เครื่องมือทำให้รัน LLM ใน RAM น้อย"
 addedDate: "2026-04-15"
 ---

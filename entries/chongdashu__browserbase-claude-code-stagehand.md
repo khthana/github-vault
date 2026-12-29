@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/chongdashu/browserbase-claude-code-stagehand"
 displayName: "browserbase-claude-code-stagehand"
-category: "AI-Coding"
+category: "AI-Coding :: Learning & Resources"
 tags:
   - "claude-code"
   - "tdd"

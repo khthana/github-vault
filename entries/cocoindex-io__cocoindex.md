@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/cocoindex-io/cocoindex"
 displayName: "CocoIndex"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "indexing"
   - "data-pipelines"

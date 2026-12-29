@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/langwatch/langwatch"
 displayName: "LangWatch"
-category: "RAG"
+category: "LLM :: Apps & Tools"
 tags:
   - "observability"
   - "evaluation"

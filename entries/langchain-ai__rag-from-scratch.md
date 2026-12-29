@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/langchain-ai/rag-from-scratch"
 displayName: "RAG From Scratch"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "tutorials"
   - "notebooks"

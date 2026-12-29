@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/towardsai/ragbook-notebooks"
 displayName: "towardsai/ragbook-notebooks"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "books"
   - "notebooks"

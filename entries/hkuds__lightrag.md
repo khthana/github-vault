@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/hkuds/lightrag"
 displayName: "LightRAG: Simple and Fast Retrieval-Augmented Generation"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "graphrag"
   - "knowledge-graphs"

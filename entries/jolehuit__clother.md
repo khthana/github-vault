@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/jolehuit/clother"
 displayName: "Clother"
-category: "Claude :: Productivity"
+category: "AI-Coding :: Tools & Frameworks"
 tags:
   - "claude-code"
   - "model-providers"

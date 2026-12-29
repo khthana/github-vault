@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/op7418/guizang-ppt-skill"
 displayName: "guizang-ppt-skill"
-category: "Claude :: Design & UI/UX"
+category: "Design & UI/UX"
 tags:
   - "presentations"
   - "agent-skills"

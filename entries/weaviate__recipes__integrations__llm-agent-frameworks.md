@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/weaviate/recipes/tree/main/integrations/llm-agent-frameworks"
 displayName: "Weaviate"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "vector-databases"
   - "notebooks"

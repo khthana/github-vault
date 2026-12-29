@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/llmsresearch/paperbanana"
 displayName: "PaperBanana"
-category: "Claude"
+category: "Research & Writing"
 tags:
   - "scientific-figures"
   - "diagrams"

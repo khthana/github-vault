@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/PromtEngineer/localGPT"
 displayName: "LocalGPT"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "local-llm"
   - "document-chat"

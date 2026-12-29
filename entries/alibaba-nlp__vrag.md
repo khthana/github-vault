@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Alibaba-NLP/VRAG"
 displayName: "VRAG"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "visual-rag"
   - "multimodal"

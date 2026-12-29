@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/ResearAI/AutoFigure"
 displayName: "AutoFigure"
-category: "Claude :: Research"
+category: "Research & Writing"
 tags:
   - "scientific-figures"
   - "diagrams"

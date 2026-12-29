@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/nexu-io/open-design"
 displayName: "Open Design"
-category: "Claude"
+category: "Design & UI/UX"
 tags:
   - "ui-design"
   - "design-systems"

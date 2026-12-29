@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/anthropics/claude-agent-sdk-demos"
 displayName: "claude-agent-sdk-demos"
-category: "AI-Coding :: Learning & Resources"
+category: "AI-Agent :: Learning & Resources"
 tags:
   - "claude-agent-sdk"
   - "ai-agents"

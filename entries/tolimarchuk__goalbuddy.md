@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/tolimarchuk/goalbuddy"
 displayName: "GoalBuddy"
-category: "Claude :: Productivity"
+category: "AI-Coding :: Tools & Frameworks"
 tags:
   - "task-management"
   - "coding-agents"

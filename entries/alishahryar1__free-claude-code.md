@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Alishahryar1/free-claude-code"
 displayName: "Free Claude Code"
-category: "AI-Coding"
+category: "AI-Coding :: Tools & Frameworks"
 tags:
   - "claude-code"
   - "llm-proxies"

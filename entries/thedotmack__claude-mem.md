@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/thedotmack/claude-mem"
 displayName: "Claude-Mem"
-category: "AI-Coding :: Tools & Frameworks"
+category: "Knowledge & Memory"
 tags:
   - "claude-code"
   - "agent-memory"

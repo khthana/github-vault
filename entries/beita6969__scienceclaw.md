@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/beita6969/ScienceClaw"
 displayName: "ScienceClaw"
-category: "Claude :: Research"
+category: "Research & Writing"
 tags:
   - "openclaw"
   - "research-automation"

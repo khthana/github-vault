@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/eigent-ai/eigent"
 displayName: "Eigent"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Agent :: Apps & Assistants"
 tags:
   - "multi-agent"
   - "desktop-apps"

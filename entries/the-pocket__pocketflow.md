@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/The-Pocket/PocketFlow"
 displayName: "PocketFlow"
-category: "RAG"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "llm-frameworks"
   - "ai-agents"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/edenspiekermann/Skills/tree/main/skills/audit-design-system"
 displayName: "Skill audit-design-system"
-category: "Claude"
+category: "Design & UI/UX"
 tags:
   - "figma"
   - "design-systems"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/hindsightai/hindsight"
 displayName: "Hindsight"
-category: "RAG"
+category: "Knowledge & Memory"
 tags:
   - "agent-memory"
   - "ai-agents"

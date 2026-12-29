@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/infiniflow/ragflow"
 displayName: "RAGFlow"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "rag-engines"
   - "document-understanding"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/VectifyAI/PageIndex"
 displayName: "PageIndex"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "vectorless-rag"
   - "reasoning"

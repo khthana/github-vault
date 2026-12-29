@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
 displayName: "UI UX Pro Max"
-category: "Claude :: Design & UI/UX"
+category: "Design & UI/UX"
 tags:
   - "ui-design"
   - "design-systems"

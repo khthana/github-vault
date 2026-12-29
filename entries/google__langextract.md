@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/google/langextract"
 displayName: "LangExtract"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "information-extraction"
   - "structured-output"

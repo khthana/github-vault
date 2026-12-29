@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/webfuse-com/awesome-claude"
 displayName: "awesome-claude"
-category: "Claude :: Productivity"
+category: "AI-Coding :: Learning & Resources"
 tags:
   - "awesome-list"
   - "mcp-servers"

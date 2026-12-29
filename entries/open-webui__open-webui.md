@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/open-webui/open-webui"
 displayName: "Open WebUI"
-category: "AI-Coding :: Tools & Frameworks"
+category: "LLM :: Apps & Tools"
 tags:
   - "self-hosted"
   - "web-ui"

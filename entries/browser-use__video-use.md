@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/browser-use/video-use"
 displayName: "video-use"
-category: "Claude :: Productivity"
+category: "Media & Content"
 tags:
   - "video"
   - "video-editing"

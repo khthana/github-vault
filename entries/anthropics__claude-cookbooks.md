@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/anthropics/claude-cookbooks"
 displayName: "Anthropic Claude Cookbooks"
-category: "AI-Coding"
+category: "LLM :: Learning & Resources"
 tags:
   - "claude-api"
   - "notebooks"

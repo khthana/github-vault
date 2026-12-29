@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/alibaba/zvec"
 displayName: "Zvec"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "vector-databases"
   - "vector-search"

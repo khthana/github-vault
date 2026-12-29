@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/ombharatiya/ai-system-design-guide"
 displayName: "AI System Design Guide"
-category: "AI-Coding"
+category: "LLM :: Learning & Resources"
 tags:
   - "guide"
   - "system-design"

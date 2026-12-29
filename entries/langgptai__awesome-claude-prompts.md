@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/langgptai/awesome-claude-prompts"
 displayName: "Awesome Claude Prompts"
-category: "AI-Coding :: Learning & Resources"
+category: "LLM :: Learning & Resources"
 tags:
   - "prompts"
   - "awesome-list"

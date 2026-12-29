@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/OpenBMB/UltraRAG"
 displayName: "UltraRAG"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "low-code"
   - "mcp-servers"

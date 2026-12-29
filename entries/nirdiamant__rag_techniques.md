@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/NirDiamant/RAG_Techniques"
 displayName: "RAG_Techniques"
-category: "RAG"
+category: "RAG :: Learning & Resources"
 tags:
   - "tutorials"
   - "notebooks"

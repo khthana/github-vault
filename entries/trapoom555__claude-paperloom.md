@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/trapoom555/claude-paperloom"
 displayName: "claude-paperloom"
-category: "AI-Coding :: Tools & Frameworks"
+category: "Research & Writing"
 tags:
   - "claude-code"
   - "plugins"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/MemPalace/mempalace"
 displayName: "MemPalace"
-category: "Claude :: Knowledge & Memory"
+category: "Knowledge & Memory"
 tags:
   - "agent-memory"
   - "local-first"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/tonyzedginidze/awesome-opensource-ai"
 displayName: "Awesome Open Source AI"
-category: "RAG"
+category: "LLM :: Learning & Resources"
 tags:
   - "awesome-list"
   - "open-models"

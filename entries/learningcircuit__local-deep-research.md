@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/LearningCircuit/local-deep-research"
 displayName: "Local Deep Research"
-category: "Claude :: Research"
+category: "Research & Writing"
 tags:
   - "deep-research"
   - "research-assistants"

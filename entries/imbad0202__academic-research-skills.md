@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Imbad0202/academic-research-skills"
 displayName: "Academic Research Skills for Claude Code"
-category: "Claude :: Research"
+category: "Research & Writing"
 tags:
   - "claude-code"
   - "agent-skills"

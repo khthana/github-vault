@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/onebirdrocks/ebook-mcp"
 displayName: "Ebook-MCP"
-category: "RAG"
+category: "LLM :: Apps & Tools"
 tags:
   - "mcp-servers"
   - "ebooks"

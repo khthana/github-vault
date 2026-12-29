@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/memvid/memvid"
 displayName: "Memvid"
-category: "RAG"
+category: "Knowledge & Memory"
 tags:
   - "agent-memory"
   - "ai-agents"

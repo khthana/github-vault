@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/HKUDS/ClawTeam"
 displayName: "ClawTeam"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "multi-agent"
   - "agent-swarms"

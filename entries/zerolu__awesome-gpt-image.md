@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/ZeroLu/awesome-gpt-image"
 displayName: "Awesome GPT Image 2"
-category: "Claude"
+category: "Media & Content"
 tags:
   - "image-generation"
   - "prompts"

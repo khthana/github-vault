@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/HKUDS/RAG-Anything"
 displayName: "RAG-Anything"
-category: "RAG"
+category: "RAG :: Frameworks & Tools"
 tags:
   - "multimodal"
   - "document-understanding"

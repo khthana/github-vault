@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/FlowiseAI/Flowise"
 displayName: "Flowise"
-category: "RAG"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "low-code"
   - "langchain"

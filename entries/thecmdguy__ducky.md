@@ -1,0 +1,29 @@
+---
+url: "https://github.com/thecmdguy/Ducky"
+displayName: "Ducky"
+category: "Cyber Security :: Tools"
+tags:
+  - "networking"
+  - "desktop-apps"
+summary: "รวมเครื่องมือด้าน networking และ security ที่ใช้งานบ่อยในวงการวิศวกรรมเครือข่ายไว้ในซอฟต์แวร์เดียว"
+addedDate: "2026-05-13"
+---
+
+**Ducky** คือ desktop application แบบ open-source ที่พัฒนาขึ้นด้วยภาษา **Python** โดยมีจุดประสงค์หลักเพื่อรวมเครื่องมือด้าน networking และ security ที่ใช้งานบ่อยในวงการวิศวกรรมเครือข่ายไว้ในซอฟต์แวร์เดียว แทนที่ผู้ใช้จะต้องเปิดหน้าต่างหลายโปรแกรมพร้อมกัน Ducky นำเสนอ graphical interface แบบ unified ที่ครอบคลุมฟังก์ชันตั้งแต่การเชื่อมต่ออุปกรณ์เครือข่าย ไปจนถึงการวิเคราะห์ความปลอดภัย กลุ่มเป้าหมายหลักได้แก่ network engineer, นักศึกษาด้าน IT และผู้ที่สนใจงาน networking ทั่วไป โปรเจกต์นี้เผยแพร่ภายใต้ **MIT License** และ repository ได้รับ star สะสมเกิน 600 ครั้ง พร้อม fork กว่า 47 ครั้ง ซึ่งสะท้อนถึงการยอมรับในชุมชน open-source ในระดับหนึ่ง
+### ผู้พัฒนาและที่มา
+ผู้พัฒนาหลักใช้ชื่อ handle ว่า **thecmdguy** บน GitHub โดยโปรเจกต์มี website ประกอบที่ ducky.ge เวอร์ชันล่าสุดที่เผยแพร่อย่างเป็นทางการคือ **version 1.3.0** (เผยแพร่ในเดือนกันยายน 2025) โดย codebase ทั้งหมดเขียนด้วย Python เกือบ 99% และมีการเปิดรับ contribution จากชุมชน ซึ่งมี CONTRIBUTING.md ระบุแนวทางไว้อย่างชัดเจน
+### สถาปัตยกรรมและเทคโนโลยีที่ใช้
+ในส่วนของ GUI framework โปรเจกต์เลือกใช้ **PySide6 version 6.6.0** ซึ่งเป็น official Python binding ของ Qt 6 จาก Qt Company การเลือก PySide6 แทน PyQt6 หรือ Tkinter ช่วยให้ได้ native-looking UI บน Windows, macOS และ Linux พร้อมรองรับระบบ theming ที่ยืดหยุ่น โครงสร้าง source code จัดอยู่ใน `src/ducky_app/` ตามมาตรฐาน **src-layout** ของ Python packaging และใช้ `pyproject.toml` เป็น build manifest ตาม PEP 517/518 ทำให้สามารถติดตั้งด้วยคำสั่ง `pip install -e .` แบบ editable mode ได้โดยตรง
+dependencies หลักที่กำหนดใน `pyproject.toml` ครอบคลุมหลายโดเมน ดังนี้
+**paramiko 3.3.1** รับผิดชอบการเชื่อมต่อ SSH โดยเป็น pure-Python implementation ของ SSHv2 protocol ส่วน **telnetlib3 2.0.1** จัดการ Telnet session แบบ asynchronous **pyserial 3.5** รองรับการสื่อสารผ่าน serial port (COM port) ซึ่งจำเป็นสำหรับการต่ออุปกรณ์ network ผ่าน console cable **pysnmp 4.4.12** เป็น SNMP library สำหรับการ query และ discover อุปกรณ์เครือข่าย ในขณะที่ **scapy 2.5.0** ถูกใช้งานในส่วน port scanning และ network probing เนื่องจาก scapy รองรับการสร้างและวิเคราะห์ packet ในระดับต่ำ **psutil 5.9.5** ใช้สำหรับดึง system metrics และสถานะเครือข่ายจาก OS ด้านความปลอดภัย **zxcvbn 4.4.28** คือ library สำหรับประเมินความแข็งแกร่งของ password ตามอัลกอริทึมของ Dropbox และ **requests 2.31.0** ใช้สำหรับเรียก REST API ภายนอก เช่น NIST National Vulnerability Database
+### ฟีเจอร์หลัก
+**Multi-Protocol Terminal** คือหัวใจสำคัญของ Ducky ซึ่งรวม SSH, Telnet และ Serial terminal ไว้ใน tabbed interface เดียวกัน ผู้ใช้สามารถเปิด session หลาย session พร้อมกันได้โดยไม่ต้องเปิดโปรแกรมแยก ซึ่งต่างจาก PuTTY ที่เปิดหน้าต่างใหม่ต่อหนึ่ง session
+**SNMP Topology Mapper** ทำหน้าที่ค้นพบอุปกรณ์บนเครือข่ายอัตโนมัติโดยใช้การ ping sweep ร่วมกับ SNMP sweep ผลลัพธ์แสดงเป็น graphical network map ที่แบ่งสีตามประเภทอุปกรณ์ (color-coded by device type) และรองรับการ click เพื่อดูข้อมูลรายละเอียดของอุปกรณ์แต่ละตัว ฟีเจอร์นี้เทียบได้กับ network discovery เบื้องต้นของ tools เช่น SolarWinds หรือ PRTG แต่อยู่ในรูป lightweight desktop app
+ในส่วนของ **Network Diagnostics** ประกอบด้วย Subnet Calculator สำหรับคำนวณ IP addressing, Network Monitor ที่รวม Ping และ Traceroute ไว้ในที่เดียว และ **multi-threaded Port Scanner** ซึ่งการใช้ multi-threading หมายความว่า scan หลาย port พร้อมกันได้เพื่อลดเวลา scan อย่างมีนัยสำคัญ
+**Security Toolkit** ประกอบด้วยสามส่วนหลัก ได้แก่ การค้นหา CVE จาก NIST National Vulnerability Database ผ่าน API, เครื่องมือวัดความแข็งแกร่งของ password โดยใช้ zxcvbn algorithm และ file hash calculator ที่รองรับ MD5, SHA1, SHA256 และ SHA512 ซึ่งมีประโยชน์ในการตรวจสอบความสมบูรณ์ของไฟล์ (file integrity verification)
+นอกจากนี้ยังมี **Rich-Text Notepad** ที่เป็น dockable widget สำหรับจดบันทึกระหว่างทำงาน พร้อมฟังก์ชัน auto-save และ **Customizable UI** ที่รองรับ dark theme และ light theme พร้อมปรับแต่ง font และสีของ terminal ได้ตามต้องการ
+### การติดตั้งและการใช้งาน
+การติดตั้งกำหนดให้ใช้ **Python 3.8 ขึ้นไป** (แนะนำ 64-bit) ขั้นตอนมาตรฐานเริ่มจากการ clone repository แล้วสร้าง virtual environment ด้วย `python -m venv venv` จากนั้น activate และรัน `pip install -e .` คำสั่งนี้จะ install dependency ทั้งหมดจาก `pyproject.toml` และลงทะเบียน entry point ชื่อ `ducky` ไว้ใน PATH ทำให้สามารถเรียกโปรแกรมได้ด้วยคำสั่ง `ducky` ในทุก platform รองรับทั้ง Windows, macOS และ Linux เมื่อรันครั้งแรกอาจพบ warning ข้อความว่า `WARNING: No libpcap provider available` จาก scapy ซึ่งเป็นเรื่องปกติและไม่กระทบการทำงานของแอปพลิเคชัน เนื่องจาก Ducky ไม่ได้ต้องการ raw packet capture ในระดับ kernel
+### บริบทใน Ecosystem และการวางตำแหน่ง
+Ducky อยู่ใน ecosystem ของ **network management และ security tooling** ซึ่งปัจจุบันมีทั้ง commercial tools เช่น SecureCRT และ Solar-PuTTY และ open-source tools เช่น PuTTY, Termius และ Wireshark จุดแตกต่างของ Ducky คือการเป็น **all-in-one solution** ที่ไม่เพียงแค่ทำหน้าที่เป็น terminal emulator แต่รวม network diagnostic, SNMP discovery, security lookup และ notepad ไว้ในแอปเดียว ซึ่งลดความจำเป็นในการสลับระหว่างโปรแกรมหลาย ๆ ตัวในระหว่างการทำงาน
+ในบริบทของการศึกษา Ducky มีคุณค่าในฐานะ **learning platform** ที่นักศึกษา networking สามารถทดลองใช้ protocol ต่าง ๆ ผ่าน GUI โดยไม่ต้องพึ่งพา command-line tools หลายตัวพร้อมกัน ลักษณะของ codebase ที่เป็น Python ล้วนยังเอื้อต่อการศึกษาการพัฒนา desktop application ด้วย PySide6 ในเชิงวิชาการอีกด้วย แม้ว่าโปรเจกต์จะยังอยู่ในระยะพัฒนาต้น (version 1.3) และยังไม่มีระบบ packaging แบบ standalone executable (เช่น PyInstaller) ที่เผยแพร่อย่างเป็นทางการ แต่ด้วย star count ที่เติบโตต่อเนื่องและการรับ contribution จากชุมชน โปรเจกต์นี้มีแนวโน้มที่จะขยายความสามารถต่อไปในอนาคต

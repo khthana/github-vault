@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/zxfccmm4/Obsidian-OpenCode-Knowledge"
 displayName: "Obsidian-OpenCode-Knowledge"
-category: "Claude :: Knowledge & Memory"
+category: "Knowledge & Memory"
 tags:
   - "obsidian"
   - "knowledge-management"

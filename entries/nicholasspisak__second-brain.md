@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/NicholasSpisak/second-brain"
 displayName: "Second Brain"
-category: "Claude :: Knowledge & Memory"
+category: "Knowledge & Memory"
 tags:
   - "llm-wiki"
   - "obsidian"

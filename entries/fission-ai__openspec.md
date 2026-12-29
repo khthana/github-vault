@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Fission-AI/OpenSpec"
 displayName: "OpenSpec"
-category: "AI-Coding"
+category: "AI-Coding :: Tools & Frameworks"
 tags:
   - "spec-driven-development"
   - "coding-agents"

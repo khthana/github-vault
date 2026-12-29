@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep"
 displayName: "Auto-claude-code-research-in-sleep"
-category: "AI-Coding :: Tools & Frameworks"
+category: "Research & Writing"
 tags:
   - "claude-code"
   - "research-automation"

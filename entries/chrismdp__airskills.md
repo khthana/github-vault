@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/chrismdp/airskills"
 displayName: "airskills"
-category: "AI-Coding"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "agent-skills"
   - "cli"
