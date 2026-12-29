@@ -14,6 +14,7 @@ import {
   parseEntry,
   repoSlugFromEntryPath,
 } from "./dataFiles";
+import { sameRepoSlug } from "./repoSlug";
 import { describeChange, type SyncResult, type UnsyncedChange } from "./shared";
 
 /** git's well-known empty tree: the base when nothing has been published yet. */
@@ -180,6 +181,28 @@ export function openSync(dir: string) {
     return inReadingOrder((await fileChangesSince(await lastShared())).flatMap((file) => file.changes));
   }
 
+  /** Files outside the Vault's data in commits GitHub doesn't have yet: a push publishes those too. */
+  async function otherFilesToPush(): Promise<string[]> {
+    if (!(await resolveCommit("HEAD"))) return [];
+    const base = await lastShared();
+    const unpushed = base === EMPTY_TREE ? ["HEAD"] : [`${base}..HEAD`];
+    const files = nulSeparated(await gitOrThrow(["log", "--format=", "--name-only", "-z", ...unpushed]));
+    return [...new Set(files)].filter((path) => !isDataPath(path));
+  }
+
+  /** Stops unless the Entries in `approved` (Repo Slugs) are all that a Sync would publish. */
+  async function stopUnlessApproved(approved: string[]): Promise<void> {
+    const others = (await unsyncedChanges()).filter(
+      (change) => change.kind !== "entry" || !approved.some((slug) => sameRepoSlug(slug, change.repoSlug)),
+    );
+    const lines = [...others.map(describeChange), ...(await otherFilesToPush()).map((path) => `Commit with ${path}`)];
+    if (lines.length === 0) return;
+    throw new SyncStop({
+      status: "not-approved",
+      message: `Nothing was published, because a Sync publishes everything and this is not among the approved Entries: ${lines.join("; ")}.`,
+    });
+  }
+
   /** Commits the data files changed since the last commit, and nothing else. */
   async function commitDataChanges(): Promise<void> {
     const files = await fileChangesSince((await resolveCommit("HEAD")) ?? EMPTY_TREE);
@@ -266,9 +289,10 @@ export function openSync(dir: string) {
     };
   }
 
-  async function sync(): Promise<SyncResult> {
+  async function sync(approved?: string[]): Promise<SyncResult> {
     try {
       const { upstream, remoteHasBranch } = await prepare();
+      if (approved) await stopUnlessApproved(approved);
       await commitDataChanges();
       const { pulled, warning } = remoteHasBranch ? await pull(upstream) : { pulled: 0, warning: undefined };
       const published = (await unsyncedChanges()).length;
@@ -289,7 +313,11 @@ export function openSync(dir: string) {
     return result;
   }
 
-  return { unsyncedChanges: () => inTurn(unsyncedChanges), sync: () => inTurn(sync) };
+  return {
+    unsyncedChanges: () => inTurn(unsyncedChanges),
+    /** With `approved` (Repo Slugs), publishes only if there is nothing to publish besides those Entries. */
+    sync: ({ approved }: { approved?: string[] } = {}) => inTurn(() => sync(approved)),
+  };
 }
 
 function nulSeparated(output: string): string[] {

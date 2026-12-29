@@ -164,13 +164,13 @@ describe("looking up a repository", () => {
   it("cuts a long README, says so, and never cuts a character in half", async () => {
     const { lookUp } = await connected({
       "acme/long": repository("acme/long"),
-      "acme/long/readme": file("README.md", "😀".repeat(20_001)),
+      "acme/long/readme": file("README.md", "😀".repeat(50_001)),
     });
 
     const { facts, fromGitHub } = await lookUp("https://github.com/acme/long");
 
-    expect(facts.readme).toEqual({ of: "repository", characters: 20_001, cutTo: 20_000 });
-    expect(fromGitHub.match(/😀/gu)).toHaveLength(20_000);
+    expect(facts.readme).toEqual({ of: "repository", characters: 50_001, cutTo: 50_000 });
+    expect(fromGitHub.match(/😀/gu)).toHaveLength(50_000);
     expect(fromGitHub).not.toMatch(/\p{Surrogate}/u);
   });
 
@@ -340,14 +340,28 @@ describe("saving an approved draft", () => {
 });
 
 describe("what Claude may do", () => {
-  it("offers no tool that deletes, manages Categories, renames Tags or Syncs", async () => {
+  it("offers no tool that deletes, manages Categories or renames Tags", async () => {
     const { client } = await connected();
     const { tools } = await client.listTools();
     const names = (readOnly: boolean) =>
       tools.filter((tool) => (tool.annotations?.readOnlyHint ?? false) === readOnly).map((tool) => tool.name).sort();
 
     expect(names(true)).toEqual(["get_entry", "list_categories", "list_gaps", "list_tags", "look_up_repository", "search_entries"]);
-    expect(names(false)).toEqual(["add_entry", "edit_entry", "fill_empty_fields"]);
+    expect(names(false)).toEqual(["add_entry", "edit_entry", "fill_empty_fields", "sync"]);
+  });
+
+  it("lets Claude Code keep the longest look-up in the conversation, instead of in a file", async () => {
+    const { client, call } = await connected({
+      "acme/long": repository("acme/long"),
+      "acme/long/readme": file("README.md", "😀".repeat(50_001)),
+    });
+    const { tools } = await client.listTools();
+    const allowed = tools.find((tool) => tool.name === "look_up_repository")?._meta?.["anthropic/maxResultSizeChars"];
+
+    const { texts } = await call("look_up_repository", { url: "https://github.com/acme/long" });
+
+    expect(texts.join("").length).toBeGreaterThan(100_000);
+    expect(allowed).toBeGreaterThan(texts.join("").length);
   });
 
   it("offers a command that drafts an Entry and waits for approval before saving", async () => {
@@ -358,6 +372,8 @@ describe("what Claude may do", () => {
 
     expect(prompts.map((prompt) => prompt.name)).toEqual(["draft_entry", "fill_gaps"]);
     expect(text).toContain("https://github.com/acme/tool");
-    for (const rule of [/already in the Vault.*stop/is, /language/i, /star/i, /list_tags.*Tags:.*already in use/is, /approv/i, /Unsynced Change/]) expect(text).toMatch(rule);
+    for (const rule of [/already in the Vault.*stop/is, /none fits well.*don't save, even if I approve.*until I have named/is, /star/i, /list_tags.*Tags:.*already in use/is, /approv/i, /Unsynced Change/, /in Thai/, /up to three, to the GitHub URLs of Entries in my Vault/, /add_entry.*ask whether to Sync.*wait.*only if I say yes, call sync/is]) {
+      expect(text).toMatch(rule);
+    }
   });
 });

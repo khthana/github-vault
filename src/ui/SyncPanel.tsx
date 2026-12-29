@@ -87,6 +87,7 @@ function SyncOutcome({ result }: { result: SyncResult }) {
 
 const SYNC_PROBLEM: Record<Exclude<SyncResult["status"], "synced">, string> = {
   conflict: "Sync stopped: the same Entry changed in two places",
+  "not-approved": "Sync stopped: there are changes you did not approve",
   "no-remote": "Sync stopped: no GitHub repository",
   "auth-failed": "Sync stopped: GitHub login failed",
   "network-failed": "Sync stopped: GitHub unreachable",

@@ -254,6 +254,60 @@ describe("Sync", () => {
     expect(await vault.sync()).toMatchObject({ status: "no-remote" });
   });
 
+  describe("limited to approved Entries", () => {
+    it("publishes them when there is nothing else, whatever the case of the Repo Slug", async () => {
+      const { dir, vault, remote } = await publishedVault();
+      await vault.editEntry("facebook/react", { summary: "A UI library" });
+      writeFile(dir, "README.md", "# Work in progress\n");
+
+      expect(await vault.sync({ approved: ["Facebook/React"] })).toEqual({ status: "synced", published: 1, pulled: 0 });
+      expect(remoteLog(remote)[0]).toBe("Edit facebook/react");
+      expect(workingTreeStatus(dir)).toBe("M README.md");
+    });
+
+    it("publishes and commits nothing when another Entry or a Category changed, and names what did", async () => {
+      const { dir, vault, remote } = await publishedVault();
+      await vault.editEntry("facebook/react", { summary: "A UI library" });
+      await vault.deleteEntry("vercel/next.js");
+      await vault.addCategory("Agents");
+      const before = git(dir, "rev-parse", "HEAD");
+
+      const result = await vault.sync({ approved: ["facebook/react"] });
+
+      expect(result).toMatchObject({ status: "not-approved", message: expect.stringMatching(/Delete vercel\/next\.js; Add Category "Agents"/) });
+      expect(result).not.toMatchObject({ message: expect.stringContaining("facebook/react") });
+      expect(git(dir, "rev-parse", "HEAD")).toBe(before);
+      expect(git(remote, "rev-parse", "main")).toBe(before);
+      expect(await vault.unsyncedChanges()).toHaveLength(3);
+    });
+
+    it("counts a change that is committed but not pushed yet", async () => {
+      const { dir, vault } = await publishedVault();
+      await vault.editEntry("vercel/next.js", { summary: "Other" });
+      git(dir, "commit", "-q", "-a", "-m", "By hand");
+      await vault.editEntry("facebook/react", { summary: "A UI library" });
+
+      expect(await vault.sync({ approved: ["facebook/react"] })).toMatchObject({ status: "not-approved", message: expect.stringContaining("Edit vercel/next.js") });
+      expect(await vault.sync({ approved: ["facebook/react", "vercel/next.js"] })).toMatchObject({ status: "synced", published: 2 });
+    });
+
+    it("stops at a local commit with files outside the Vault's data, even if a later one removed them", async () => {
+      const { dir, vault, remote } = await publishedVault();
+      const before = git(remote, "rev-parse", "main");
+      writeFile(dir, "src/บันทึก.ts", "export {};\n");
+      git(dir, "add", "src");
+      git(dir, "commit", "-q", "-m", "Notes");
+      git(dir, "rm", "-q", "-r", "src");
+      git(dir, "commit", "-q", "-m", "No notes");
+      await vault.editEntry("facebook/react", { summary: "A UI library" });
+
+      const result = await vault.sync({ approved: ["facebook/react"] });
+
+      expect(result).toMatchObject({ status: "not-approved", message: expect.stringContaining("Commit with src/บันทึก.ts") });
+      expect(git(remote, "rev-parse", "main")).toBe(before);
+    });
+  });
+
   it("publishes the first Sync to an empty GitHub repository", async () => {
     const remote = makeBareRemote();
     const dir = makeWorkingDir();

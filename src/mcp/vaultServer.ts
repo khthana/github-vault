@@ -1,5 +1,5 @@
 /**
- * The MCP server: lets Claude Code search and read the Vault, and save Entries the curator approved. A
+ * The MCP server: lets Claude Code search and read the Vault, and save and Sync Entries the curator approved. A
  * thin caller of the Vault module. What it leaves out is a decision (ADR-0003).
  */
 import { randomUUID } from "node:crypto";
@@ -25,7 +25,7 @@ Check it with search_entries when the user:
 
 Search first, then use get_entry for the few Entries that matter. Say which suggestions come from the Vault and which don't. If nothing fits, say so and go on without it.
 
-Save or change an Entry only after the user has seen the exact text and approved it. Deleting Entries, managing Categories, renaming or removing a Tag everywhere, and Sync are done by the user, in the editor.`;
+Save or change an Entry only after the user has seen the exact text and approved it. Sync only when the user has said yes to publishing those Entries: approving a draft is not approving a Sync. Deleting Entries, managing Categories, and renaming or removing a Tag everywhere are done by the user, in the editor.`;
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -37,7 +37,13 @@ const MAX_BATCH = 20;
 const DESCRIPTION_START = 800;
 
 /** The most of a README that is passed on, in characters. */
-const README_MAX = 20_000;
+const README_MAX = 50_000;
+
+/**
+ * Claude Code puts a longer tool result in a file instead of the conversation, from 50,000 characters unless the
+ * tool says otherwise. It may count an emoji as two; the rest is for the facts, About text and topics.
+ */
+const LOOKUP_RESULT_MAX = 2 * README_MAX + 10_000;
 
 const FACTS_FORM =
   "`gitHubFacts` is what GitHub reported about the repository on the date in `checked`: it is refreshed weekly, so say the date when it matters. " +
@@ -172,6 +178,7 @@ export function createVaultServer(vault: Vault): McpServer {
         "`readme.of` says whose README it is: for a folder without its own README or SKILL.md, it is the repository's.",
       inputSchema: z.strictObject({ url: z.string().describe("The GitHub URL of the repository, or of a folder in it.") }),
       annotations: { readOnlyHint: true, openWorldHint: true },
+      _meta: { "anthropic/maxResultSizeChars": LOOKUP_RESULT_MAX },
     },
     ({ url }) => answer(async () => lookupTexts(await vault.lookUpRepository(url))),
   );
@@ -182,7 +189,7 @@ export function createVaultServer(vault: Vault): McpServer {
       title: "Add an Entry",
       description:
         "Saves a new Entry as an Unsynced Change. Call it only after the user has seen every field in full and approved it. " +
-        "Nothing is published until the user presses Sync in the editor.",
+        "Nothing is published until a Sync.",
       inputSchema: z.strictObject({
         url: z.string().describe("The GitHub URL of the repository, or of a folder in it."),
         displayName: NOT_BLANK,
@@ -252,11 +259,34 @@ export function createVaultServer(vault: Vault): McpServer {
       }),
   );
 
+  server.registerTool(
+    "sync",
+    {
+      title: "Sync approved Entries",
+      description:
+        "Publishes Entries to the user's public GitHub repository and website, and pulls in changes made elsewhere. " +
+        "Call it only after the user has said yes to publishing these Entries; approving a draft is not enough. " +
+        "If there is any other Unsynced Change, nothing is published and the answer names it: show it to the user, who can Sync in the editor. " +
+        "Never add an Entry to the list just to get past that. " +
+        "`published` counts the changes published. The website follows a few minutes later.",
+      inputSchema: z.strictObject({
+        entries: z.array(z.string()).min(1).describe("Every Entry the user agreed to publish, by Repo Slug or GitHub URL."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    },
+    ({ entries }) =>
+      answer(async () => {
+        const result = await vault.sync({ approved: entries.map(repoSlugFrom) });
+        if (result.status !== "synced") throw new SyncProblem(result.status, result.message);
+        return [JSON.stringify(result)];
+      }),
+  );
+
   server.registerPrompt(
     "draft_entry",
     {
       title: "Draft an Entry",
-      description: "Drafts an Entry from a GitHub URL, in the style of the Vault, and saves it once you approve.",
+      description: "Drafts an Entry from a GitHub URL, saves it once you approve, and then offers to Sync it.",
       argsSchema: z.object({ url: z.string().describe("The GitHub URL of a repository, or of a folder in it") }),
     },
     ({ url }) => ({ messages: [{ role: "user", content: { type: "text", text: draftPrompt(url) } }] }),
@@ -326,7 +356,17 @@ function untrusted(text: string): string {
   );
 }
 
-function errorText({ code, message }: VaultError): string {
+/** A Sync that published nothing, as a tool error like any other. */
+class SyncProblem extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function errorText({ code, message }: VaultError | SyncProblem): string {
   return `${code}: ${message}`;
 }
 
@@ -335,7 +375,7 @@ async function answer(texts: () => Promise<string[]>): Promise<CallToolResult> {
   try {
     return { content: (await texts()).map((text) => ({ type: "text", text })) };
   } catch (e) {
-    if (!(e instanceof VaultError)) throw e;
+    if (!(e instanceof VaultError || e instanceof SyncProblem)) throw e;
     return { isError: true, content: [{ type: "text", text: errorText(e) }] };
   }
 }

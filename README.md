@@ -113,7 +113,7 @@ claude mcp add --scope user github-vault -- node "$PWD/src/mcp/start.mjs"
 
 This works in PowerShell, Git Bash, and macOS and Linux shells, but not in the older Command Prompt. New Claude Code sessions can then answer questions such as "what have I saved about agent memory?", and check the Vault by themselves when you ask for a recommendation. The editor doesn't need to be running.
 
-Claude reads the files on your machine, Unsynced Changes included. It can search, read, add and edit Entries. It can't delete an Entry, manage Categories, rename or remove a Tag on all Entries, or Sync.
+Claude reads the files on your machine, Unsynced Changes included. It can search, read, add and edit Entries, and Sync the ones you agree to publish. It can't delete an Entry, manage Categories, or rename or remove a Tag on all Entries.
 
 - **Check it:** `claude mcp get github-vault`
 - **Remove it:** `claude mcp remove --scope user github-vault`
@@ -121,9 +121,12 @@ Claude reads the files on your machine, Unsynced Changes included. It can search
 
 ### Draft an Entry
 
-In Claude Code, type `/mcp__github-vault__draft_entry` followed by a GitHub URL, of a repository or of a folder in one. Claude reads the README (for a folder, the folder's own README or `SKILL.md` if it has one), drafts every field in the style of your existing Entries, and shows you the draft. It saves only after you approve, as an Unsynced Change. Review it in the editor before you Sync, because Sync publishes every Unsynced Change.
+In Claude Code, or the **Code** tab of the Claude Desktop app, type `/mcp__github-vault__draft_entry` followed by a GitHub URL, of a repository or of a folder in one. Claude reads the README (for a folder, the folder's own README or `SKILL.md` if it has one), drafts every field, and shows you the draft. It saves only after you approve, as an Unsynced Change, and then asks whether to Sync it.
 
-- **Don't auto-allow the tools `add_entry`, `edit_entry` and `fill_empty_fields`.** Waiting for your approval is an instruction to Claude, not something the server can enforce. Claude Code's own permission prompt is the real safeguard.
+- **How it writes** is set in [`src/mcp/prompts.ts`](src/mcp/prompts.ts): formal Thai prose of about 3,000 to 6,000 characters, with sections that depend on whether the repository is a tool, a list or a skill. It links only to other Entries in the Vault. Start a new Claude session after changing it.
+- **If no Category fits,** Claude says so and doesn't save until you choose one or add a new one in the editor. After adding one, Sync in the editor too. New Tags need no such step: the draft marks them as new.
+- **Sync publishes only what you agreed to.** If there is any other Unsynced Change, or a local commit with other files, nothing is published and Claude shows you what it was. Sync in the editor instead, which publishes everything.
+- **Don't auto-allow the tools `add_entry`, `edit_entry`, `fill_empty_fields` and `sync`.** Waiting for your approval is an instruction to Claude, not something the server can enforce. Claude Code's own permission prompt is the real safeguard.
 - **GitHub allows 60 requests an hour** without a token, and a draft takes two to four. To raise that, set `GITHUB_TOKEN` in the environment you start Claude Code from. A token with no permissions is enough for public repositories.
 
 ### Fill the Gaps in old Entries

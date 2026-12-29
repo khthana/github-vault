@@ -107,6 +107,8 @@ export type SyncResult =
    */
   | { status: "synced"; published: number; pulled: number; warning?: string }
   | { status: "conflict"; files: string[]; message: string }
+  /** Only when the Sync was limited to approved Entries: something else would have been published with them. */
+  | { status: "not-approved"; message: string }
   | { status: "no-remote" | "auth-failed" | "network-failed" | "failed"; message: string };
 
 /** One line per change, as used in commit messages: `Add facebook/react`, `Remove Category "RAG"`. */
