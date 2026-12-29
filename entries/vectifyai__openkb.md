@@ -1,48 +1,68 @@
 ---
 url: "https://github.com/VectifyAI/OpenKB"
-displayName: "OpenKB (Open Knowledge Base)"
+displayName: "OpenKB"
 category: "Knowledge & Memory"
 tags:
   - "llm-wiki"
-  - "knowledge-management"
-  - "cli"
+  - "vectorless-rag"
+  - "document-understanding"
   - "obsidian"
-summary: "open-source สำหรับแปลงเอกสารดิบในหลากหลายรูปแบบให้กลายเป็น wiki-style knowledge base"
+  - "agent-skills"
+  - "cli"
+summary: "ระบบ CLI ที่ใช้ LLM แปลงเอกสารดิบหลายรูปแบบให้เป็น wiki แบบ Markdown ที่เชื่อมโยงกันและสะสมความรู้ต่อเนื่อง รองรับเอกสารยาวโดยไม่ใช้ vector database พร้อมถามตอบและสร้าง agent skill จาก wiki ได้"
 addedDate: "2026-05-07"
 ---
 
-**OpenKB** (Open Knowledge Base) คือระบบ open-source สำหรับแปลงเอกสารดิบในหลากหลายรูปแบบให้กลายเป็น **wiki-style knowledge base** ที่มีโครงสร้าง มีการเชื่อมโยงข้ามหัวข้อ และบำรุงรักษาตัวเองโดยอัตโนมัติผ่าน LLM (Large Language Model) โปรเจกต์นี้ถูกออกแบบให้ทำงานในรูปแบบ CLI (Command-Line Interface) และแก้ปัญหาพื้นฐานของสถาปัตยกรรม RAG แบบดั้งเดิมที่ต้องสืบค้นและสังเคราะห์ความรู้ใหม่ในทุกครั้งที่มีคำถามเข้ามา แทนที่จะสะสมความรู้ให้เติบโตขึ้นเรื่อย ๆ
-แนวคิดหลักของโปรเจกต์นี้มาจาก concept ที่ **Andrej Karpathy** (อดีตนักวิจัยของ OpenAI และ Tesla) เสนอไว้ว่า LLM ควรทำหน้าที่สร้าง summary, concept pages และ cross-references โดยอัตโนมัติ แล้วดูแลรักษาสิ่งเหล่านั้นให้ทันสมัยตลอดเวลา แทนที่จะปล่อยให้ความรู้กระจัดกระจายอยู่ใน document ดิบที่ไม่มีความสัมพันธ์กัน
-### ผู้พัฒนา
-โปรเจกต์นี้พัฒนาโดย **VectifyAI** บริษัทที่มุ่งเน้นด้านการสืบค้นเอกสารยาวและ intelligent document processing ผลงานสำคัญอีกชิ้นของทีมคือ **PageIndex** ซึ่งเป็นระบบ vectorless document indexing และ retrieval ที่ OpenKB ใช้เป็น backbone สำหรับการจัดการเอกสารขนาดใหญ่โดยเฉพาะ Repository นี้ได้รับความสนใจอยู่ในระดับหนึ่ง โดยมีจำนวน star ราว 625 และ fork 61 ราย ณ เวลาที่บันทึกข้อมูลนี้
-### ปัญหาที่ OpenKB แก้ไข: จุดอ่อนของ Traditional RAG
-ใน traditional RAG pipeline ทุกครั้งที่มีคำถามเข้ามา ระบบจะ embed คำถาม ค้นหา chunk ที่ใกล้เคียงใน vector database แล้วส่งเข้า LLM เพื่อสังเคราะห์คำตอบ กระบวนการนี้ไม่มีการสะสมความรู้ใด ๆ — ทุกอย่างต้องถูก re-derive ใหม่ทุกครั้ง นอกจากนี้ยังมีจุดอ่อนด้านการจัดการเอกสารยาว เนื่องจาก context window ของ LLM มีขีดจำกัด และการ chunk เอกสารออกเป็นส่วนเล็ก ๆ มักทำให้สูญเสีย **global context** ของเอกสาร
-OpenKB แก้ปัญหาเหล่านี้ด้วยแนวทาง **compile-once, query-many** กล่าวคือ ระบบจะสั่งให้ LLM "อ่านและเข้าใจ" เอกสารเพียงครั้งเดียวเมื่อเพิ่มเอกสารเข้ามา แล้วเขียนผลลัพธ์เป็น wiki pages ที่มี cross-reference ระหว่างกัน เมื่อมีคำถามใหม่ ระบบจะสืบค้นจาก wiki ที่ compile แล้ว แทนที่จะย้อนกลับไปอ่านเอกสารต้นฉบับทุกครั้ง
-### สถาปัตยกรรมและเทคโนโลยีที่ใช้
-โครงสร้างภายในของ OpenKB แบ่งออกเป็น pipeline ที่ชัดเจน ระบบรับไฟล์เข้าจาก directory ชื่อ `raw/` จากนั้นแยกเส้นทางตามความยาวของเอกสาร
-**สำหรับเอกสารสั้น** ระบบใช้ **markitdown** (ไลบรารีของ Microsoft) แปลงไฟล์ต้นฉบับทุกรูปแบบให้เป็น Markdown แล้วส่งข้อความทั้งหมดให้ LLM อ่านโดยตรง รองรับรูปแบบ PDF, Word (.docx), Markdown, PowerPoint, HTML, Excel, CSV และ plain text
-**สำหรับเอกสารยาว** (PDF ที่มีจำนวนหน้าตั้งแต่ 20 หน้าขึ้นไปตามค่า default) ระบบส่งผ่าน **PageIndex** ซึ่งสร้าง hierarchical tree index แทนที่จะพึ่ง vector embedding LLM จะอ่าน "ต้นไม้" ของโครงสร้างเอกสารแทนการอ่านข้อความทั้งหมด วิธีนี้ช่วยให้ระบบจัดการเอกสารยาวมากได้โดยไม่สูญเสีย context สำคัญ และไม่ต้องพึ่ง Vector DB แม้แต่น้อย
-หลังจากผ่านการอ่านเอกสารแล้ว LLM จะทำ **Knowledge Compilation** โดยสร้างหรืออัปเดตหน้า wiki จำนวน 10–15 หน้าต่อเอกสารหนึ่งไฟล์ ได้แก่ summary ของเอกสาร, concept pages ที่สังเคราะห์ความรู้ข้ามเอกสาร, และการอัปเดต index กับ log กลาง
-**Technology stack** ที่ OpenKB ใช้ประกอบด้วย:
-**PageIndex** เป็น engine หลักสำหรับ vectorless retrieval จาก long documents, **markitdown** โดย Microsoft สำหรับ document-to-Markdown conversion, **OpenAI Agents SDK** เป็น agent framework (รองรับ non-OpenAI models ผ่าน LiteLLM), **LiteLLM** เป็น multi-provider LLM gateway ที่รองรับ OpenAI, Anthropic, Gemini และ provider อื่น ๆ, **Click** เป็น CLI framework, และ **watchdog** สำหรับ filesystem monitoring
-### โครงสร้าง Wiki และ File System
-Wiki ที่ถูก compile แล้วถูกจัดเก็บใน directory ชื่อ `wiki/` ประกอบด้วยโฟลเดอร์ย่อยดังนี้ `index.md` เป็น overview ภาพรวมของ knowledge base, `log.md` บันทึก operation timeline, `AGENTS.md` คือไฟล์ที่กำหนด schema และ convention ของ wiki (ซึ่ง LLM จะอ่านทุกครั้งก่อนทำงาน), `sources/` เก็บ full-text conversion ของเอกสารต้นฉบับ, `summaries/` เก็บ per-document summary, `concepts/` เก็บ cross-document synthesis ซึ่งเป็นส่วนที่มีคุณค่าสูงสุด, `explorations/` เก็บผลลัพธ์จากการ query ที่บันทึกไว้, และ `reports/` เก็บผลของ lint health check
-Wiki ทั้งหมดนี้เป็นไฟล์ `.md` ธรรมดาที่ใช้ **`[[wikilinks]]`** ซึ่ง compatible กับ **Obsidian** ทำให้สามารถเปิด `wiki/` เป็น Obsidian vault ได้ทันที รวมถึงใช้ graph view เพื่อดูความสัมพันธ์ระหว่าง concept ต่าง ๆ
-### ฟีเจอร์หลัก
-**Watch Mode** ให้ผู้ใช้วางไฟล์ลงใน `raw/` แล้วระบบจะตรวจจับการเปลี่ยนแปลงและ compile wiki ให้โดยอัตโนมัติโดยไม่ต้องรันคำสั่งด้วยตนเอง
-**Interactive Chat** เปิดให้สนทนาแบบ multi-turn กับ knowledge base โดยรักษา session history ไว้ระหว่าง run สามารถ resume, list, และ delete session ได้ รองรับ slash commands ภายใน chat เช่น `/add`, `/save`, `/lint`, `/status`
-**Lint** เป็นชุด health check ที่ตรวจสอบความสมบูรณ์ของ knowledge base ค้นหา contradiction, gap, orphan pages (หน้าที่ไม่มีลิงก์จากที่ใดเลย) และ stale content ที่ล้าสมัย
-**Native Multi-modality** ระบบสามารถดึงและทำความเข้าใจ figure, table และ image ที่ฝังอยู่ในเอกสารได้ ไม่จำกัดเฉพาะ text เท่านั้น
-**PageIndex Cloud** (optional) รองรับ OCR สำหรับ scanned PDF ผ่าน hosted VLM models, faster structure generation และ scalable indexing สำหรับเอกสารขนาดใหญ่มาก โดยตั้งค่าผ่าน `PAGEINDEX_API_KEY`
-### การติดตั้งและการใช้งานเบื้องต้น
-การติดตั้งทำได้ผ่าน pip โดยตรง:
-bash
-`pip install openkb`
-หลังติดตั้ง ให้สร้างโฟลเดอร์สำหรับ knowledge base แล้วรัน `openkb init` ซึ่งจะถามชื่อ model ที่ต้องการใช้ในรูปแบบ `provider/model` ของ LiteLLM เช่น `anthropic/claude-sonnet-4-6` หรือ `gemini/gemini-3.1-pro-preview` จากนั้นสร้างไฟล์ `.env` พร้อม API key ของ LLM provider ที่เลือก
-คำสั่งหลักที่ใช้งานประจำได้แก่ `openkb add <file_or_dir>` สำหรับเพิ่มเอกสาร, `openkb query "คำถาม"` สำหรับถามคำถามแบบ one-shot, `openkb chat` สำหรับสนทนาแบบ multi-turn, `openkb watch` สำหรับเปิด auto-compile mode, `openkb lint` สำหรับตรวจสอบ health ของ knowledge base, `openkb list` และ `openkb status` สำหรับดูสถานะ
-### บริบทใน Ecosystem และจุดยืนของโปรเจกต์
-OpenKB อยู่ในกลุ่ม **"post-RAG"** หรือ alternative-to-RAG ที่กำลังเกิดขึ้นในช่วงปี 2024–2025 โดยตั้งคำถามต่อ assumption พื้นฐานของ RAG ว่า "ทำไมต้องสืบค้นจากเอกสารดิบทุกครั้ง?" แทนที่จะปรับปรุง retrieval algorithm OpenKB เปลี่ยนวิธีการจัดเก็บความรู้ก่อนการสืบค้นเลย
-ความโดดเด่นสำคัญคือการไม่พึ่ง **Vector Database** ซึ่งแตกต่างจากสถาปัตยกรรม RAG ส่วนใหญ่ที่ต้องพึ่ง Pinecone, Chroma, Weaviate หรือ FAISS โดยแทนที่ด้วย PageIndex tree index และ plain Markdown files ทำให้ไม่มี infrastructure dependency ที่ซับซ้อน สามารถรันได้บนเครื่อง local ได้ทันที
-ในด้านความสัมพันธ์กับ tool อื่นใน ecosystem ด้าน document intelligence OpenKB ทำงานร่วมกับ markitdown (Microsoft) ในฐานะ conversion layer, ใช้ LiteLLM เป็น gateway เพื่อให้ไม่ผูกติดกับ LLM provider ใดเป็นพิเศษ, และรองรับ Obsidian ในฐานะ frontend สำหรับ browse และ navigate wiki ที่ compile แล้ว
-**Roadmap** ของโปรเจกต์ระบุทิศทางที่วางแผนไว้ ได้แก่ การขยาย long document handling ไปยังรูปแบบอื่นนอกเหนือจาก PDF, nested folder support สำหรับคลัง document ขนาดใหญ่, hierarchical concept indexing, database-backed storage engine และ Web UI สำหรับ browse wiki — ซึ่งบ่งชี้ว่าโปรเจกต์กำลังพัฒนาจาก CLI tool ไปสู่ระบบ knowledge management ที่สมบูรณ์มากขึ้น
-สำหรับกลุ่มผู้ใช้ที่เหมาะสม OpenKB เหมาะกับนักวิจัยที่ต้องการสร้าง knowledge base จากบทความวิชาการจำนวนมาก, ทีมงานที่ต้องการรวม internal documentation ให้มีความสัมพันธ์เชิงแนวคิด, หรือนักพัฒนาที่ต้องการทดลองแนวทาง compiled knowledge approach แทน RAG แบบดั้งเดิม โดยไม่ต้องตั้งค่า infrastructure ซับซ้อน
+**OpenKB** (Open Knowledge Base) เป็นระบบ open-source แบบ CLI ที่ใช้ LLM แปลงเอกสารดิบให้เป็นคลังความรู้แบบ wiki ที่มีโครงสร้างและเชื่อมโยงกัน โปรเจกต์แก้ข้อจำกัดของ RAG แบบดั้งเดิมที่ต้องค้นหาความรู้ใหม่ทุกครั้งที่มีคำถามและไม่มีการสะสม โดยเรียบเรียงความรู้เป็น wiki ถาวรเพียงครั้งเดียวแล้วปรับปรุงให้ทันสมัยอยู่เสมอ แนวคิดนี้มาจากข้อเสนอของ Andrej Karpathy ที่ให้ LLM สร้างและดูแลบทสรุป หน้าแนวคิด และการอ้างอิงข้ามหน้าโดยอัตโนมัติ
+
+## ผู้พัฒนา
+
+โปรเจกต์เผยแพร่โดยบัญชี GitHub **VectifyAI** ภายใต้ Apache License 2.0 และอยู่ในกลุ่มโปรเจกต์ open-source เดียวกับ **PageIndex** ซึ่ง OpenKB ใช้จัดการเอกสารยาว
+
+## สถาปัตยกรรมและเทคโนโลยีที่ใช้
+
+ระบบแบ่งเป็นสองชั้น คือ **wiki foundation** ที่เรียบเรียงและดูแลความรู้ และ **generator** ที่นำ wiki ไปสร้างผลลัพธ์ เช่น คำตอบ บทสนทนา หรือ agent skill
+
+เอกสารถูกประมวลผลตามความยาว เอกสารสั้นจะถูกแปลงเป็น Markdown ด้วย **markitdown** แล้วให้ LLM อ่านทั้งฉบับ ส่วน PDF ตั้งแต่ 20 หน้าขึ้นไป ซึ่งเป็นค่าเริ่มต้นที่ปรับได้ จะถูก PageIndex แปลงเป็น **tree index** แบบลำดับชั้น เพื่อให้ LLM อ่านโครงสร้างแทนข้อความทั้งหมด การสืบค้นจึงอาศัยการใช้เหตุผลและไม่ต้องใช้ vector database
+
+เมื่อเพิ่มเอกสาร LLM จะสร้างหน้า **summary** อ่านหน้า **concept** และ **entity** ที่มีอยู่ แล้วสร้างหรือปรับปรุงหน้าเหล่านั้นโดยสังเคราะห์ความรู้ข้ามเอกสาร ก่อนปรับปรุง index และ log เอกสารหนึ่งฉบับจึงอาจส่งผลต่อหน้า wiki 10–15 หน้า โครงสร้างและข้อตกลงของ wiki กำหนดไว้ใน `wiki/AGENTS.md` ซึ่งแก้ไขได้และมีผลทันที
+
+เทคโนโลยีหลักอื่นประกอบด้วย OpenAI Agents SDK สำหรับ agent, **LiteLLM** สำหรับเชื่อมต่อ LLM หลายผู้ให้บริการ, Click สำหรับ CLI, watchdog สำหรับติดตามการเปลี่ยนแปลงของไฟล์ และ FastAPI สำหรับ REST API
+
+## ฟีเจอร์หลัก
+
+- **รองรับเอกสารหลายรูปแบบ** ได้แก่ PDF, Word, Markdown, PowerPoint, HTML, Excel, CSV, ไฟล์ข้อความ และ URL รวมถึงทำความเข้าใจภาพและตารางในเอกสาร
+- **การดูแล wiki** `openkb watch` ประมวลผลไฟล์ใหม่ใน `raw/` โดยอัตโนมัติ `openkb lint` ตรวจโครงสร้างและความสมบูรณ์ของความรู้ และ `openkb remove` ลบเอกสารพร้อมหน้า wiki ที่เกี่ยวข้อง
+- **Query และ chat** ตอบคำถามพร้อมการอ้างอิง หรือสนทนาหลายรอบโดยกลับมาใช้ session เดิมได้
+- **Skill Factory** กลั่นความรู้จาก wiki เป็น **agent skill** ที่ติดตั้งใน Claude Code, Codex และ Gemini ได้ พร้อมคำสั่งตรวจสอบ ประเมินผล และย้อนเวอร์ชัน
+- **Visualize และ deck** สร้าง knowledge graph แบบ interactive และสไลด์ HTML แบบไฟล์เดียว
+- **Knowledge Workbench** เป็น web UI สำหรับอ่าน wiki อัปโหลดเอกสาร และถามตอบผ่าน browser
+- **รูปแบบไฟล์เปิด** wiki เป็นไฟล์ Markdown ที่ใช้ `[[wikilinks]]` จึงเปิดใน Obsidian และดู graph view ได้ อีกทั้งเป็นไปตามข้อกำหนด **Open Knowledge Format (OKF)** ของ Google
+
+## การติดตั้งและการใช้งาน
+
+การติดตั้งและเริ่มใช้งานเบื้องต้นใช้คำสั่งต่อไปนี้
+
+```bash
+pip install openkb
+mkdir my-kb && cd my-kb
+openkb init
+openkb add paper.pdf
+openkb query "What are the main findings?"
+```
+
+การเลือก model กำหนดระหว่าง `openkb init` หรือใน `.openkb/config.yaml` ด้วยรูปแบบ `provider/model` ของ LiteLLM ส่วน API key เก็บเป็น `LLM_API_KEY` ในไฟล์ `.env` ผู้ให้บริการที่ยืนยันตัวตนผ่าน OAuth เช่น `chatgpt/*` และ `github_copilot/*` ไม่ต้องใช้ API key
+
+PageIndex ทำงานในเครื่องเป็นค่าเริ่มต้น หากต้องการ OCR สำหรับ PDF ที่สแกนมา หรือการทำ index เอกสารขนาดใหญ่ สามารถเชื่อมต่อ **PageIndex Cloud** ด้วย `PAGEINDEX_API_KEY`
+
+Web UI ติดตั้งด้วย `pip install "openkb[web]"` และเริ่มด้วย `openkb-web` ระบบยืนยันตัวตนปิดไว้เป็นค่าเริ่มต้น จึงควรกำหนด `OPENKB_API_TOKEN` ก่อนเปิดให้เข้าถึงจากภายนอก นอกจากนี้ คำสั่ง `openkb recompile` จะเขียนทับการแก้ไขหน้า wiki ที่ทำด้วยตนเอง โดยใช้ `--dry-run` ดูผลล่วงหน้าได้
+
+สำหรับ coding agent โปรเจกต์มี skill แบบอ่านอย่างเดียวที่ให้ Claude Code, Codex และ Gemini CLI อ่าน wiki ได้โดยไม่ต้องตั้งค่า MCP
+
+## บริบทในระบบนิเวศ
+
+OpenKB อยู่ในกลุ่มเครื่องมือที่นำแนวคิด LLM Wiki มาใช้จริง และเกี่ยวข้องกับโปรเจกต์ต่อไปนี้
+
+- [PageIndex](https://github.com/VectifyAI/PageIndex) เป็น framework สำหรับสืบค้นเอกสารด้วยการใช้เหตุผลบน tree index ซึ่ง OpenKB ใช้กับเอกสารยาว
+- [MarkItDown](https://github.com/microsoft/markitdown) เป็นเครื่องมือแปลงไฟล์เป็น Markdown ซึ่ง OpenKB ใช้กับเอกสารสั้น
+- [obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) เป็นทางเลือกที่ใช้แนวคิดเดียวกันและไม่ใช้ vector store แต่ทำงานผ่านชุด skill ของ agent เป็นหลัก และเน้นเป็น memory ข้าม session ขณะที่ OpenKB เป็น CLI ที่เรียก LLM เอง และเน้นการประมวลผลเอกสาร
