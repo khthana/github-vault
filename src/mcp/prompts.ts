@@ -25,6 +25,7 @@ const COMPARE =
   "Look for Entries that are real alternatives to the repository or are used together with it: try a few searches with search_entries, in any Category, and read up to three with get_entry. They are there to compare with, not as examples of style.";
 const FROM_THE_README =
   "Write only what the README, About text and GitHub topics support. Don't add what you remember, and search elsewhere only if I ask. Don't guess what is missing: tell me what you could not find out. If the README was cut or is not the folder's own, say that too.";
+const IN_THAI = "Write everything you say to me in Thai, with technical terms left in English.";
 const NOTHING_STALE = "Leave out numbers that go stale: stars, forks, contributors, downloads, latest version.";
 
 export function draftPrompt(url: string): string {
@@ -40,7 +41,7 @@ export function draftPrompt(url: string): string {
    - ${DESCRIPTION}
    - ${FROM_THE_README}
    - ${NOTHING_STALE}
-5. Show me the whole draft, every field in full, and ask for my approval. Don't call add_entry in the same turn. If I ask for changes, show the whole draft again and wait again.
+5. Show me the whole draft, every field in full. ${IN_THAI} After the draft, under the heading "หมายเหตุถึงคุณ (ไม่บันทึกลง Entry)", give a few short points: first what I should decide, such as a link to an Entry that the sources don't mention, then what important information is missing. Leave out what needs nothing from me. Then ask for my approval. Don't call add_entry in the same turn. If I ask for changes, show the whole draft again and wait again.
 6. Once I approve and the Category is settled, save exactly what I approved with add_entry. It is then an Unsynced Change, which I can review in the editor.
 7. Ask whether to Sync it now, which publishes it on my public website, and wait for my answer. Only if I say yes, call sync with this Entry. If it refuses because of other Unsynced Changes, show me those and leave the Sync to me, in the editor.`;
 }
@@ -59,6 +60,7 @@ export function fillGapsPrompt(gap?: Gap): string {
     wants("description") &&
       "A Description takes me long to read, so put at most two new ones in a batch and leave the other Entries that lack one for a later batch.",
     UNTRUSTED,
+    IN_THAI,
     `If a repository can't be looked up, tell me why${gap ? "" : ", still propose Tags if the Entry's own text is enough for them,"} and treat what needed the lookup as turned down. If GitHub's limit is reached, don't look up any more.`,
     NOTHING_STALE,
   ].filter((rule) => rule !== false);

@@ -372,7 +372,7 @@ describe("what Claude may do", () => {
 
     expect(prompts.map((prompt) => prompt.name)).toEqual(["draft_entry", "fill_gaps"]);
     expect(text).toContain("https://github.com/acme/tool");
-    for (const rule of [/already in the Vault.*stop/is, /none fits well.*don't save, even if I approve.*until I have named/is, /star/i, /list_tags.*Tags:.*already in use/is, /approv/i, /Unsynced Change/, /in Thai/, /up to three, to the GitHub URLs of Entries in my Vault/, /add_entry.*ask whether to Sync.*wait.*only if I say yes, call sync/is]) {
+    for (const rule of [/already in the Vault.*stop/is, /none fits well.*don't save, even if I approve.*until I have named/is, /star/i, /list_tags.*Tags:.*already in use/is, /approv/i, /Unsynced Change/, /Markdown in Thai/, /everything you say to me in Thai.*ไม่บันทึกลง Entry/is, /up to three, to the GitHub URLs of Entries in my Vault/, /add_entry.*ask whether to Sync.*wait.*only if I say yes, call sync/is]) {
       expect(text).toMatch(rule);
     }
   });
