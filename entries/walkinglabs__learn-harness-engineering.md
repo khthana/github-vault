@@ -28,13 +28,15 @@ addedDate: "2026-12-29"
 - **Scope** จำกัดให้ agent ทำทีละ feature พร้อม definition of done ที่ชัดเจน
 - **Session Lifecycle** กำหนดขั้นตอนเริ่มต้นและปิดท้ายแต่ละ session ให้เริ่มงานใหม่ได้จากสถานะที่สะอาด
 
+เส้นทางการเรียนแบ่งเป็น 8 ช่วงที่ต่อยอดกันและออกแบบให้เรียนตามลำดับ แต่ละช่วงจับคู่บทเรียนกับโปรเจกต์ และใช้เวลาประมาณหนึ่งสัปดาห์หากเรียนแบบ part-time
+
 **Lectures** มี 14 บท แต่ละบทตอบคำถามหลักหนึ่งข้อ เริ่มจากสาเหตุที่ model ที่เก่งยังล้มเหลวกับงานจริง การใช้ repository เป็น single source of truth การรักษาความต่อเนื่องข้าม session การใช้ feature list กำหนดขอบเขตงาน การป้องกันไม่ให้ agent สรุปว่างานเสร็จเร็วเกินไป ไปจนถึง end-to-end testing และ observability สองบทท้ายขยายไปสู่ **loop engineering** ซึ่งออกแบบ loop อัตโนมัติแทนการสั่งงานทีละ prompt และ **graph engineering** ซึ่งจัดระบบเป็น node, edge, shared state และ routing
 
-**Projects** มี 8 โปรเจกต์ที่พัฒนาแอปเดียวกันต่อเนื่อง คือ personal knowledge base แบบ desktop ที่สร้างด้วย Electron, TypeScript และ React แอปนี้นำเข้าและทำ index เอกสาร แล้วตอบคำถามพร้อม citation ได้ ผู้เรียนเริ่มจากการเปรียบเทียบการใช้ prompt อย่างเดียวกับการมีกฎกำกับ แล้วค่อยเพิ่มกลไกจนได้ harness ที่สมบูรณ์ ก่อนต่อยอดเป็น automated loop และ graph แต่ละโปรเจกต์มีโค้ด starter และ solution โดย solution ของโปรเจกต์หนึ่งเป็นฐานของ starter ในโปรเจกต์ถัดไป
+**Projects** มี 8 โปรเจกต์ที่พัฒนาแอปเดียวกันต่อเนื่อง คือ personal knowledge base แบบ desktop ที่สร้างด้วย Electron, TypeScript และ React แอปนี้นำเข้าและทำ index เอกสาร แล้วตอบคำถามพร้อม citation ได้ ผู้เรียนเริ่มจากการเปรียบเทียบการใช้ prompt อย่างเดียวกับการมีกฎกำกับ แล้วค่อยเพิ่มกลไกจนได้ harness ที่สมบูรณ์ ก่อนต่อยอดเป็น automated loop และ graph ทุกโปรเจกต์ให้ agent ทำงานจริงและเปรียบเทียบผลระหว่าง harness ที่อ่อนกับที่แข็งแรง โดยให้ความสำคัญกับความแตกต่างที่วัดได้ แต่ละโปรเจกต์มีโค้ด starter และ solution โดย solution ของโปรเจกต์หนึ่งเป็นฐานของ starter ในโปรเจกต์ถัดไป
 
 **Resource Library** รวม template และ checklist เช่น `AGENTS.md`, `feature_list.json`, `init.sh` และ `claude-progress.md` ซึ่งนำไปวางใน repository ที่มีอยู่ได้โดยไม่ต้องเรียนครบทุกบท แม้ชื่อไฟล์สุดท้ายจะมีคำว่า claude แต่ใช้กับ coding agent อื่นได้
 
-**Frontier Harness Design Breakdowns** วิเคราะห์การออกแบบ harness ของ Pi, Claude Code, Codex และ DeepSeek ด้วยกรอบแนวคิดของคอร์ส
+**Frontier Harness Design Breakdowns** วิเคราะห์การออกแบบ harness ของ Pi, Claude Code, Codex และ DeepSeek ผ่าน 5 ด้าน คือ instructions, tools, environment, state และ feedback ซึ่งไม่ตรงกับระบบย่อย 5 ส่วนข้างต้นทั้งหมด
 
 นอกจากบทเรียนแล้ว repository ยังมีเครื่องมือประกอบ 2 รายการ ได้แก่ **harness-creator** ซึ่งเป็น agent skill สำหรับสร้างโครง harness ให้โปรเจกต์ และ **audit-harness.sh** ซึ่งเป็น shell script สำหรับตรวจ repository ตามระบบย่อยทั้ง 5 ส่วนโดยไม่ต้องใช้ Node.js
 
