@@ -10,6 +10,8 @@ summary: ""
 addedDate: "2026-04-17"
 ---
 
+**หมายเหตุ:** repo นี้ไม่พบบน GitHub แล้ว (ตรวจเมื่อ 2026-12-29) ดูรายการได้ที่เว็บของโครงการ https://free-certifications.com/
+
 ที่รวบรวม “คอร์ส + certification ฟรี” จากหลาย platform เช่น:
 - Google
 - Microsoft
