@@ -3,9 +3,9 @@ url: "https://github.com/Sumanth077/Hands-On-AI-Engineering"
 displayName: "Hands-On AI Engineering"
 category: "LLM :: Learning & Resources"
 tags:
-  - "ai-engineering"
   - "tutorials"
   - "ai-agents"
+  - "multi-agent"
   - "agentic-rag"
   - "ocr"
   - "multimodal"
@@ -27,10 +27,15 @@ repository นี้เผยแพร่โดยบัญชี GitHub **Suman
 - **OCR** ครอบคลุมการดึงข้อมูลจากใบเสร็จ การแปลงภาพเป็น JSON ที่ผ่านการตรวจสอบโครงสร้าง การแปลงสูตรคณิตศาสตร์เป็น LaTeX และการแปลงใบสั่งยาเป็นข้อมูลดิจิทัล
 - **Audio** ประกอบด้วยการสนทนากับไฟล์เสียง การแปลเสียงหลายภาษา และ voice agent ที่รับสายโทรศัพท์หรือจองนัดหมาย
 - **Multimodal** รวมงานที่ใช้ภาพ วิดีโอ และ language model ร่วมกัน เช่น การสรุปวิดีโอ YouTube การถามตอบจากหน้า PDF และ RAG ที่รับทั้งข้อความ ภาพ เสียง และวิดีโอไว้ใน index เดียว
-- **RAG Applications** แสดงแนวทาง retrieval หลายแบบ ได้แก่ **Agentic RAG**, **Vision RAG**, **GraphRAG**, **Hybrid RAG** ที่ใช้ knowledge graph คู่กับ vector store, **HyDE** และการ route คำถามไปยังฐานข้อมูลเฉพาะด้าน
+- **RAG Applications** แสดงแนวทาง retrieval หลายแบบ ได้แก่ **Agentic RAG**, **Vision RAG**, **GraphRAG**, **Hybrid RAG** ที่ใช้ knowledge graph คู่กับ vector store, **HyDE**, การค้นด้วย **BM25** และการ route คำถามไปยังฐานข้อมูลเฉพาะด้าน
 - **Fine-Tuning** มีตัวอย่าง text-to-SQL สำหรับฐานข้อมูลสินค้าคงคลัง ซึ่งใช้โมเดล Qwen ที่ผ่านการ fine-tune
 
-โปรเจกต์ใช้โมเดลจาก **OpenAI**, **Anthropic**, **Google** และโมเดล open-source ส่วนเครื่องมือสร้าง agent แตกต่างกันไปในแต่ละตัวอย่าง เช่น **LangGraph**, **LangChain**, **CrewAI**, **AG2**, **Agno** และ **smolagents** จึงใช้ศึกษาวิธีแก้โจทย์ใกล้เคียงกันด้วย framework ต่างกันได้
+README ระบุว่าโปรเจกต์ใช้โมเดลจาก **OpenAI**, **Anthropic**, **Google** และโมเดล open-source โดยโมเดลที่ปรากฏในคำอธิบายของหลายโปรเจกต์ ได้แก่ **Mistral**, **Gemini**, **Gemma**, **DeepSeek**, **MiniMax** และ **Qwen** ส่วนเครื่องมือที่ใช้แตกต่างกันไปในแต่ละตัวอย่าง จึงใช้ศึกษาวิธีแก้โจทย์ใกล้เคียงกันด้วยเครื่องมือต่างกันได้
+
+- **การสร้าง agent** ใช้ **LangGraph**, **LangChain**, **CrewAI**, **AG2**, **Agno** และ **smolagents** รวมถึง **n8n** สำหรับตัวอย่างแบบ no-code
+- **การจัดเก็บและค้นข้อมูลแบบ vector** ใช้ **ChromaDB**, **Qdrant** และ **Actian VectorAI DB**
+- **การรันโมเดลในเครื่อง** ใช้ **Ollama** และ **llama-cpp-python**
+- **บริการภายนอก** เช่น **Telnyx** สำหรับโทรศัพท์และ SMS, **Firecrawl** สำหรับ web scraping และ **LandingAI** สำหรับ parse เอกสาร
 
 รูปแบบการออกแบบที่พบในหลายโปรเจกต์มีดังนี้
 
@@ -48,6 +53,6 @@ repository นี้เผยแพร่โดยบัญชี GitHub **Suman
 
 ## บริบทในระบบนิเวศ
 
-[AI-Engineering-Hub](https://github.com/patchy631/ai-engineering-hub) เป็นทางเลือกที่ใกล้เคียงที่สุด เพราะรวมโปรเจกต์ตัวอย่างด้าน RAG และ AI agents เช่นกัน โดยให้ความสำคัญกับ observability และ evaluation ด้วย ส่วน [Awesome LLM Apps](https://github.com/Shubhamsaboo/awesome-llm-apps) รวบรวมแอปพลิเคชัน LLM ที่นำไปรันได้ และมี crash course สำหรับ framework อย่าง Google ADK และ OpenAI SDK
+[AI-Engineering-Hub](https://github.com/patchy631/ai-engineering-hub) เป็นทางเลือกที่ใกล้เคียง เพราะรวมโปรเจกต์ตัวอย่างด้าน RAG และ AI agents เช่นกัน โดยให้ความสำคัญกับ observability และ evaluation ด้วย ส่วน [Awesome LLM Apps](https://github.com/Shubhamsaboo/awesome-llm-apps) รวบรวมแอปพลิเคชัน LLM ที่นำไปรันได้ และมี crash course สำหรับ framework อย่าง Google ADK และ OpenAI SDK
 
 [AI Engineering Toolkit](https://github.com/Sumanth077/ai-engineering-toolkit) จากบัญชี GitHub เดียวกันใช้ประกอบกันได้ โดย Toolkit เป็นรายการเครื่องมือ ไลบรารี และ framework สำหรับเลือกใช้ ขณะที่ Hands-On AI Engineering แสดงการนำเครื่องมือไปสร้างเป็นโปรเจกต์
