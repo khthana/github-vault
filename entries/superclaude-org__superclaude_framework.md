@@ -7,32 +7,79 @@ tags:
   - "config-frameworks"
   - "slash-commands"
   - "mcp-servers"
-summary: "meta-programming configuration framework ที่ออกแบบมาเพื่อแปลงสภาพ Claude Code ซึ่งเป็น command-line tool ของ Anthropic ให้กลายเป็นแพลตฟอร์มพัฒนาซอฟต์แวร์ที่มีโครงสร้างและระเบียบวิธีชัดเจน"
+  - "subagents"
+  - "deep-research"
+summary: "Configuration framework สำหรับ Claude Code ที่เพิ่ม slash commands, specialized agents, behavioral modes และการเชื่อมต่อ MCP servers เพื่อจัด workflow การพัฒนาซอฟต์แวร์ให้เป็นระบบ"
 addedDate: "2026-05-19"
 ---
 
-**SuperClaude Framework** คือ **meta-programming configuration framework** ที่ออกแบบมาเพื่อแปลงสภาพ Claude Code ซึ่งเป็น command-line tool ของ Anthropic ให้กลายเป็นแพลตฟอร์มพัฒนาซอฟต์แวร์ที่มีโครงสร้างและระเบียบวิธีชัดเจน กลไกหลักของโปรเจกต์คือการฉีด **behavioral instruction** เข้าสู่ context ของ Claude Code ผ่านไฟล์ `CLAUDE.md` ประกอบกับการ orchestrate component ต่าง ๆ ผ่าน pytest plugin และ slash command ที่กำหนดไว้ล่วงหน้า ณ ปัจจุบัน (v4.3.0, มีนาคม 2026) repository นี้มีผู้ให้ star มากกว่า 21,900 ดาว และมี fork เกือบ 2,000 ครั้ง จัดเป็นหนึ่งในโปรเจกต์ที่ได้รับความนิยมสูงสุดในระบบนิเวศของ Claude Code
-โปรเจกต์ระบุชัดเจนว่า **ไม่มีความเกี่ยวข้องกับหรือได้รับการรับรองจาก Anthropic** และเป็น community-driven open source project ที่มีผู้ร่วมพัฒนามากกว่า 52 คน เผยแพร่ภายใต้ **MIT License** พร้อมให้บริการผ่านทั้ง PyPI ในชื่อ `superclaude` และ npm ในชื่อ `@bifrost_inc/superclaude`
-### ผู้พัฒนาและชุมชน
-SuperClaude Framework บริหารจัดการโดยองค์กร GitHub ชื่อ **SuperClaude-Org** ซึ่งยังดูแล framework สาขาอื่นที่ port แนวคิดเดียวกันไปสู่ LLM ตัวอื่น ได้แก่ **SuperGemini Framework** สำหรับ Google Gemini และ **SuperQwen Framework** สำหรับ Alibaba Qwen codebase หลักเขียนด้วย Python (81.7%), TypeScript (10.1%) และ Shell script (6.6%) การพัฒนาดำเนินการผ่าน Smithery skills marketplace และได้รับการยกย่องใน awesome-claude-code list ซึ่งเป็นแหล่งรวบรวม community tools ที่สำคัญของ Claude Code ecosystem
-### สถาปัตยกรรมและโครงสร้างทางเทคนิค
-สถาปัตยกรรมปัจจุบัน (v4.x) ประกอบด้วยชั้นหลักสี่ชั้นที่ทำงานประสานกัน
-**Core Package** ตั้งอยู่ใน `src/superclaude/` และเป็น Python package ที่โหลดเข้าสู่ pytest โดยอัตโนมัติผ่าน entry points ภายในประกอบด้วย submodule `pm_agent/` ที่รับผิดชอบ pattern สำคัญสามอย่าง ได้แก่ **confidence checking** ก่อนเริ่มงาน, **self-check protocol** หลังการ implement, และ **reflexion pattern** สำหรับ cross-session error learning รวมถึง submodule `execution/` ที่จัดการ **parallel execution** ตามรูปแบบ Wave → Checkpoint → Wave และ `cli/` ที่เป็น entry point ของคำสั่ง `superclaude`
-**PM Agent Patterns** ถือเป็นหัวใจทางสถาปัตยกรรมที่แยก SuperClaude ออกจาก framework อื่น กลไก **confidence checking** กำหนดเกณฑ์ตัดสินใจก่อนดำเนินงาน โดยหากระดับความมั่นใจสูงกว่า 90% จะดำเนินการต่อทันที หากอยู่ระหว่าง 70–89% จะต้องนำเสนอทางเลือก และหากต่ำกว่า 70% จะหยุดและสืบค้นข้อมูลเพิ่มเติม แนวคิดนี้สะท้อน **token ROI** ที่ชัดเจน กล่าวคือ การตรวจสอบ confidence ที่ใช้ไปเพียง 100–200 tokens อาจช่วยประหยัด token ที่จะสูญเสียจากการทำงานผิดทิศทางได้ถึง 5,000–50,000 tokens
-**Parallel Execution Framework** ใช้รูปแบบ Wave → Checkpoint → Wave เพื่อจัดการการดำเนินงานแบบขนานในส่วนที่ไม่มี dependency ต่อกัน เช่น การอ่านหลาย file พร้อมกัน หรือการแก้ไขหลาย file ในคราวเดียว ซึ่งอ้างว่าให้ประสิทธิภาพเร็วขึ้น 3.5 เท่าเมื่อเทียบกับการทำงานแบบ sequential
-**Slash Commands Layer** คือชุดคำสั่งที่ติดตั้งไปยัง `~/.claude/commands/` จำนวน 30 คำสั่งที่ครอบคลุม development lifecycle ทั้งหมด ตั้งแต่ขั้นวางแผน การ implement โค้ด การทดสอบ เอกสาร การจัดการ Git จนถึงการค้นคว้าข้อมูล
-### ฟีเจอร์หลักและระบบย่อยที่สำคัญ
-**ระบบ Slash Commands (30 คำสั่ง)** จัดกลุ่มตามหน้าที่ ดังนี้ กลุ่ม Planning & Design ประกอบด้วย `/sc:brainstorm`, `/sc:design`, `/sc:estimate`, `/sc:spec-panel` กลุ่ม Development ประกอบด้วย `/sc:implement`, `/sc:build`, `/sc:improve`, `/sc:cleanup`, `/sc:explain` กลุ่ม Testing & Quality ประกอบด้วย `/sc:test`, `/sc:analyze`, `/sc:troubleshoot`, `/sc:reflect` กลุ่ม Project Management ประกอบด้วย `/sc:pm`, `/sc:task`, `/sc:workflow` และกลุ่ม Research & Analysis ประกอบด้วย `/sc:research` และ `/sc:business-panel`
-**ระบบ Specialized Agents (20 agents)** เป็นชุด cognitive persona ที่ทำหน้าที่เป็นผู้เชี่ยวชาญเฉพาะด้าน เช่น **PM Agent** ที่รับผิดชอบการเรียนรู้ต่อเนื่องผ่านการจัดทำเอกสาร, **Deep Research Agent** ที่ค้นคว้าข้อมูลจากเว็บแบบอัตโนมัติ, **Security Engineer** ที่วิเคราะห์ vulnerability, และ **Frontend Architect** ที่มีความเชี่ยวชาญด้าน UI patterns agents เหล่านี้ถูกเรียกใช้งานแบบอัตโนมัติตาม context ของงาน
-**Behavioral Modes (7 modes)** คือชุดการปรับพฤติกรรมที่สามารถเปิดใช้งานตามบริบท ประกอบด้วย Brainstorming mode, Business Panel mode (multi-expert strategic analysis), Deep Research mode, Orchestration mode, **Token-Efficiency mode** ที่ลด context การใช้งานได้ 30–50%, Task Management mode, และ Introspection mode
-**Deep Research System** เป็นระบบค้นคว้าแบบ autonomous ที่ใช้ **multi-hop reasoning** สูงสุด 5 รอบ รองรับ strategy สามแบบ ได้แก่ Planning-Only, Intent-Planning, และ Unified พร้อม **confidence scoring** ที่ประเมิน source credibility ในช่วง 0.0–1.0 และ **case-based learning** ที่จดจำ pattern ที่ประสบความสำเร็จข้ามเซสชัน
-**MCP Server Integration (8 servers)** เชื่อมต่อกับ external tools ผ่าน Model Context Protocol ได้แก่ **Tavily** สำหรับ web search, **Context7** สำหรับค้นหา official documentation, **Sequential-Thinking** สำหรับ multi-step reasoning, **Serena** สำหรับ session persistence, **Playwright** สำหรับ browser automation, **Magic** สำหรับ UI component generation, **Morphllm-Fast-Apply** สำหรับ context-aware code modification, และ **Chrome DevTools** สำหรับ performance analysis
-### การติดตั้ง
-วิธีที่แนะนำคือการติดตั้งผ่าน **pipx** เพื่อแยก environment ออกจากระบบหลัก
-bash
-`# ติดตั้ง package จาก PyPI<br>pipx install superclaude<br><br># ติดตั้ง slash commands ทั้ง 30 คำสั่งไปยัง ~/.claude/commands/<br>superclaude install<br><br># ติดตั้ง MCP servers ตามต้องการ (optional)<br>superclaude mcp --list<br>superclaude mcp --servers tavily --servers context7<br><br># ตรวจสอบความสมบูรณ์ของการติดตั้ง<br>superclaude doctor`
-หลังติดตั้ง ผู้ใช้ต้อง restart Claude Code เพื่อให้ slash commands พร้อมใช้งาน สำหรับผู้ที่ต้องการติดตั้งจาก source โดยตรง สามารถ clone repository และรัน `./install.sh` ได้เช่นกัน การติดตั้ง MCP servers เป็นตัวเลือกเสริมที่อ้างว่าช่วยเพิ่มประสิทธิภาพการทำงานได้ 2–3 เท่า และลดการใช้ token ได้ 30–50%
-### Ecosystem Context และนัยสำคัญ
-SuperClaude Framework อยู่ในกลุ่มโปรเจกต์ที่เรียกว่า **Claude Code enhancement tools** ซึ่งเป็นระบบนิเวศที่เติบโตอย่างรวดเร็วควบคู่ไปกับการขยายตัวของ agentic coding tools โดยทั่วไป แนวคิดหลักของโปรเจกต์นี้คือการใช้ **CLAUDE.md** เป็นกลไกฉีด instruction เข้าสู่ LLM session ซึ่งเป็น pattern ที่โปรเจกต์หลายตัวในระบบนิเวศเดียวกันนำไปประยุกต์ใช้
-จุดที่น่าสนใจทางสถาปัตยกรรมคือ SuperClaude ไม่ใช่ wrapper หรือ API client ธรรมดา แต่ทำงานในระดับ **behavioral programming** ซึ่งหมายความว่าไม่มี runtime ของตัวเอง แต่อาศัย Claude Code เป็น execution engine ทั้งหมด และพยายามปรับพฤติกรรมของ LLM ผ่านชุด instruction ที่ออกแบบมาอย่างรอบคอบ ทั้งด้าน confidence checking, self-validation, และ token budgeting
-แผนงาน **v5.0** ที่อยู่ระหว่างพัฒนาจะเปลี่ยนสถาปัตยกรรมจาก Python package และ slash command ไปสู่ **TypeScript plugin system** ที่มีระบบ plugin marketplace ทำให้การติดตั้งและแจกจ่าย extension ทำได้ง่ายขึ้นอย่างมีนัยสำคัญ อย่างไรก็ตาม ณ ปัจจุบัน (v4.3.0) ระบบ TypeScript plugin ยังไม่พร้อมใช้งาน และไม่ได้กำหนด ETA ไว้อย่างเป็นทางการ
+**SuperClaude Framework** คือ configuration framework แบบ open source สำหรับ **Claude Code** ที่เพิ่มชุด slash commands, agents เฉพาะทาง, behavioral modes และการเชื่อมต่อ MCP servers เพื่อให้งานพัฒนาซอฟต์แวร์ตั้งแต่การระดมความคิด การออกแบบ การเขียนโค้ด การทดสอบ ไปจนถึงการค้นคว้าข้อมูล ดำเนินไปตาม workflow ที่มีโครงสร้าง โปรเจกต์ทำงานผ่านจุดขยายที่ Claude Code มีอยู่แล้ว โดยไม่ได้แทนที่ Claude Code
+
+## ผู้พัฒนา
+
+โปรเจกต์อยู่ภายใต้องค์กร GitHub ชื่อ **SuperClaude-Org** โดยข้อมูลของ package ระบุผู้เขียนคือ Kazuki Nakai, NomenAK และ Mithun Gowda B องค์กรเดียวกันยังมี SuperGemini Framework และ SuperQwen Framework โปรเจกต์เผยแพร่ภายใต้ **MIT License** และระบุว่าไม่มีความเกี่ยวข้องกับ Anthropic และไม่ได้รับการรับรองจาก Anthropic
+
+## สถาปัตยกรรมและเทคโนโลยีที่ใช้
+
+ตัวโปรเจกต์เป็น **Python package** ที่ประกอบด้วยสองส่วนซึ่งทำหน้าที่ต่างกัน
+
+ส่วนแรกคือ **ชุดคำสั่งเชิงพฤติกรรมในรูปไฟล์ Markdown** ซึ่ง Claude Code อ่านเพื่อปรับวิธีทำงาน คำสั่ง `superclaude install` คัดลอก slash commands ไปยัง `~/.claude/commands/sc/` และคัดลอก agents ไปยัง `~/.claude/agents/` จึงเรียกใช้ได้ในรูป `/sc:<command>` และ `@<agent>`
+
+ส่วนที่สองคือ **โค้ด Python** ซึ่งประกอบด้วย CLI ชื่อ `superclaude`, โมดูลสำหรับทำงานแบบขนาน และ **pytest plugin** ที่ pytest โหลดอัตโนมัติผ่าน entry point โดย plugin นี้ให้ fixtures และ markers ที่สร้างจากรูปแบบการทำงานของ PM Agent ดังนี้
+
+- **ConfidenceChecker** ประเมินความพร้อมก่อนลงมือ จากการตรวจโค้ดซ้ำซ้อน ความสอดคล้องกับสถาปัตยกรรม เอกสารทางการ ตัวอย่าง open source และสาเหตุของปัญหา คะแนนตั้งแต่ 90% ขึ้นไปหมายถึงดำเนินการต่อได้ ช่วง 70–89% ให้สืบค้นและพิจารณาทางเลือกเพิ่ม และต่ำกว่า 70% ให้หยุด การทดสอบที่ใช้ marker `confidence_check` จะถูกข้ามเมื่อคะแนนต่ำกว่า 70%
+- **SelfCheckProtocol** ตรวจผลหลังลงมือจากหลักฐาน ได้แก่ ผลการทดสอบ ความครบถ้วนตาม requirements และการยืนยันสมมติฐาน
+- **ReflexionPattern** บันทึกข้อผิดพลาดและวิธีแก้ลงไฟล์ในโปรเจกต์ เพื่อค้นกลับมาใช้เมื่อพบปัญหาลักษณะเดียวกัน
+
+โมดูลทำงานแบบขนานวิเคราะห์ dependency ระหว่างงาน จัดงานที่ไม่ขึ้นต่อกันไว้ในกลุ่มเดียวกัน แล้วรันแต่ละกลุ่มพร้อมกันด้วย thread pool เอกสารของโปรเจกต์เรียกแนวทางนี้ว่า **Wave → Checkpoint → Wave**
+
+## ฟีเจอร์หลัก
+
+**Slash commands** ครอบคลุมวงจรการพัฒนาซอฟต์แวร์ แบ่งตามหน้าที่ดังนี้
+
+- **Planning & Design:** `brainstorm`, `design`, `estimate`, `spec-panel`
+- **Development:** `implement`, `build`, `improve`, `cleanup`, `explain`
+- **Testing & Quality:** `test`, `analyze`, `troubleshoot`, `reflect`
+- **Documentation และ Version Control:** `document`, `help`, `git`
+- **Project Management:** `pm`, `task`, `workflow`
+- **Research & Analysis:** `research`, `business-panel`
+- **Utilities:** `agent`, `index-repo`, `index`, `recommend`, `select-tool`, `spawn`, `load`, `save`, `sc`
+
+**Agents** เป็นผู้เชี่ยวชาญเฉพาะด้าน เช่น system architect, frontend architect, security engineer, root cause analyst, technical writer และ PM Agent ซึ่งดูแลการเรียนรู้ต่อเนื่องผ่านการจัดทำเอกสาร
+
+**Behavioral modes** ปรับลักษณะการตอบสนองตามบริบท ได้แก่ Brainstorming, Business Panel, Deep Research, Orchestration, Token Efficiency, Task Management และ Introspection โดยโปรเจกต์ระบุว่า Token Efficiency ลดการใช้ context ได้ 30–50%
+
+**Deep Research** ค้นคว้าข้อมูลจากเว็บแบบหลายทอดได้สูงสุด 5 รอบ เลือกกลยุทธ์ได้สามแบบคือ Planning-Only, Intent-Planning และ Unified กำหนดความลึกได้สี่ระดับคือ Quick, Standard, Deep และ Exhaustive และให้คะแนนความน่าเชื่อถือของแหล่งข้อมูล
+
+**MCP servers** เป็นส่วนเสริมที่ไม่บังคับ ตัวเลือกประกอบด้วย Tavily สำหรับค้นเว็บ, Context7 สำหรับเอกสารทางการ, Sequential Thinking สำหรับการให้เหตุผลหลายขั้น, Serena สำหรับวิเคราะห์โค้ดและเก็บบริบทข้าม session, Playwright สำหรับควบคุม browser, Magic สำหรับสร้าง UI component, Morphllm Fast Apply สำหรับแก้ไขโค้ด, Chrome DevTools สำหรับวิเคราะห์ประสิทธิภาพ และ deja-vu สำหรับค้น agent session เก่าในเครื่อง
+
+## การติดตั้งและการใช้งาน
+
+ต้องใช้ Python 3.10 ขึ้นไป วิธีที่โปรเจกต์แนะนำคือติดตั้งจาก PyPI ผ่าน **pipx** แล้ว restart Claude Code
+
+```bash
+pipx install superclaude
+superclaude install
+
+# ตรวจสอบการติดตั้ง
+superclaude install --list
+superclaude doctor
+
+# ติดตั้ง MCP servers เพิ่มเติม (ไม่บังคับ)
+superclaude mcp --list
+superclaude mcp --servers tavily --servers context7
+```
+
+ทางเลือกอื่นคือ clone repository แล้วรัน `./install.sh` หรือติดตั้ง `@bifrost_inc/superclaude` จาก npm ซึ่งเป็น wrapper ของ Python package ส่วน skill `confidence-check` ติดตั้งแยกด้วย `superclaude install-skill confidence-check`
+
+การติดตั้ง MCP servers รองรับทั้งแบบเลือกทีละตัวและแบบรวมผ่าน **AIRIS MCP Gateway** ซึ่งต้องใช้ Docker โดย Tavily, Magic และ Morphllm Fast Apply ใช้ API key ของแต่ละบริการ
+
+ระบบ plugin ที่เขียนด้วย TypeScript และติดตั้งผ่าน plugin marketplace อยู่ระหว่างพัฒนาสำหรับ v5.0 และยังใช้งานไม่ได้ แม้เอกสารเก่าบางส่วนจะกล่าวถึงไว้
+
+## บริบทในระบบนิเวศ
+
+SuperClaude Framework อยู่ในกลุ่มเครื่องมือที่เพิ่มชั้น configuration ให้ Claude Code โปรเจกต์ที่เป็นทางเลือกในกลุ่มเดียวกันมีจุดเน้นต่างกัน
+
+- [claude-forge](https://github.com/sangrokjung/claude-forge) รวม agents, commands, skills, hooks และ rules โดยติดตั้งผ่าน symbolic link และมี security hooks สำหรับกรองข้อมูลลับและป้องกันคำสั่งอันตราย
+- [Claude Command Suite](https://github.com/qdhenry/Claude-Command-Suite) เน้น slash commands ที่จัดกลุ่มตาม namespace รวมถึงการ sync ระหว่าง GitHub Issues กับ Linear และการจำลองสถานการณ์ทางธุรกิจ
+- [claude-code-templates](https://github.com/davila7/claude-code-templates) ทำหน้าที่คล้าย package manager ให้เลือกติดตั้ง agents, commands, MCPs, settings, hooks และ skills เป็นรายชิ้น
