@@ -4,29 +4,72 @@ displayName: "Supertonic"
 category: "Voice & Audio"
 tags:
   - "text-to-speech"
-summary: "Lightning-Fast, On-Device, Multilingual TTS"
+  - "open-models"
+  - "local-first"
+  - "onnx"
+  - "multilingual"
+summary: "ระบบ Text-to-Speech แบบ on-device รองรับ 31 ภาษา ทำงานผ่าน ONNX Runtime โดยไม่ต้องใช้ cloud หรือ GPU มีตัวอย่างสำหรับหลายภาษาโปรแกรมและแพลตฟอร์ม ปัจจุบันถูก archive และยุติการพัฒนาแล้ว"
 addedDate: "2026-05-23"
 ---
 
-**Supertonic** คือระบบ **Text-to-Speech (TTS)** แบบ on-device ที่ออกแบบมาเพื่อประสิทธิภาพสูงสุดบนฮาร์ดแวร์ที่มีทรัพยากรจำกัด โดยไม่ต้องพึ่งพา cloud API ใดๆ ทั้งสิ้น ระบบประมวลผลเสียงพูดทั้งหมดบนอุปกรณ์เอง จึงรับประกันความเป็นส่วนตัวและขจัด latency ที่เกิดจากการส่งข้อมูลผ่านเครือข่าย โปรเจกต์นี้ถือเป็น SDK และชุดตัวอย่างสำหรับการนำโมเดล TTS ไปใช้งานจริงบนแพลตฟอร์มหลากหลาย โดย model weights เผยแพร่ผ่าน Hugging Face Hub แยกออกมา
-### ผู้พัฒนา
-Supertonic พัฒนาโดย **Supertone Inc.** บริษัทด้าน AI Speech Technology สัญชาติเกาหลีใต้ ทีมหลักประกอบด้วยนักวิจัยที่เชี่ยวชาญด้าน speech synthesis ได้แก่ Hyeongju Kim, Jinhyeok Yang, Yechan Yu, Seunghun Ji, Jacob Morton, Frederik Bous, Joon Byun และ Juheon Lee ซึ่งได้ตีพิมพ์ผลงานทางวิชาการรองรับสถาปัตยกรรมนี้บน arXiv หลายฉบับ repository มีสถิติ 2.7k stars และ 238 forks ณ ปัจจุบัน สะท้อนการยอมรับจากชุมชน open-source ในวงกว้าง
-### สถาปัตยกรรมและเทคโนโลยีหลัก
-สถาปัตยกรรมของ Supertonic มีองค์ประกอบหลักสามส่วนที่อธิบายไว้ในงานวิจัย **SupertonicTTS** ได้แก่ **Speech Autoencoder**, **Flow Matching-based Text-to-Latent Module**, และโมดูลสนับสนุนต่างๆ ที่ออกแบบเพื่อความเบาและรวดเร็ว โมเดลมีขนาดเพียง **66 ล้าน parameter** ซึ่งถือว่าเล็กมากเมื่อเทียบกับระบบ TTS ทั่วไป
-เทคโนโลยีสำคัญที่ใช้มีสองรายการหลัก ประการแรกคือ **Flow Matching** ซึ่งเป็นเทคนิค generative modeling ที่ train ด้วย **Self-Purifying Flow Matching** เพื่อให้ทนทานต่อ noisy training labels ประการที่สองคือ **Length-Aware Rotary Position Embedding (LARoPE)** ซึ่งปรับปรุง cross-attention alignment ระหว่าง text และ speech sequence ให้แม่นยำยิ่งขึ้น
-ฝั่ง inference นั้น โปรเจกต์ใช้ **ONNX Runtime** เป็น cross-platform inference engine หลัก ทำให้โมเดลที่ผ่านการ export เป็น ONNX สามารถรันได้บนทุก runtime ที่รองรับ ONNX โดยไม่ต้องพึ่ง PyTorch framework ในเวลา deploy อีกต่อไป นอกจากนี้ยังรองรับ **WebGPU** และ **WebAssembly** สำหรับ browser inference ผ่าน onnxruntime-web ด้วย
-### ฟีเจอร์หลักและประสิทธิภาพ
-จุดเด่นที่สำคัญที่สุดของ Supertonic คือ **ความเร็วในการสังเคราะห์เสียง** ซึ่งทำลายสถิติระบบ TTS ทั่วไป บน Apple M4 Pro โดยใช้ CPU เพียงอย่างเดียว ระบบสามารถทำ **Real-time Factor (RTF) ต่ำถึง 0.012** หมายความว่าใช้เวลาเพียง 12 มิลลิวินาทีต่อการสังเคราะห์เสียง 1 วินาที และเมื่อใช้ **WebGPU** RTF ลดลงไปอีกเหลือ 0.006 ส่วนบน NVIDIA RTX 4090 นั้น RTF ต่ำถึง 0.001 ซึ่งหมายถึงการสังเคราะห์เสียงที่เร็วกว่า real-time ถึง 167 เท่า เมื่อเปรียบเทียบกับ cloud API อย่าง ElevenLabs Flash v2.5 ที่มี RTF ประมาณ 0.057–0.133 และ OpenAI TTS-1 ที่ประมาณ 0.201–0.471 ความแตกต่างด้านความเร็วชัดเจนอย่างมาก
-ฟีเจอร์ที่โดดเด่นอีกประการคือ **Natural Text Handling** โดยไม่ต้องผ่าน text normalization pipeline ภายนอก ระบบอ่านนิพจน์ซับซ้อนได้ถูกต้อง เช่น สกุลเงินแบบย่อ (\$5.2M → "five point two million dollars"), เวลา (4:45 PM), วัน-เดือนแบบย่อ (Wed, Apr), หมายเลขโทรศัพท์พร้อม extension, และหน่วยทางเทคนิค (2.3h, 30kph) ซึ่งการทดสอบเปรียบเทียบพบว่าระบบ TTS อื่นทั้งหมดที่ทดสอบ ไม่ว่าจะเป็น ElevenLabs, OpenAI, Gemini, หรือ Microsoft ล้วนจัดการกรณีเหล่านี้ได้ไม่ถูกต้อง
-ด้าน **Multilingual Support** เวอร์ชัน v2 (เปิดตัวมกราคม 2026) รองรับ 5 ภาษา ได้แก่ อังกฤษ (en), เกาหลี (ko), สเปน (es), โปรตุเกส (pt) และฝรั่งเศส (fr)
-### การรองรับหลาย Platform และภาษาโปรแกรม
-repository จัดโครงสร้างแบบ **polyglot SDK** โดยแบ่ง directory ตามภาษา/platform ได้แก่ `py/` (Python + ONNX Runtime), `nodejs/` (Node.js), `web/` (WebGPU/WASM), `java/` (JVM), `cpp/` (C++), `csharp/` (.NET), `go/` (Go), `swift/` (macOS), `ios/` (native iOS), `rust/` (Rust) และ `flutter/` (cross-platform) ซึ่งทุก implementation ล้วน share model เดียวกันในรูป ONNX format ทำให้ model weight ไม่ต้องแปลงซ้ำสำหรับแต่ละ runtime
-### การติดตั้งและการใช้งาน
-การติดตั้งเริ่มต้นจากการ clone repository หลัก จากนั้นดาวน์โหลด ONNX model weights จาก Hugging Face โดยต้องติดตั้ง **Git LFS** ก่อน เนื่องจาก model file มีขนาดใหญ่และจัดเก็บผ่าน Git LFS
-bash
-`git clone https://github.com/supertone-inc/supertonic.git<br>git clone https://huggingface.co/Supertone/supertonic-2 assets`
-สำหรับ Python นั้นสามารถใช้ผ่าน PyPI package `supertonic` ที่ install ด้วย `pip install supertonic` ได้โดยตรง ส่วนภาษาอื่นๆ แต่ละ directory มีชุดคำสั่งสำหรับ build และ run เป็นของตัวเอง output เป็นไฟล์ audio ในรูปแบบ **16-bit WAV** และรองรับ **batch inference** เพื่อเพิ่ม throughput
-นอกจากนี้ยังมีบริการ **Voice Builder** (เปิดตัวมกราคม 2026) ที่ให้ผู้ใช้อัดเสียงตัวเองแล้วแปลงเป็น TTS voice model แบบ edge-native พร้อม deploy ได้ทันที
-### บริบทใน Ecosystem
-Supertonic อยู่ในกลุ่ม **on-device / edge TTS** ซึ่งเป็นทางเลือกที่ต่างจาก cloud TTS API ทั้งในด้านความเป็นส่วนตัวและค่าใช้จ่าย โปรเจกต์มี ecosystem ของ third-party ที่สร้างบน Supertonic อยู่หลายรายการ อาทิ **TLDRL** (Chrome extension อ่านเว็บเพจเป็นเสียง), **Read Aloud** (open-source browser extension ยอดนิยม), **PageEcho** (iOS e-book reader), และ **Transformers.js** ของ Hugging Face ที่เพิ่ม support สำหรับ Supertonic ใน PR แล้ว
-ในเชิง licensing นั้น source code เผยแพร่ภายใต้ **MIT License** ส่วน model weights เผยแพร่ภายใต้ **OpenRAIL-M License** ซึ่งมีข้อกำหนดด้านการใช้งานอย่างมีความรับผิดชอบ (responsible use) แนบมาด้วย ซึ่งเป็นรูปแบบที่พบบ่อยใน open model ยุคใหม่ที่ต้องการสร้างสมดุลระหว่างการเปิดเผยและการควบคุมการนำไปใช้ในทางที่ผิด
+**Supertonic** คือระบบ **Text-to-Speech (TTS)** แบบ open-weight ที่สังเคราะห์เสียงพูดหลายภาษาบนอุปกรณ์โดยตรงผ่าน **ONNX Runtime** โดยไม่ต้องเรียก cloud API ออกแบบมาสำหรับงานที่ต้องการ latency ต่ำ ความเป็นส่วนตัว และการทำงานแบบ offline ทั้งบน desktop, browser, mobile และอุปกรณ์ edge ภายใน repository มีตัวอย่าง inference สำหรับหลายภาษาโปรแกรม ส่วน model weights เผยแพร่แยกบน Hugging Face ปัจจุบัน repository **ถูก archive แล้ว** และเก็บไว้เพื่อการอ้างอิงเท่านั้น
+
+## สถานะของโปรเจกต์
+
+การพัฒนาและการ support สิ้นสุดลงแล้ว จึงไม่มีการอัปเดต แก้ bug หรือออก security patch อีก และไม่มีการติดตาม issue หรือ pull request ทั้ง source code และ model weights ของ Supertonic 1, 2 และ 3 ถูกเก็บรักษาไว้ภายใต้ชื่อ `supertone-oss-archive` บน GitHub และ Hugging Face
+
+Archive นี้ไม่รวม hosted demo และบริการ **Voice Builder** ซึ่งใช้สร้างเสียงเฉพาะบุคคล โดยประกาศวันที่ 23 กรกฎาคม 2026 ระบุว่า Voice Builder จะเข้าถึงไม่ได้หลังวันที่ 31 สิงหาคม 2026
+
+## ผู้พัฒนา
+
+Supertonic พัฒนาโดย **Supertone Inc.** เทคโนโลยีหลักของระบบอธิบายไว้ในงานวิจัยสี่ฉบับบน arXiv ซึ่งมี Hyeongju Kim และ Juheon Lee เป็นผู้ร่วมเขียนทุกฉบับ
+
+## สถาปัตยกรรมและเทคโนโลยีที่ใช้
+
+สถาปัตยกรรมหลักมาจากงานวิจัย **SupertonicTTS** ซึ่งประกอบด้วย speech autoencoder และโมดูล text-to-latent ที่ใช้ **flow matching** ร่วมกับเทคนิคจากงานวิจัยอีกสามฉบับ ได้แก่
+
+- **Length-Aware RoPE (LARoPE)**: ปรับปรุงการจัดแนวระหว่างข้อความกับเสียงพูดใน cross-attention
+- **Self-Purifying Flow Matching**: ช่วยให้ train โมเดลได้อย่างทนทานเมื่อ label มี noise หรือไม่น่าเชื่อถือ
+- **RobustSpeechFlow**: เพิ่มความทนทานและคุณภาพของการสังเคราะห์เสียงด้วย contrastive flow matching ที่อาศัย augmentation
+
+โมเดล train ด้วย PyTorch และเผยแพร่ในรูปแบบ ONNX โดย **Supertonic 3** มีขนาดประมาณ 99 ล้าน parameter ส่วนการทำงานใน browser ใช้ onnxruntime-web ผ่าน **WebGPU** หรือ **WebAssembly**
+
+## ฟีเจอร์หลัก
+
+- **รองรับ 31 ภาษา**: เช่น อังกฤษ ญี่ปุ่น เกาหลี เวียดนาม และอินโดนีเซีย แต่ไม่มีภาษาไทยในรายการ หากไม่ทราบภาษาของข้อความ สามารถกำหนด `lang="na"` เพื่อประมวลผลโดยไม่ระบุภาษาได้
+- **ทำงานได้โดยไม่ต้องใช้ GPU**: ผู้พัฒนาสาธิตการทำงานบน Raspberry Pi และ e-reader ที่ไม่ได้เชื่อมต่อเครือข่าย
+- **Expression tags**: มี inline tag 10 แบบ เช่น `<laugh>`, `<breath>` และ `<sigh>` สำหรับเพิ่มลักษณะการพูดที่เป็นธรรมชาติ
+- **การอ่านข้อความซับซ้อน**: อ่านจำนวนเงิน หมายเลขโทรศัพท์ และหน่วยทางเทคนิคได้โดยไม่ต้องทำ pre-processing
+- **เสียงคุณภาพ 44.1kHz**: สร้างไฟล์ WAV แบบ 16-bit โดยตรง และรองรับ batch inference
+
+เมื่อเทียบกับ Supertonic 2 รุ่นที่ 3 ลดปัญหาการอ่านซ้ำและอ่านข้าม เพิ่มความคล้ายคลึงของเสียงผู้พูด และขยายจาก 5 เป็น 31 ภาษา โดยยังใช้ ONNX interface ที่เข้ากันได้กับรุ่นเดิม อย่างไรก็ตาม repository นี้เน้นการใช้เสียงที่กำหนดไว้แล้ว และไม่มี pipeline อย่างเป็นทางการสำหรับ **voice cloning**
+
+## การติดตั้งและการใช้งาน
+
+ตัวอย่างหลักใช้ Python 3.11 โดยดาวน์โหลดโมเดลจาก archive มาไว้ใน `assets/` ก่อน วิธีนี้ไม่ต้องใช้ Git LFS หรือ login เข้า Hugging Face
+
+```bash
+git clone https://github.com/supertone-oss-archive/supertonic.git
+cd supertonic
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install huggingface_hub
+hf download supertone-oss-archive/supertonic-3 \
+  --revision aafc6e32416a594460b32413efc49d7fe4ce6d46 \
+  --local-dir assets
+python -m pip install -r py/requirements.txt
+cd py
+python example_onnx.py --n-test 1 --text "Hello from Supertonic." --lang en
+```
+
+ไฟล์ WAV จะอยู่ใน `py/results/` และเมื่อดาวน์โหลด dependency กับโมเดลครบแล้ว การสังเคราะห์เสียงไม่ต้องใช้เครือข่าย บน Windows ให้ activate environment ด้วย `.venv\Scripts\Activate.ps1`
+
+นอกจาก Python ยังมีตัวอย่างสำหรับ Node.js, browser, Java, C++, C#, Go, Swift, iOS, Rust และ Flutter ซึ่งแยกตาม directory และใช้ไฟล์ใน `assets/` ชุดเดียวกัน ส่วน Python package `supertonic` รุ่นเก่าอาจยังดาวน์โหลดโมเดลจาก namespace เดิม README จึงแนะนำให้ระบุ `model_dir` และกำหนด `auto_download=False`
+
+Sample code ใช้ **MIT License** ส่วนตัวโมเดลใช้ **OpenRAIL-M License**
+
+## บริบทในระบบนิเวศ
+
+Supertonic อยู่ในกลุ่ม TTS ขนาดเล็กที่เน้นการทำงานบนอุปกรณ์ และมีโปรเจกต์อื่นนำไปใช้ เช่น browser extension **Read Aloud**, แอปอ่านหนังสือ **PageEcho** และ **Transformers.js** ของ Hugging Face
+
+ทางเลือกในกลุ่มโมเดล TTS แบบเปิด ได้แก่ [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) ซึ่งมีขนาด 0.6B และ 1.7B parameter แนะนำให้ใช้กับ NVIDIA GPU และรองรับ voice cloning กับการออกแบบเสียงด้วยคำบรรยาย ส่วน [VibeVoice](https://github.com/microsoft/VibeVoice) ครอบคลุมทั้ง TTS และ speech recognition โดยมีรุ่น Realtime ขนาด 0.5B parameter ที่รองรับ streaming text input
