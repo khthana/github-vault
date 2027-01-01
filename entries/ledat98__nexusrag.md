@@ -9,6 +9,7 @@ tags:
   - "deep-research"
   - "document-chat"
   - "document-understanding"
+  - "ollama"
 summary: "แพลตฟอร์มถามตอบและทำ Deep Research จากเอกสาร ด้วย hybrid retrieval, knowledge graph และ AI agent พร้อม citation ที่ตรวจสอบย้อนกลับถึงต้นฉบับได้ รองรับ Claude, Gemini และ Ollama"
 addedDate: "2026-12-29"
 ---

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/dair-ai/Prompt-Engineering-Guide"
 displayName: "Prompt Engineering Guide"
-category: "LLM :: Learning & Resources"
+category: "LLM :: Prompt Engineering"
 tags:
   - "prompt-engineering"
   - "guide"

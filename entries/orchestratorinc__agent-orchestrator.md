@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/OrchestratorInc/agent-orchestrator"
 displayName: "Orchestrator.inc"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "coding-agents"
   - "multi-agent"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/amerob/ultimate-prompt-engineering-playbook"
 displayName: "Ultimate Prompt Engineering Playbook"
-category: "LLM :: Learning & Resources"
+category: "LLM :: Prompt Engineering"
 tags:
   - "prompt-engineering"
   - "guide"

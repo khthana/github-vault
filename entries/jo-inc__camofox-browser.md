@@ -5,6 +5,7 @@ category: "Web Scraping"
 tags:
   - "browser-automation"
   - "ai-agents"
+  - "web-scraping"
 summary: "headless browser server ที่ออกแบบมาเฉพาะสำหรับ AI agent โดยมีความสามารถหลักในการ bypass ระบบ bot detection, Cloudflare, และ anti-scraping protection ต่าง ๆ"
 addedDate: "2026-05-12"
 ---

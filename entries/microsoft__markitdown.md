@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/microsoft/markitdown"
 displayName: "MarkItDown"
-category: "Vision & OCR"
+category: "Document Processing"
 tags:
   - "markdown"
   - "document-understanding"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/trypromptly/LLMStack"
 displayName: "LLMStack"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "low-code"
   - "workflows"

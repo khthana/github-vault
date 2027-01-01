@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/astroautomata/SymTorch"
 displayName: "SymTorch"
-category: "LLM :: Models & Inference"
+category: "Data & Machine Learning"
 tags:
   - "interpretability"
 summary: "แปลง AI เป็น “สมการที่อธิบายได้”"

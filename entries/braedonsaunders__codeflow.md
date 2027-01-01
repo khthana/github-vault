@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/braedonsaunders/codeflow"
 displayName: "CodeFlow"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "code-intelligence"
   - "visualization"

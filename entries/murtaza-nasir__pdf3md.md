@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/murtaza-nasir/pdf3md"
 displayName: "PDF to Markdown and Word Converter"
-category: "Vision & OCR"
+category: "Document Processing"
 tags:
   - "pdf"
   - "markdown"

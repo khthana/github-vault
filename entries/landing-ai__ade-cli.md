@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/landing-ai/ade-cli"
 displayName: "agentic-doc"
-category: "Vision & OCR"
+category: "Document Processing"
 tags:
   - "document-understanding"
   - "information-extraction"

@@ -4,6 +4,8 @@ displayName: "GitAgent"
 category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "open-standards"
+  - "agent-frameworks"
+  - "version-control"
 summary: "ทำ AI Agent ให้มี version เหมือน Git"
 addedDate: "2026-04-29"
 ---

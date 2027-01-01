@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/yamadashy/repomix"
 displayName: "Repomix"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "codebase-packing"
   - "context-engineering"

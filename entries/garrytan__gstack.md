@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/garrytan/gstack"
 displayName: "gstack"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "claude-code"
   - "agent-skills"

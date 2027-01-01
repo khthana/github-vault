@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/Yeachan-Heo/oh-my-codex"
 displayName: "oh-my-codex"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "codex"
   - "multi-agent"

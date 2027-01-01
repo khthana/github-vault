@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/coleam00/context-engineering-intro"
 displayName: "Context Engineering Template"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "context-engineering"
   - "claude-code"

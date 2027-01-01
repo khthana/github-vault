@@ -4,7 +4,6 @@ displayName: "ClawTeam"
 category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "multi-agent"
-  - "agent-swarms"
   - "tmux"
   - "cli"
 summary: "Agent Swarm Intelligence Framework"

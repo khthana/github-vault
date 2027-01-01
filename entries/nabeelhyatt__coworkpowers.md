@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/nabeelhyatt/coworkpowers"
 displayName: "CoworkPowers"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "claude-code"
   - "claude-cowork"

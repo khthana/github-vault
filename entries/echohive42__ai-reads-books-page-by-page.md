@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/echohive42/AI-reads-books-page-by-page"
 displayName: "AI reads books, page by page"
-category: "LLM :: Apps & Tools"
+category: "Document Processing"
 tags:
   - "ebooks"
   - "pdf"

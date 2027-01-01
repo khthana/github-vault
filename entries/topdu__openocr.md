@@ -4,6 +4,7 @@ displayName: "OpenOCR"
 category: "Vision & OCR"
 tags:
   - "ocr"
+  - "document-understanding"
 summary: "น่าทำเป็นภาษาไทย"
 addedDate: "2026-04-16"
 ---

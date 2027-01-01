@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/blader/Claudeception"
 displayName: "Claudeception"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "claude-code"
   - "agent-skills"

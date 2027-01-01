@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/anthropics/prompt-eng-interactive-tutorial"
 displayName: "Anthropic's Prompt Engineering Interactive Tutorial"
-category: "LLM :: Learning & Resources"
+category: "LLM :: Prompt Engineering"
 tags:
   - "prompt-engineering"
   - "anthropic-official"

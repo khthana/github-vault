@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/phuc-nt/scan-to-ebook"
 displayName: "scan-to-ebook"
-category: "Vision & OCR"
+category: "Document Processing"
 tags:
   - "ocr"
   - "ebooks"

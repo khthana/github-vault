@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/jasontang-ai/Context-Engineering"
 displayName: "Context Engineering"
-category: "LLM :: Learning & Resources"
+category: "LLM :: Prompt Engineering"
 tags:
   - "context-engineering"
   - "guide"

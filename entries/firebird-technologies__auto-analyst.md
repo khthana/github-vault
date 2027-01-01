@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/FireBird-Technologies/Auto-Analyst"
 displayName: "Auto-Analyst"
-category: "LLM :: Apps & Tools"
+category: "Data & Machine Learning"
 tags:
   - "data-science"
   - "ai-agents"

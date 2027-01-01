@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/zilliztech/claude-context"
 displayName: "Claude Context"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "claude-code"
   - "mcp-servers"

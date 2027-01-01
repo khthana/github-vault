@@ -6,6 +6,7 @@ tags:
   - "presentations"
   - "prompts"
   - "notebooklm"
+  - "awesome-list"
 summary: "รวม Prompt สำหรับออกแบบ Slide"
 addedDate: "2026-05-22"
 ---

@@ -1,10 +1,11 @@
 ---
 url: "https://github.com/kimtaeyoon83/mcp-server-youtube-transcript"
 displayName: "YouTube Transcript Server"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "mcp-servers"
   - "youtube"
+  - "transcription"
 summary: "This is an MCP server that allows you to directly download transcripts of YouTube videos."
 addedDate: "2026-04-19"
 ---

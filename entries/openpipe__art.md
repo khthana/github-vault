@@ -5,6 +5,7 @@ category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "reinforcement-learning"
   - "fine-tuning"
+  - "ai-agents"
 summary: "นำเทคนิค Reinforcement Learning (RL) มาประยุกต์ใช้กับการฝึกฝน Agent"
 addedDate: "2026-04-29"
 ---

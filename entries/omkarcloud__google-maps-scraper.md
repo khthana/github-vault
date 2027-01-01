@@ -7,6 +7,7 @@ tags:
   - "lead-generation"
   - "contact-enrichment"
   - "google-reviews"
+  - "web-scraping"
 summary: "Desktop app สำหรับดึงข้อมูลธุรกิจและรีวิวจาก Google Maps ในปริมาณมาก เช่น ชื่อ เบอร์โทรศัพท์ เว็บไซต์ และอีเมล เพื่อสร้างรายชื่อ lead สำหรับงานขาย พร้อม enrichment และ API"
 addedDate: "2026-12-30"
 ---

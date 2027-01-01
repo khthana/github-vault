@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/onebirdrocks/ebook-mcp"
 displayName: "Ebook-MCP"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "mcp-servers"
   - "ebooks"

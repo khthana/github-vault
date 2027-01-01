@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/qdhenry/Claude-Command-Suite"
 displayName: "Claude Command Suite"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "claude-code"
   - "slash-commands"

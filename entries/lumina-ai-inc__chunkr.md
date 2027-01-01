@@ -1,13 +1,14 @@
 ---
 url: "https://github.com/lumina-ai-inc/chunkr"
 displayName: "Chunkr"
-category: "Vision & OCR"
+category: "Document Processing"
 tags:
   - "document-understanding"
   - "pdf"
   - "office-documents"
   - "self-hosted"
   - "chunking"
+  - "ocr"
 summary: "บริการ API แบบ open-source สำหรับแปลง PDF, PowerPoint, Word และภาพ ให้เป็น chunk ที่พร้อมใช้กับ RAG และ LLM ด้วย layout analysis, OCR และ semantic chunking"
 addedDate: "2026-12-30"
 ---

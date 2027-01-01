@@ -8,6 +8,7 @@ tags:
   - "local-llm"
   - "ollama"
   - "playwright"
+  - "web-scraping"
 summary: "Python library สำหรับดึงข้อมูลจากเว็บไซต์และเอกสารในเครื่องด้วย LLM โดยระบุข้อมูลที่ต้องการเป็น prompt แล้วได้ผลลัพธ์แบบมีโครงสร้าง ใช้ได้ทั้ง LLM ผ่าน API และ local model ผ่าน Ollama"
 addedDate: "2026-12-30"
 ---

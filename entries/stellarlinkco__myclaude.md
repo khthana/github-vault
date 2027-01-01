@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/stellarlinkco/myclaude"
 displayName: "MyClaude"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "multi-agent"
   - "workflows"

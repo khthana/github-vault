@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/microsoft/PromptWizard"
 displayName: "PromptWizard"
-category: "LLM :: Apps & Tools"
+category: "LLM :: Prompt Engineering"
 tags:
   - "prompt-optimization"
   - "prompt-engineering"

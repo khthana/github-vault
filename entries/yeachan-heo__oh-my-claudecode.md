@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/yeachan-heo/oh-my-claudecode"
 displayName: "oh-my-claudecode"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "claude-code"
   - "multi-agent"

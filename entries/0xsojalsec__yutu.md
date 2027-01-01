@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/0xSojalSec/yutu"
 displayName: "yutu"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "mcp-servers"
   - "cli"

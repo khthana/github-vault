@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/aishwaryanr/awesome-generative-ai-guide/tree/main/free_courses/agentic_ai_crash_course"
 displayName: "Agentic AI Crash Course"
-category: "LLM :: Learning & Resources"
+category: "AI-Agent :: Learning & Resources"
 tags:
   - "awesome-list"
   - "generative-ai"

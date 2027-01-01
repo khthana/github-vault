@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/davila7/claude-code-templates"
 displayName: "claude-code-templates"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "claude-code"
   - "templates"

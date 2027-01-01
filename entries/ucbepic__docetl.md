@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/ucbepic/docetl"
 displayName: "DocETL"
-category: "RAG :: Frameworks & Tools"
+category: "Document Processing"
 tags:
   - "document-understanding"
   - "data-pipelines"

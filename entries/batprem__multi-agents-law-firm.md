@@ -6,6 +6,7 @@ tags:
   - "multi-agent"
   - "thai"
   - "legal"
+  - "finance"
 summary: "ไทย ระบบ RAG แบบ multi-agent สำหรับตอบคำถามทางกฎหมายทางการเงิน"
 addedDate: "2026-05-03"
 ---

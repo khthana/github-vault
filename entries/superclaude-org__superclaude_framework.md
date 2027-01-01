@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/SuperClaude-Org/SuperClaude_Framework"
 displayName: "SuperClaude Framework"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "claude-code"
   - "config-frameworks"

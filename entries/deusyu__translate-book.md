@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/deusyu/translate-book"
 displayName: "Rainman Translate Book"
-category: "AI-Coding :: Skills & Plugins"
+category: "Document Processing"
 tags:
   - "translation"
   - "ebooks"
@@ -9,6 +9,7 @@ tags:
   - "manga"
   - "claude-code"
   - "cli"
+  - "agent-skills"
 summary: "Agent Skill และชุดเครื่องมือ CLI สำหรับแปลหนังสือทั้งเล่มด้วย AI agent รองรับ EPUB, PDF, DOCX, Markdown และหนังสือการ์ตูน เทียบต้นฉบับกับคำแปลทีละย่อหน้าใน bilingual HTML หรือส่งออกเป็น EPUB, Word และ PDF"
 addedDate: "2026-12-29"
 ---

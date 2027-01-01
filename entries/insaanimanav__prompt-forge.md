@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/insaaniManav/prompt-forge"
 displayName: "PromptForge"
-category: "LLM :: Apps & Tools"
+category: "LLM :: Prompt Engineering"
 tags:
   - "prompt-engineering"
   - "prompt-optimization"

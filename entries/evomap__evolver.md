@@ -4,6 +4,7 @@ displayName: "Capability Evolver"
 category: "AI-Agent :: Frameworks & Platforms"
 tags:
   - "self-evolving-agents"
+  - "ai-agents"
 summary: "The GEP-powered self-evolving engine for AI agents. Auditable evolution with Genes, Capsules, and Events. | evomap.ai"
 addedDate: "2026-05-02"
 ---

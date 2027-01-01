@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/vudovn/ag-kit"
 displayName: "Antigravity Kit"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "antigravity"
   - "templates"

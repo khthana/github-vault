@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/sangrokjung/claude-forge"
 displayName: "claude-forge"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "claude-code"
   - "config-frameworks"

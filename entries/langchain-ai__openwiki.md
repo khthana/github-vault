@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/langchain-ai/openwiki"
 displayName: "OpenWiki"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "llm-wiki"
   - "coding-agents"

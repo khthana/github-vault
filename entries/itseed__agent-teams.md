@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/itseed/agent-teams"
 displayName: "Dev Team Orchestrator"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "claude-code"
   - "multi-agent"

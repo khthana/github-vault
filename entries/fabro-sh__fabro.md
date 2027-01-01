@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/fabro-sh/fabro"
 displayName: "Fabro"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "coding-agents"
   - "workflows"

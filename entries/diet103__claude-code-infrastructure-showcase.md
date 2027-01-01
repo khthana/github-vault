@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/diet103/claude-code-infrastructure-showcase"
 displayName: "Claude Code Infrastructure Showcase"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Skills & Plugins"
 tags:
   - "claude-code"
   - "agent-skills"

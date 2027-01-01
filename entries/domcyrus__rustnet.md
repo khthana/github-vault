@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/domcyrus/rustnet"
 displayName: "RustNet"
-category: "Cyber Security :: Tools"
+category: "Software & Dev Tools"
 tags:
   - "networking"
   - "rust"

@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/infranodus/mcp-server-infranodus"
 displayName: "InfraNodus MCP Server"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "mcp-servers"
   - "knowledge-graphs"

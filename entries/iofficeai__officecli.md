@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/iOfficeAI/OfficeCLI"
 displayName: "OfficeCLI"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "cli"
   - "office-documents"

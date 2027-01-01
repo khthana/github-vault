@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/affaan-m/ECC"
 displayName: "ECC"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "agent-harnesses"
   - "agent-skills"

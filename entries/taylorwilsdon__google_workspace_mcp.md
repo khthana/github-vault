@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/taylorwilsdon/google_workspace_mcp"
 displayName: "Google Workspace MCP Server"
-category: "LLM :: Apps & Tools"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "mcp-servers"
   - "office-documents"

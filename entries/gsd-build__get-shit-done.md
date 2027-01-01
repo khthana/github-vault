@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/gsd-build/get-shit-done"
 displayName: "GET SHIT DONE"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "spec-driven-development"
   - "context-engineering"

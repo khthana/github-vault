@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/LIDR-academy/lidr-specboot"
 displayName: "Specboot"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "spec-driven-development"
   - "templates"

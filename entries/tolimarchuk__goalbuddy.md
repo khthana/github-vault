@@ -1,12 +1,13 @@
 ---
 url: "https://github.com/tolimarchuk/goalbuddy"
 displayName: "GoalBuddy"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "task-management"
   - "coding-agents"
   - "codex"
   - "workflows"
+  - "claude-code"
 summary: "ช่วยให้ Codex และ Claude Code ทำงานยาว ๆ ได้ไม่หลุดเป้า ด้วยกระดานงาน หลักฐานผลงาน และขั้นตอนตรวจสอบที่เก็บไว้ใน repo"
 addedDate: "2026-05-19"
 ---

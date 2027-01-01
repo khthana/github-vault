@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/multica-ai/multica"
 displayName: "Multica"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "coding-agents"
   - "task-management"

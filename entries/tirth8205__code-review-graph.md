@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/tirth8205/code-review-graph"
 displayName: "code-review-graph"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "knowledge-graphs"
   - "code-intelligence"

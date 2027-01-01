@@ -6,6 +6,7 @@ tags:
   - "openclaw"
   - "image-generation"
   - "codex"
+  - "agent-skills"
 summary: "OpenClaw skill มีจุดประสงค์หลักในการสร้างภาพจาก text prompt โดยอาศัย Codex app-server ที่ทำงานอยู่บนเครื่องของผู้ใช้งานเอง"
 addedDate: "2026-05-13"
 ---

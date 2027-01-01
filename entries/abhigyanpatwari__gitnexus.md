@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/abhigyanpatwari/GitNexus"
 displayName: "GitNexus"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "knowledge-graphs"
   - "code-intelligence"

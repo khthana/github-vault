@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/PleasePrompto/notebooklm-mcp"
 displayName: "notebooklm-mcp"
-category: "Knowledge & Memory"
+category: "AI-Agent :: MCP & Tools"
 tags:
   - "notebooklm"
   - "mcp-servers"

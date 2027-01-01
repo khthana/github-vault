@@ -6,6 +6,7 @@ tags:
   - "agent-harnesses"
   - "coding-agents"
   - "rust"
+  - "claude-code"
 summary: "เลียนแบบ Claude Code"
 addedDate: "2026-05-19"
 ---

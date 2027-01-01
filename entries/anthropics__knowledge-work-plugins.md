@@ -9,6 +9,8 @@ tags:
   - "anthropic-official"
   - "marketplaces"
   - "mcp-servers"
+  - "agent-skills"
+  - "plugins"
 summary: "ชุด plugin แบบ open source ของ Anthropic ที่ปรับ Claude ให้เชี่ยวชาญงานตามสายอาชีพ เช่น sales, legal, finance และ data โดยรวม skill, connector, slash command และ sub-agent ไว้ด้วยกัน ใช้ได้กับ Claude Cowork และ Claude Code"
 addedDate: "2026-12-30"
 ---

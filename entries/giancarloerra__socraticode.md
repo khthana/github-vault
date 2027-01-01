@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/giancarloerra/SocratiCode"
 displayName: "SocratiCode"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "mcp-servers"
   - "code-intelligence"

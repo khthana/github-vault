@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/potpie-ai/potpie"
 displayName: "Potpie.Ai"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "spec-driven-development"
   - "code-intelligence"

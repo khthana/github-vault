@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/f/prompts.chat"
 displayName: "prompts.chat"
-category: "LLM :: Learning & Resources"
+category: "LLM :: Prompt Engineering"
 tags:
   - "prompts"
   - "awesome-list"

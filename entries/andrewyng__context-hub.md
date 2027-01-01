@@ -1,7 +1,7 @@
 ---
 url: "https://github.com/andrewyng/context-hub"
 displayName: "Context Hub"
-category: "AI-Coding :: Tools & Frameworks"
+category: "AI-Coding :: Codebase & Context"
 tags:
   - "context-engineering"
   - "api-docs"
