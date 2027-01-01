@@ -5,7 +5,7 @@ category: "AI-Coding :: Workflows & Orchestration"
 tags:
   - "coding-agents"
   - "task-management"
-summary: "เป็น clone ของ Claude Code"
+summary: "พื้นที่ทำงานร่วมกันของทีมกับ coding agent หลายตัว เช่น Claude Code, Codex และ Cursor มอบหมาย issue ให้ agent บน board เดียวกัน ติดตามงานและตรวจ diff ได้ รองรับ self-host"
 addedDate: "2026-04-29"
 ---
 

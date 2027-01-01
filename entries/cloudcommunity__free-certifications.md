@@ -6,7 +6,7 @@ tags:
   - "free-resources"
   - "career"
   - "awesome-list"
-summary: ""
+summary: "รายการรวมคอร์สและ certification ฟรีจากหลาย platform เช่น Google, Microsoft, AWS และ IBM ครอบคลุมสาย programming, cloud, cybersecurity, data และธุรกิจ"
 addedDate: "2026-04-17"
 ---
 

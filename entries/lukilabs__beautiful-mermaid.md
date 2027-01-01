@@ -4,7 +4,7 @@ displayName: "beautiful-mermaid"
 category: "Software & Dev Tools"
 tags:
   - "diagrams"
-summary: ""
+summary: "library ภาษา TypeScript สำหรับ render แผนภูมิ Mermaid เป็น SVG หรือ ASCII/Unicode โดยไม่ต้องใช้ DOM มี theme ในตัวและใช้ theme ของ VS Code ได้"
 addedDate: "2026-04-22"
 ---
 

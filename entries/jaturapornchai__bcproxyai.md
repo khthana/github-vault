@@ -5,7 +5,7 @@ category: "LLM :: Apps & Tools"
 tags:
   - "llm-proxies"
   - "thai"
-summary: ""
+summary: "AI gateway ส่วนตัวแบบ OpenAI-compatible ที่ใช้เฉพาะโมเดลฟรีจากหลาย provider เลือกโมเดลตามประเภทงานให้อัตโนมัติ และสลับไปเส้นทางสำรองเมื่อ provider ล่ม"
 addedDate: "2026-04-27"
 ---
 
